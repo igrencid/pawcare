@@ -1,0 +1,205 @@
+@extends('layouts.app')
+
+@section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
+
+@section('content')
+@php
+    $statusStyles = [
+        'pending' => 'admin-booking-status-pending',
+        'confirmed' => 'admin-booking-status-confirmed',
+        'checked_in' => 'admin-booking-status-active',
+        'in_progress' => 'admin-booking-status-active',
+        'completed' => 'admin-booking-status-done',
+        'cancelled' => 'admin-booking-status-cancelled',
+        'rejected' => 'admin-booking-status-cancelled',
+    ];
+    $isHotel = $booking->service->type === 'pet_hotel';
+    $actions = [
+        'pending' => ['confirmed' => 'Konfirmasi booking', 'cancelled' => 'Batalkan booking', 'rejected' => 'Tolak booking'],
+        'confirmed' => ['checked_in' => 'Mulai penitipan', 'in_progress' => 'Mulai layanan', 'completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
+        'checked_in' => ['completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
+        'in_progress' => ['completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
+    ];
+    $availableActions = $actions[$booking->status] ?? [];
+    $steps = $isHotel
+        ? [
+            ['key' => 'pending', 'title' => 'Menunggu konfirmasi'],
+            ['key' => 'confirmed', 'title' => 'Dikonfirmasi otomatis'],
+            ['key' => 'checked_in', 'title' => 'Sedang menginap'],
+            ['key' => 'completed', 'title' => 'Selesai'],
+        ]
+        : [
+            ['key' => 'pending', 'title' => 'Menunggu konfirmasi'],
+            ['key' => 'confirmed', 'title' => 'Dikonfirmasi otomatis'],
+            ['key' => 'in_progress', 'title' => 'Sedang diproses'],
+            ['key' => 'completed', 'title' => 'Selesai'],
+        ];
+    $currentStep = collect($steps)->search(fn ($step) => $step['key'] === $booking->status);
+    $currentStep = $currentStep === false ? -1 : $currentStep;
+    $nights = $isHotel && $booking->check_in && $booking->check_out
+        ? max(1, $booking->check_in->diffInDays($booking->check_out))
+        : 1;
+    $unitLabel = $isHotel ? $nights . ' malam' : '1 layanan';
+    $scheduleLabel = $isHotel
+        ? ($booking->check_in?->format('d M Y') ?? '—') . ' sampai ' . ($booking->check_out?->format('d M Y') ?? '—')
+        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—');
+    $phone = preg_replace('/\D/', '', $booking->customer->phone ?? '');
+    if (str_starts_with($phone, '0')) {
+        $phone = '62' . substr($phone, 1);
+    }
+@endphp
+
+<div class="admin-booking-detail">
+    <header class="admin-booking-head">
+        <div>
+            <span class="admin-booking-eyebrow">Operasional · {{ $booking->service->type_label }}</span>
+            <div class="admin-booking-title">
+                <h1>PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</h1>
+                <span class="admin-booking-status {{ $statusStyles[$booking->status] ?? 'admin-booking-status-pending' }}">{{ $booking->status_label }}</span>
+            </div>
+            <p>{{ $booking->service->name }} untuk {{ $booking->pet->name }} · dibuat {{ $booking->created_at->format('d M Y, H:i') }}</p>
+        </div>
+        <a class="button button-quiet" href="{{ route('admin.bookings.index') }}">Kembali ke daftar booking</a>
+    </header>
+
+    @if(in_array($booking->status, ['cancelled', 'rejected'], true))
+        <div class="admin-booking-alert">Booking ini {{ $booking->status === 'cancelled' ? 'sudah dibatalkan' : 'ditolak' }} dan tidak lagi memakai slot.</div>
+    @endif
+
+    <div class="admin-booking-grid">
+        <div class="admin-booking-main">
+            @if(!in_array($booking->status, ['cancelled', 'rejected'], true))
+                <section class="admin-booking-card">
+                    <h2>Progres booking</h2>
+                    <ol class="admin-booking-steps">
+                        @foreach($steps as $index => $step)
+                            <li class="admin-booking-step {{ $index < $currentStep ? 'is-done' : '' }} {{ $index === $currentStep ? 'is-current' : '' }}">
+                                <span class="admin-booking-dot">@if($index < $currentStep)&#10003;@else{{ $index + 1 }}@endif</span>
+                                <strong>{{ $step['title'] }}</strong>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
+            @if($availableActions)
+                <section class="admin-booking-card">
+                    <h2>Kelola status</h2>
+                    <form method="post" action="{{ route('admin.bookings.update', $booking) }}" class="admin-booking-status-form">
+                        @csrf
+                        @method('PATCH')
+                        <label for="status-next">Status berikutnya</label>
+                        <select name="status" id="status-next" required>
+                            @foreach($availableActions as $statusValue => $label)
+                                <option value="{{ $statusValue }}" @selected(old('status') === $statusValue)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <label for="admin-note">Catatan untuk pelanggan <span>(opsional)</span></label>
+                        <textarea id="admin-note" name="admin_note" rows="3" maxlength="2000">{{ old('admin_note') }}</textarea>
+                        @if(!$isHotel && isset($availableActions['completed']))
+                            <div class="admin-booking-groom-fields" id="groom-fields" hidden>
+                                <label for="grooming-notes">Catatan grooming <span>(opsional)</span></label>
+                                <textarea id="grooming-notes" name="grooming_notes" rows="3" maxlength="2000">{{ old('grooming_notes') }}</textarea>
+                                <label for="interval-days">Interval pengingat <span>(hari, opsional)</span></label>
+                                <input id="interval-days" type="number" name="interval_days" min="1" max="365" value="{{ old('interval_days') }}" placeholder="Default layanan atau 14 hari">
+                            </div>
+                        @endif
+                        <button class="button">Simpan perubahan status</button>
+                    </form>
+                </section>
+            @endif
+
+            @if($isHotel)
+                <section class="admin-booking-card">
+                    <h2>Pembaruan monitoring</h2>
+                    @if($booking->status === 'checked_in')
+                        <form method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
+                            @csrf
+                            <label for="condition">Kondisi umum</label>
+                            <input id="condition" name="condition" maxlength="180" value="{{ old('condition') }}" placeholder="Contoh: aktif dan nyaman" required>
+                            <label for="activity">Aktivitas <span>(opsional)</span></label>
+                            <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
+                            <div class="admin-booking-monitor-row">
+                                <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
+                                <div><label for="monitor-photo">Foto <span>(opsional, maks. 5 MB)</span></label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div>
+                            </div>
+                            <button class="button">Kirim pembaruan</button>
+                        </form>
+                    @else
+                        <p class="admin-booking-hint">Pembaruan dapat dikirim setelah status booking menjadi Sedang Menginap.</p>
+                    @endif
+
+                    @if($booking->monitoringUpdates->isNotEmpty())
+                        <div class="admin-booking-logs">
+                            <h3>Riwayat pembaruan</h3>
+                            @foreach($booking->monitoringUpdates as $update)
+                                <article class="admin-booking-log">
+                                    <time>{{ $update->recorded_at->format('d M Y, H:i') }}</time>
+                                    <div>
+                                        <strong>{{ $update->condition }}</strong>
+                                        @if($update->activity)<p>{{ $update->activity }}</p>@endif
+                                        @if($update->meal_time)<small>Waktu makan {{ $update->meal_time->format('H:i') }}</small>@endif
+                                        @if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener">Lihat foto</a>@endif
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="admin-booking-empty">Belum ada pembaruan monitoring untuk booking ini.</div>
+                    @endif
+                </section>
+            @endif
+
+            @if($booking->groomingHistory)
+                <section class="admin-booking-card">
+                    <h2>Riwayat grooming</h2>
+                    <p>Selesai {{ $booking->groomingHistory->completed_at->format('d M Y') }} · pengingat {{ $booking->groomingHistory->reminder_at->format('d M Y') }} ({{ $booking->groomingHistory->interval_days }} hari)</p>
+                    <p>{{ $booking->groomingHistory->notes ?: 'Tanpa catatan tambahan.' }}</p>
+                </section>
+            @endif
+        </div>
+
+        <aside class="admin-booking-aside">
+            <section class="admin-booking-card">
+                <h2>Pelanggan</h2>
+                <dl class="admin-booking-info">
+                    <div><dt>Nama</dt><dd><a href="{{ route('admin.customers.show', $booking->customer) }}">{{ $booking->customer->name }}</a></dd></div>
+                    <div><dt>Email</dt><dd><a href="mailto:{{ $booking->customer->email }}">{{ $booking->customer->email }}</a></dd></div>
+                    <div><dt>Telepon</dt><dd>@if($phone)<a href="https://wa.me/{{ $phone }}" target="_blank" rel="noopener">{{ $booking->customer->phone }} ↗</a>@else—@endif</dd></div>
+                </dl>
+            </section>
+            <section class="admin-booking-card">
+                <h2>Hewan</h2>
+                <dl class="admin-booking-info">
+                    <div><dt>Nama</dt><dd>{{ $booking->pet->name }}</dd></div>
+                    <div><dt>Jenis</dt><dd>{{ $booking->pet->species }}{{ $booking->pet->breed ? ' · '.$booking->pet->breed : '' }}</dd></div>
+                    <div><dt>Catatan pelanggan</dt><dd>{{ $booking->customer_note ?: 'Tidak ada catatan.' }}</dd></div>
+                </dl>
+            </section>
+            <section class="admin-booking-card admin-booking-price">
+                <h2>Jadwal dan tarif</h2>
+                <dl class="admin-booking-info">
+                    <div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div>
+                    <div><dt>Jadwal</dt><dd>{{ $scheduleLabel }}</dd></div>
+                    <div><dt>Durasi</dt><dd>{{ $unitLabel }}</dd></div>
+                </dl>
+                <div class="admin-booking-total"><span>Total booking</span><strong>Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</strong></div>
+                <p>Pembayaran mengikuti kebijakan pengelola dan dikonfirmasi di luar aplikasi.</p>
+            </section>
+        </aside>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+(() => {
+    const statusSelect = document.getElementById('status-next');
+    const groomingFields = document.getElementById('groom-fields');
+    if (!statusSelect || !groomingFields) return;
+    const updateGroomingFields = () => { groomingFields.hidden = statusSelect.value !== 'completed'; };
+    statusSelect.addEventListener('change', updateGroomingFields);
+    updateGroomingFields();
+})();
+</script>
+@endpush
+@endsection

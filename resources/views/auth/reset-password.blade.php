@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title', 'Buat kata sandi baru')
+@section('content')<div class="form-card narrow-card"><span class="eyebrow">Pemulihan akun</span><h1>Buat kata sandi baru</h1><form method="post" action="{{ route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ $request->route('token') }}"><label>Email<input type="email" name="email" value="{{ old('email', $request->email) }}" required></label><label>Kata sandi baru<input type="password" name="password" minlength="10" required></label><label>Ulangi kata sandi<input type="password" name="password_confirmation" minlength="10" required></label><button class="button button-full">Simpan kata sandi</button></form></div>@endsection

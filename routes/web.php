@@ -1,0 +1,66 @@
+<?php
+
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
+use App\Http\Controllers\Customer\ActivityController;
+use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\PetController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PasswordController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/layanan', [HomeController::class, 'services'])->name('services.index');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
+    Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
+    Route::get('/lupa-kata-sandi', [PasswordController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordController::class, 'sendLink'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/atur-kata-sandi/{token}', [PasswordController::class, 'resetForm'])->name('password.reset');
+    Route::post('/atur-kata-sandi', [PasswordController::class, 'reset'])->name('password.update');
+});
+Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/monitoring/{update}/foto', [AdminBookingController::class, 'monitoringPhoto'])->middleware('auth')->name('monitoring.photo');
+
+Route::prefix('pelanggan')->name('customer.')->middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/dashboard', CustomerDashboardController::class)->name('dashboard');
+    Route::resource('hewan', PetController::class)->except(['show'])->parameters(['hewan' => 'pet'])->names('pets');
+    Route::get('/booking', [CustomerBookingController::class, 'index'])->name('bookings.index');
+    Route::get('/booking/buat', [CustomerBookingController::class, 'create'])->name('bookings.create');
+    Route::post('/booking', [CustomerBookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
+    Route::get('/booking/{booking}', [CustomerBookingController::class, 'show'])->name('bookings.show');
+    Route::patch('/booking/{booking}/batal', [CustomerBookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('/riwayat-grooming', [ActivityController::class, 'history'])->name('history.index');
+    Route::get('/pengingat', [ActivityController::class, 'reminders'])->name('reminders.index');
+    Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications.index');
+    Route::patch('/notifikasi/{notification}/dibaca', [ActivityController::class, 'markRead'])->name('notifications.read');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
+    Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::get('/booking', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::get('/booking/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
+    Route::patch('/booking/{booking}', [AdminBookingController::class, 'update'])->name('bookings.update');
+    Route::post('/booking/{booking}/monitoring', [AdminBookingController::class, 'storeMonitoring'])->name('bookings.monitoring.store');
+    Route::resource('layanan', ServiceController::class)->except(['show'])->parameters(['layanan' => 'service'])->names('services');
+    Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');
+    Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedules.store');
+    Route::patch('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+    Route::delete('/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+    Route::get('/pengelola', [StaffController::class, 'index'])->name('staff.index');
+    Route::post('/pengelola', [StaffController::class, 'store'])->middleware('throttle:10,1')->name('staff.store');
+    Route::patch('/pengelola/{staff}', [StaffController::class, 'update'])->name('staff.update');
+    Route::delete('/pengelola/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
+});

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Booking extends Model
+{
+    protected $fillable = ['user_id', 'pet_id', 'service_id', 'schedule_id', 'check_in', 'check_out', 'scheduled_at', 'status', 'total_price', 'customer_note', 'admin_note', 'completed_at'];
+    protected function casts(): array { return ['check_in' => 'date', 'check_out' => 'date', 'scheduled_at' => 'datetime', 'completed_at' => 'datetime', 'total_price' => 'decimal:2']; }
+    public function customer() { return $this->belongsTo(User::class, 'user_id'); }
+    public function pet() { return $this->belongsTo(Pet::class); }
+    public function service() { return $this->belongsTo(Service::class); }
+    public function schedule() { return $this->belongsTo(ServiceSchedule::class); }
+    public function monitoringUpdates() { return $this->hasMany(MonitoringUpdate::class); }
+    public function groomingHistory() { return $this->hasOne(GroomingHistory::class); }
+    public function activeForCapacity(): bool { return ! in_array($this->status, ['cancelled', 'rejected'], true); }
+    public function canBeCancelledByCustomer(): bool
+    {
+        if ($this->status === 'pending') {
+            return true;
+        }
+
+        if ($this->status !== 'confirmed') {
+            return false;
+        }
+
+        if ($this->scheduled_at) {
+            return $this->scheduled_at->isFuture();
+        }
+
+        return $this->check_in?->greaterThanOrEqualTo(today()) ?? false;
+    }
+    public function getStatusLabelAttribute(): string { return ['pending' => 'Menunggu Konfirmasi', 'confirmed' => 'Dikonfirmasi', 'checked_in' => 'Sedang Menginap', 'in_progress' => 'Sedang Diproses', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan', 'rejected' => 'Ditolak'][$this->status] ?? $this->status; }
+}

@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Booking;
+use App\Models\GroomingHistory;
+use App\Models\GroomingReminder;
+use App\Models\MonitoringUpdate;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class BookingController extends Controller
+{
+    public function index(Request $request)
+    {
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'in:pending,confirmed,checked_in,in_progress,completed,cancelled,rejected'],
+            'type' => ['nullable', 'in:pet_hotel,grooming'],
+        ]);
+        $query = Booking::with(['customer', 'pet', 'service', 'schedule'])->latest();
+        if (! empty($data['status'])) $query->where('status', $data['status']);
+        if (! empty($data['type'])) $query->whereHas('service', fn (Builder $q) => $q->where('type', $data['type']));
+
+        $search = trim($data['q'] ?? '');
+        if ($search !== '') {
+            preg_match('/^PC-0*(\d+)$/i', $search, $bookingNumber);
+            $bookingId = ctype_digit($search) ? (int) $search : (isset($bookingNumber[1]) ? (int) $bookingNumber[1] : null);
+            $query->where(function (Builder $matches) use ($search, $bookingId) {
+                $matches->whereHas('customer', fn (Builder $customer) => $customer->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                    ->orWhereHas('pet', fn (Builder $pet) => $pet->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('service', fn (Builder $service) => $service->where('name', 'like', "%{$search}%"));
+                if ($bookingId) $matches->orWhere('id', $bookingId);
+            });
+        }
+
+        return view('admin.bookings.index', ['bookings' => $query->paginate(20)->withQueryString()]);
+    }
+    public function show(Booking $booking) { return view('admin.bookings.show', ['booking' => $booking->load(['customer', 'pet', 'service', 'schedule', 'monitoringUpdates' => fn ($query) => $query->latest('recorded_at'), 'groomingHistory'])]); }
+    public function update(Request $request, Booking $booking)
+    {
+        $data = $request->validate(['status' => ['required', 'in:confirmed,checked_in,in_progress,completed,cancelled,rejected'], 'admin_note' => ['nullable', 'string', 'max:2000'], 'grooming_notes' => ['nullable', 'string', 'max:2000'], 'interval_days' => ['nullable', 'integer', 'between:1,365']]);
+        $allowed = ['pending' => ['confirmed', 'cancelled', 'rejected'], 'confirmed' => ['checked_in', 'in_progress', 'completed', 'cancelled'], 'checked_in' => ['completed', 'cancelled'], 'in_progress' => ['completed', 'cancelled']];
+        DB::transaction(function () use ($booking, $data, $allowed) {
+            $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($data['status'], $allowed[$locked->status] ?? [], true), 422, 'Perubahan status booking tidak valid. Muat ulang detail booking dan coba lagi.');
+            $locked->update(['status' => $data['status'], 'admin_note' => $data['admin_note'] ?? null, 'completed_at' => $data['status'] === 'completed' ? now() : $locked->completed_at]);
+            if ($data['status'] === 'completed' && $locked->service->type === 'grooming' && ! $locked->groomingHistory()->exists()) {
+                $interval = $data['interval_days'] ?? $locked->pet->grooming_interval_days ?? $locked->service->default_reminder_interval_days ?? 14;
+                $doneAt = now(); $dueAt = $doneAt->copy()->addDays((int) $interval);
+                GroomingReminder::where('pet_id', $locked->pet_id)->whereNull('sent_at')->whereNull('cancelled_at')->update(['cancelled_at' => now()]);
+                $history = GroomingHistory::create(['booking_id' => $locked->id, 'pet_id' => $locked->pet_id, 'service_id' => $locked->service_id, 'completed_at' => $doneAt, 'notes' => $data['grooming_notes'] ?? null, 'interval_days' => $interval, 'reminder_at' => $dueAt]);
+                GroomingReminder::create(['pet_id' => $locked->pet_id, 'grooming_history_id' => $history->id, 'due_at' => $dueAt]);
+            }
+        }, 3);
+        return redirect()->route('admin.bookings.show', $booking)->with('success', 'Booking diperbarui.');
+    }
+    public function storeMonitoring(Request $request, Booking $booking)
+    {
+        abort_unless($booking->service->type === 'pet_hotel' && $booking->status === 'checked_in', 422, 'Monitoring hanya tersedia untuk hewan yang sedang menginap.');
+        $data = $request->validate(['condition' => ['required', 'string', 'max:180'], 'activity' => ['nullable', 'string', 'max:2000'], 'meal_time' => ['nullable', 'date_format:H:i'], 'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']]);
+        $path = isset($data['photo']) ? $data['photo']->store('monitoring', 'local') : null;
+        MonitoringUpdate::create(['booking_id' => $booking->id, 'user_id' => $request->user()->id, 'condition' => $data['condition'], 'activity' => $data['activity'] ?? null, 'meal_time' => $data['meal_time'] ?? null, 'photo_path' => $path, 'recorded_at' => now()]);
+        return back()->with('success', 'Pembaruan monitoring tersimpan dan dapat dilihat pelanggan.');
+    }
+    public function monitoringPhoto(Request $request, MonitoringUpdate $update)
+    {
+        abort_unless($request->user()->isAdmin() || $update->booking()->where('user_id', $request->user()->id)->exists(), 404);
+        abort_unless($update->photo_path && Storage::disk('local')->exists($update->photo_path), 404);
+        return Storage::disk('local')->response($update->photo_path, null, ['Cache-Control' => 'private, no-store']);
+    }
+}

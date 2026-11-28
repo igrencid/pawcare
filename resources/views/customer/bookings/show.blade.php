@@ -1,0 +1,145 @@
+@extends('layouts.app')
+
+@section('title', 'Detail booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
+
+@section('content')
+@php
+    $statusStyles = [
+        'pending' => 'booking-detail-status-pending',
+        'confirmed' => 'booking-detail-status-confirmed',
+        'checked_in' => 'booking-detail-status-active',
+        'in_progress' => 'booking-detail-status-active',
+        'completed' => 'booking-detail-status-done',
+        'cancelled' => 'booking-detail-status-cancelled',
+        'rejected' => 'booking-detail-status-cancelled',
+    ];
+    $isHotel = $booking->service->type === 'pet_hotel';
+    $steps = $isHotel
+        ? [
+            ['key' => 'pending', 'title' => 'Menunggu konfirmasi', 'description' => 'Booking sedang menunggu pemeriksaan.'],
+            ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Slot tersedia dan jadwal sudah diamankan otomatis.'],
+            ['key' => 'checked_in', 'title' => 'Sedang menginap', 'description' => 'Hewan sudah diterima di pet hotel.'],
+            ['key' => 'completed', 'title' => 'Selesai', 'description' => 'Masa penitipan sudah selesai.'],
+        ]
+        : [
+            ['key' => 'pending', 'title' => 'Menunggu konfirmasi', 'description' => 'Booking sedang menunggu pemeriksaan.'],
+            ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Slot tersedia dan jadwal sudah diamankan otomatis.'],
+            ['key' => 'in_progress', 'title' => 'Sedang diproses', 'description' => 'Layanan grooming sedang berlangsung.'],
+            ['key' => 'completed', 'title' => 'Selesai', 'description' => 'Layanan grooming sudah selesai.'],
+        ];
+    $currentStep = collect($steps)->search(fn ($step) => $step['key'] === $booking->status);
+    $currentStep = $currentStep === false ? -1 : $currentStep;
+    $nights = $isHotel && $booking->check_in && $booking->check_out
+        ? max(1, $booking->check_in->diffInDays($booking->check_out))
+        : 1;
+    $unitLabel = $isHotel ? $nights . ' malam' : '1 layanan';
+    $totalPrice = (float) $booking->total_price;
+    $scheduleLabel = $isHotel
+        ? ($booking->check_in?->format('d M Y') ?? '—') . ' sampai ' . ($booking->check_out?->format('d M Y') ?? '—')
+        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—');
+@endphp
+
+<div class="booking-detail">
+    <header class="booking-detail-head">
+        <div>
+            <span class="booking-detail-eyebrow">Detail reservasi</span>
+            <div class="booking-detail-title">
+                <h1>PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</h1>
+                <span class="booking-detail-status {{ $statusStyles[$booking->status] ?? 'booking-detail-status-pending' }}">{{ $booking->status_label }}</span>
+            </div>
+            <p>Dibuat {{ $booking->created_at->format('d M Y, H:i') }} untuk {{ $booking->pet->name }}</p>
+        </div>
+        <a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Kembali ke booking saya</a>
+    </header>
+
+    @if(in_array($booking->status, ['cancelled', 'rejected'], true))
+        <div class="booking-detail-alert">Booking ini {{ $booking->status === 'cancelled' ? 'sudah dibatalkan' : 'tidak dapat diproses' }}. Jadwalnya tidak lagi berlaku.</div>
+    @endif
+
+    <div class="booking-detail-grid">
+        <div class="booking-detail-main">
+            @if($booking->status !== 'cancelled' && $booking->status !== 'rejected')
+                <section class="booking-detail-card">
+                    <h2>Progres booking</h2>
+                    <ol class="booking-detail-steps">
+                        @foreach($steps as $index => $step)
+                            <li class="booking-detail-step {{ $index < $currentStep ? 'is-done' : '' }} {{ $index === $currentStep ? 'is-current' : '' }}">
+                                <span class="booking-detail-dot">
+                                    @if($index < $currentStep)
+                                        <span aria-hidden="true">&#10003;</span>
+                                    @else
+                                        {{ $index + 1 }}
+                                    @endif
+                                </span>
+                                <span class="booking-detail-step-copy">
+                                    <strong>{{ $step['title'] }}</strong>
+                                    <small>{{ $step['description'] }}</small>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
+            <section class="booking-detail-card">
+                <h2>Informasi layanan</h2>
+                <dl class="booking-detail-info">
+                    <div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div>
+                    <div><dt>Hewan</dt><dd>{{ $booking->pet->name }} <span>{{ $booking->pet->species }}</span></dd></div>
+                    <div><dt>Jadwal</dt><dd>{{ $scheduleLabel }}</dd></div>
+                    <div><dt>Durasi</dt><dd>{{ $unitLabel }}</dd></div>
+                    @if($booking->customer_note)
+                        <div class="booking-detail-wide"><dt>Catatan untuk pengelola</dt><dd>{{ $booking->customer_note }}</dd></div>
+                    @endif
+                    @if($booking->admin_note)
+                        <div class="booking-detail-wide"><dt>Catatan dari pengelola</dt><dd>{{ $booking->admin_note }}</dd></div>
+                    @endif
+                </dl>
+            </section>
+
+            <section class="booking-detail-card">
+                <h2>Pembaruan perawatan</h2>
+                @if(!$isHotel)
+                    <div class="booking-detail-empty">Pembaruan monitoring tersedia untuk booking pet hotel.</div>
+                @elseif($booking->monitoringUpdates->isEmpty())
+                    <div class="booking-detail-empty">Belum ada pembaruan. Kabar dari tim akan muncul di sini selama hewan menginap.</div>
+                @else
+                    <div class="booking-detail-updates">
+                        @foreach($booking->monitoringUpdates as $update)
+                            <article class="booking-detail-update">
+                                <time>{{ $update->recorded_at->format('d M, H:i') }}</time>
+                                <div>
+                                    <strong>{{ $update->condition }}</strong>
+                                    @if($update->activity)<p>{{ $update->activity }}</p>@endif
+                                    @if($update->meal_time)<small>Waktu makan {{ $update->meal_time->format('H:i') }}</small>@endif
+                                    @if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener">Lihat foto</a>@endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        </div>
+
+        <aside class="booking-detail-aside">
+            <section class="booking-detail-card booking-detail-price">
+                <h2>Rincian tarif</h2>
+                <div class="booking-detail-price-row"><span>{{ $booking->service->name }}</span><span>{{ $unitLabel }}</span></div>
+                <div class="booking-detail-total"><span>Total booking</span><strong>Rp {{ number_format($totalPrice, 0, ',', '.') }}</strong></div>
+                <p>Pembayaran mengikuti kebijakan pengelola dan dikonfirmasi di luar aplikasi.</p>
+            </section>
+
+            @if($booking->canBeCancelledByCustomer())
+                <section class="booking-detail-card">
+                    <h2>Aksi</h2>
+                    <form method="post" action="{{ route('customer.bookings.cancel', $booking) }}" onsubmit="return confirm('Batalkan booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}?')">
+                        @csrf
+                        @method('PATCH')
+                        <button class="button button-danger-quiet booking-detail-cancel">Batalkan booking</button>
+                    </form>
+                </section>
+            @endif
+        </aside>
+    </div>
+</div>
+@endsection

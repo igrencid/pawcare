@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+</head>
+<body class="{{ auth()->check() && auth()->user()->isAdmin() ? 'admin-shell' : '' }}">
+<header class="topbar"><div class="container nav-wrap">
+    <a class="brand" href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif><img class="brand-mark" src="{{ asset('images/pawcare-mark.svg') }}" alt=""><span>PawCare<small>Pet Hotel & Grooming</small></span></a>
+    <button class="menu-button" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka menu" onclick="const nav=document.getElementById('primary-navigation');const isOpen=nav.classList.toggle('open');this.setAttribute('aria-expanded',isOpen);this.setAttribute('aria-label',isOpen?'Tutup menu':'Buka menu')">☰</button>
+    <nav class="nav-links" id="primary-navigation" aria-label="Navigasi utama">
+        <a href="{{ route('services.index') }}" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a>
+        @auth
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a>
+                <a href="{{ route('admin.bookings.index') }}" @if(request()->routeIs('admin.bookings.*')) aria-current="page" @endif>Booking</a>
+                <a href="{{ route('admin.services.index') }}" @if(request()->routeIs('admin.services.*')) aria-current="page" @endif>Data layanan</a>
+                <a href="{{ route('admin.schedules.index') }}" @if(request()->routeIs('admin.schedules.*')) aria-current="page" @endif>Jadwal</a>
+                <a href="{{ route('admin.customers.index') }}" @if(request()->routeIs('admin.customers.*')) aria-current="page" @endif>Pelanggan</a>
+                <a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>
+            @else
+                <a href="{{ route('customer.dashboard') }}" @if(request()->routeIs('customer.dashboard')) aria-current="page" @endif>Dashboard</a>
+                <a href="{{ route('customer.pets.index') }}" @if(request()->routeIs('customer.pets.*')) aria-current="page" @endif>Data hewan</a>
+                <a href="{{ route('customer.bookings.index') }}" @if(request()->routeIs('customer.bookings.*')) aria-current="page" @endif>Booking saya</a>
+                <a href="{{ route('customer.history.index') }}" @if(request()->routeIs('customer.history.*')) aria-current="page" @endif>Riwayat grooming</a>
+                <a href="{{ route('customer.reminders.index') }}" @if(request()->routeIs('customer.reminders.*')) aria-current="page" @endif>Pengingat</a>
+                <a href="{{ route('customer.notifications.index') }}" @if(request()->routeIs('customer.notifications.*')) aria-current="page" @endif>Notifikasi{{ auth()->user()->unreadNotifications()->count() ? ' ('.auth()->user()->unreadNotifications()->count().')' : '' }}</a>
+            @endif
+            <form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout">Keluar</button></form>
+        @else
+            <a href="{{ route('login') }}" @if(request()->routeIs('login', 'password.*')) aria-current="page" @endif>Masuk</a><a class="button button-small" href="{{ route('register') }}" @if(request()->routeIs('register')) aria-current="page" @endif>Daftar</a>
+        @endauth
+    </nav>
+</div></header>
+<main class="container page-content">
+    @php
+        $breadcrumbs = match (true) {
+            request()->routeIs('services.index') => [['Beranda', route('home')], ['Layanan', null]],
+            request()->routeIs('login') => [['Beranda', route('home')], ['Masuk', null]],
+            request()->routeIs('register') => [['Beranda', route('home')], ['Daftar', null]],
+            request()->routeIs('password.request') => [['Beranda', route('home')], ['Masuk', route('login')], ['Lupa kata sandi', null]],
+            request()->routeIs('password.reset') => [['Beranda', route('home')], ['Masuk', route('login')], ['Atur kata sandi', null]],
+            request()->routeIs('customer.dashboard') => [['Beranda', route('home')], ['Dashboard', null]],
+            request()->routeIs('customer.pets.create') => [['Dashboard', route('customer.dashboard')], ['Data hewan', route('customer.pets.index')], ['Tambah hewan', null]],
+            request()->routeIs('customer.pets.edit') => [['Dashboard', route('customer.dashboard')], ['Data hewan', route('customer.pets.index')], ['Ubah data', null]],
+            request()->routeIs('customer.pets.index') => [['Dashboard', route('customer.dashboard')], ['Data hewan', null]],
+            request()->routeIs('customer.bookings.create') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Buat booking', null]],
+            request()->routeIs('customer.bookings.show') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Detail booking', null]],
+            request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Booking saya', null]],
+            request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat grooming', null]],
+            request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
+            request()->routeIs('customer.notifications.index') => [['Dashboard', route('customer.dashboard')], ['Notifikasi', null]],
+            request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
+            request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail booking', null]],
+            request()->routeIs('admin.bookings.index') => [['Dashboard admin', route('admin.dashboard')], ['Booking', null]],
+            request()->routeIs('admin.services.create') => [['Dashboard admin', route('admin.dashboard')], ['Layanan', route('admin.services.index')], ['Tambah layanan', null]],
+            request()->routeIs('admin.services.edit') => [['Dashboard admin', route('admin.dashboard')], ['Layanan', route('admin.services.index')], ['Ubah layanan', null]],
+            request()->routeIs('admin.services.index') => [['Dashboard admin', route('admin.dashboard')], ['Layanan', null]],
+            request()->routeIs('admin.schedules.index') => [['Dashboard admin', route('admin.dashboard')], ['Jadwal', null]],
+            request()->routeIs('admin.customers.show') => [['Dashboard admin', route('admin.dashboard')], ['Pelanggan', route('admin.customers.index')], ['Detail pelanggan', null]],
+            request()->routeIs('admin.customers.index') => [['Dashboard admin', route('admin.dashboard')], ['Pelanggan', null]],
+            request()->routeIs('admin.staff.index') => [['Dashboard admin', route('admin.dashboard')], ['Pengelola', null]],
+            default => [],
+        };
+    @endphp
+    @if($breadcrumbs)
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            @foreach($breadcrumbs as [$label, $url])
+                @if(!$loop->first)<span class="breadcrumb-separator" aria-hidden="true">/</span>@endif
+                @if($url)<a href="{{ $url }}">{{ $label }}</a>@else<span aria-current="page">{{ $label }}</span>@endif
+            @endforeach
+        </nav>
+    @endif
+    @if(session('success'))<div class="flash flash-success">{{ session('success') }}</div>@endif
+    @if(session('error'))<div class="flash flash-error">{{ session('error') }}</div>@endif
+    @if($errors->any())<div class="flash flash-error"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    @yield('content')
+</main>
+<footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><span>Booking, monitoring, dan pengingat perawatan dalam satu tempat.</span></div></footer>
+@stack('scripts')
+</body></html>
