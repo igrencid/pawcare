@@ -65,6 +65,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::patch('/booking/{booking}', [AdminBookingController::class, 'update'])->name('bookings.update');
     Route::post('/booking/{booking}/monitoring', [AdminBookingController::class, 'storeMonitoring'])->name('bookings.monitoring.store');
     Route::resource('layanan', ServiceController::class)->except(['show'])->parameters(['layanan' => 'service'])->names('services');
+    Route::patch('/layanan/{service}/deactivate', [ServiceController::class, 'deactivate'])->name('services.deactivate');
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedules.index');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('schedules.store');
     Route::patch('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');

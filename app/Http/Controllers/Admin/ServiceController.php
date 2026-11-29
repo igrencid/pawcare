@@ -4,14 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLayananRequest;
+use App\Models\Booking;
 use App\Models\Service;
 use App\Models\ServiceSchedule;
+use Illuminate\Database\QueryException;
 
 class ServiceController extends Controller
 {
     public function index()
     {
         $services = Service::query()
+            ->addSelect([
+                'bookings_count' => Booking::selectRaw('COUNT(*)')
+                    ->whereColumn('bookings.service_id', 'services.id'),
+                'schedules_count' => ServiceSchedule::selectRaw('COUNT(*)')
+                    ->whereColumn('service_schedules.service_id', 'services.id'),
+            ])
             ->orderBy('type')
             ->orderBy('name')
             ->paginate(20);
@@ -51,18 +59,35 @@ class ServiceController extends Controller
 
     public function destroy(Service $service)
     {
+        $hasBookings = Booking::where('service_id', $service->id)->exists();
         $hasSchedules = ServiceSchedule::where('service_id', $service->id)->exists();
 
-        if ($hasSchedules) {
+        if ($hasBookings || $hasSchedules) {
             return back()->withErrors([
-                'service' => 'Layanan ini sudah memiliki jadwal. Nonaktifkan layanan jika tidak digunakan lagi.',
+                'service' => 'Layanan ini sudah punya booking atau jadwal. Nonaktifkan saja agar riwayatnya tetap aman.',
             ]);
         }
 
-        $service->delete();
+        try {
+            $name = $service->name;
+            $service->delete();
+        } catch (QueryException $exception) {
+            return back()->withErrors([
+                'service' => 'Layanan tidak bisa dihapus karena masih terhubung dengan data lain.',
+            ]);
+        }
 
         return redirect()
             ->route('admin.services.index')
-            ->with('success', 'Layanan berhasil dihapus.');
+            ->with('success', "Layanan {$name} berhasil dihapus.");
+    }
+
+    public function deactivate(Service $service)
+    {
+        $service->update(['is_active' => false]);
+
+        return redirect()
+            ->route('admin.services.index')
+            ->with('success', "Layanan {$service->name} berhasil dinonaktifkan.");
     }
 }
