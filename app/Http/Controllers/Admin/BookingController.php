@@ -59,34 +59,31 @@ class BookingController extends Controller
         }, 3);
         return redirect()->route('admin.bookings.show', $booking)->with('success', 'Booking diperbarui.');
     }
-    public function destroy(Request $request, Booking $booking)
+    public function destroy(Booking $booking)
     {
-        $data = $request->validate([
-            'delete_reason' => ['required', 'string', 'max:255'],
-        ]);
+        if (! in_array($booking->status, ['completed', 'cancelled', 'rejected'], true)) {
+            return back()->withErrors([
+                'booking' => 'Booking aktif tidak bisa dihapus.',
+            ]);
+        }
 
-        DB::transaction(function () use ($booking, $data, $request) {
-            $locked = Booking::whereKey($booking->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        if ($booking->monitoringUpdates()->exists() || $booking->groomingHistory()->exists()) {
+            return back()->withErrors([
+                'booking' => 'Booking yang memiliki riwayat monitoring atau grooming tidak bisa dihapus.',
+            ]);
+        }
 
-            if (! in_array($locked->status, ['completed', 'cancelled', 'rejected'], true)) {
-                throw ValidationException::withMessages([
-                    'booking' => 'Booking aktif tidak bisa diarsipkan. Selesaikan atau batalkan dulu.',
-                ]);
-            }
-
-            $locked->forceFill([
-                'deleted_by' => $request->user()->id,
-                'delete_reason' => $data['delete_reason'],
-            ])->save();
-
-            $locked->delete();
-        }, 3);
+        try {
+            $booking->delete();
+        } catch (\Illuminate\Database\QueryException $exception) {
+            return back()->withErrors([
+                'booking' => 'Booking masih terhubung dengan data lain sehingga tidak bisa dihapus.',
+            ]);
+        }
 
         return redirect()
             ->route('admin.bookings.index')
-            ->with('success', 'Booking diarsipkan. Datanya tetap tersimpan.');
+            ->with('success', 'Booking berhasil dihapus permanen.');
     }
 
     public function storeMonitoring(Request $request, Booking $booking)

@@ -95,7 +95,7 @@
                                 <form method="POST"
                                       action="{{ route('admin.bookings.destroy', $booking) }}"
                                       style="display:inline"
-                                      onsubmit="const reason = prompt('Masukkan alasan mengarsipkan booking:'); if (!reason || !reason.trim()) return false; this.querySelector('[name=delete_reason]').value = reason.trim(); return confirm('Yakin ingin mengarsipkan booking ini?')">
+                                      onsubmit="return confirm('Hapus booking ini permanen?')">
                                     @csrf
                                     @method('DELETE')
                                     <input type="hidden" name="delete_reason" value="">
