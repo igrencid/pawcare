@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Anjing dipotong bulunya dengan gunting"><style>
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.hop{animation:hop 1.2s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-24px)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.1)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 1.8s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.rec{animation:rec 1s steps(1) infinite}@keyframes rec{50%{opacity:.15}}
+.wind{animation:wind 2s ease-in-out infinite}@keyframes wind{0%{opacity:0;transform:translateY(-4px)}50%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+.zz{animation:zz 3s ease-out infinite;opacity:0}@keyframes zz{0%{opacity:0;transform:translate(0,8px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px)}}
+.bub{animation:rise 3.2s ease-in infinite}@keyframes rise{0%{opacity:0;transform:translateY(14px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.jit{animation:jit .9s steps(1) infinite}@keyframes jit{25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,3px)}75%{transform:translate(2px,2px)}}
+.fall{animation:fall 2.4s ease-in infinite}@keyframes fall{0%{opacity:0;transform:translateY(-14px)}20%{opacity:1}100%{opacity:0;transform:translate(4px,20px)}}
+.flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}@keyframes flick{to{transform:scale(.88,1.18)}}
+.float{transform-box:fill-box;transform-origin:center;animation:float 3.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px) rotate(10deg)}}
+.sa{transform-origin:192px 52px;animation:sa .7s ease-in-out infinite alternate}@keyframes sa{to{transform:rotate(-9deg)}}
+.sb{transform-origin:192px 52px;animation:sb .7s ease-in-out infinite alternate}@keyframes sb{to{transform:rotate(9deg)}}
+.snip{transform-origin:190px 84px;animation:sn .8s ease-in-out infinite alternate}@keyframes sn{to{transform:rotate(-8deg)}}
+.pad{transform-box:fill-box;transform-origin:center;animation:padp 2s ease-in-out infinite}@keyframes padp{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><rect width="240" height="150" fill="#fde4ec"/><g class="bob" style="animation-delay:0.0s"><g transform="translate(40.0 36.0) scale(0.94 0.94)"><ellipse cx="16" cy="42" rx="13" ry="26" fill="#6b4226" transform="rotate(12 16 42)"/><ellipse cx="84" cy="42" rx="13" ry="26" fill="#6b4226" transform="rotate(-12 84 42)"/><ellipse cx="50" cy="50" rx="34" ry="36" fill="#e0b48a"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#fff6ea"/><circle class="eye" cx="38" cy="44" r="4.5" fill="#2b2b2b"/><circle class="eye" cx="62" cy="44" r="4.5" fill="#2b2b2b"/><ellipse cx="50" cy="59" rx="7" ry="5" fill="#2b2b2b"/><path d="M50 64v6M50 70q-7 6-12 1M50 70q7 6 12 1" stroke="#2b2b2b" stroke-width="2" fill="none"/><path d="M46 73q4 12 8 0z" fill="#e5707e"/></g></g><g stroke="#556070" stroke-width="5" stroke-linecap="round"><path class="sa" d="M172 24l40 56"/><path class="sb" d="M212 24l-40 56"/></g><g fill="none" stroke="#e63946" stroke-width="4"><circle class="sb" cx="168" cy="92" r="10"/><circle class="sa" cx="216" cy="92" r="10"/></g><g fill="#e0b48a"><path class="fall" style="animation-delay:-0.0s" d="M150 108q8-6 14 0-6 6-14 0z"/><path class="fall" style="animation-delay:-0.8s" d="M190 120q8-6 14 0-6 6-14 0z"/><path class="fall" style="animation-delay:-1.6s" d="M158 128q8-6 14 0-6 6-14 0z"/></g></svg>

@@ -3,10 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
+    public const STATIC_IMAGES = [
+        'hotel-standard.svg' => 'Pet hotel standar',
+        'hotel-ac.svg' => 'Pet hotel dengan AC',
+        'hotel-deluxe.svg' => 'Kamar deluxe',
+        'hotel-vip.svg' => 'Kamar VIP',
+        'daycare.svg' => 'Daycare',
+        'grooming-bath.svg' => 'Grooming mandi',
+        'grooming-nail-care.svg' => 'Perawatan kuku',
+        'grooming-anti-flea.svg' => 'Perawatan anti kutu dan jamur',
+        'grooming-haircut.svg' => 'Potong bulu',
+        'grooming-spa.svg' => 'Grooming spa',
+    ];
+
     protected $fillable = [
         'name',
         'type',
@@ -50,14 +63,40 @@ class Service extends Model
         return $this->type === 'pet_hotel' ? 'per malam' : 'per layanan';
     }
 
-    public function getImageUrlAttribute(): ?string
+    /** URL aset SVG yang ikut ter-deploy bersama aplikasi. */
+    public function getImageUrlAttribute(): string
     {
-        if (! $this->image_path) {
-            return null;
+        $filename = $this->image_path ? basename($this->image_path) : '';
+
+        if (! array_key_exists($filename, self::STATIC_IMAGES)) {
+            $filename = $this->suggestedStaticImage();
         }
 
-        return Storage::disk(
-            config('services.service_images_disk', 'public')
-        )->url($this->image_path);
+        return asset('images/services/' . $filename);
+    }
+
+    public function getSuggestedImageFilenameAttribute(): string
+    {
+        return $this->suggestedStaticImage();
+    }
+
+    private function suggestedStaticImage(): string
+    {
+        $name = Str::lower($this->name ?? '');
+
+        if ($this->type === 'pet_hotel') {
+            if (Str::contains($name, ['daycare', 'day care', 'penitipan harian'])) return 'daycare.svg';
+            if (Str::contains($name, 'vip')) return 'hotel-vip.svg';
+            if (Str::contains($name, 'deluxe')) return 'hotel-deluxe.svg';
+            if (Str::contains($name, ['ac', ' ber-ac', 'ac '])) return 'hotel-ac.svg';
+            return 'hotel-standard.svg';
+        }
+
+        if (Str::contains($name, ['spa', 'relaks'])) return 'grooming-spa.svg';
+        if (Str::contains($name, ['kutu', 'jamur', 'anti flea'])) return 'grooming-anti-flea.svg';
+        if (Str::contains($name, ['potong', 'gunting', 'haircut'])) return 'grooming-haircut.svg';
+        if (Str::contains($name, ['kuku', 'nail'])) return 'grooming-nail-care.svg';
+
+        return 'grooming-bath.svg';
     }
 }

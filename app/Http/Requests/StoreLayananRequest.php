@@ -15,27 +15,21 @@ class StoreLayananRequest extends FormRequest
         $service = $this->route('service');
         $jenis = $this->input('jenis');
 
-        // Kunci jenis layanan jika sudah dipakai booking atau jadwal.
         if ($service instanceof Service) {
             $used = Booking::where('service_id', $service->id)->exists()
                 || ServiceSchedule::where('service_id', $service->id)->exists();
-
-            if ($used) {
-                $jenis = $service->type;
-            }
+            if ($used) $jenis = $service->type;
         }
 
         $tarif = trim((string) $this->input('tarif', ''));
         $tarif = preg_replace('/[.,]\d{1,2}$/', '', $tarif);
         $tarif = preg_replace('/\D/', '', $tarif);
 
-        $nama = $this->input('nama');
-
         $this->merge([
             'jenis' => $jenis,
-            'nama' => is_string($nama)
-                ? trim(preg_replace('/\s+/', ' ', $nama))
-                : $nama,
+            'nama' => is_string($this->input('nama'))
+                ? trim(preg_replace('/\s+/', ' ', $this->input('nama')))
+                : $this->input('nama'),
             'tarif' => $tarif,
             'deskripsi' => is_string($this->input('deskripsi'))
                 ? trim($this->input('deskripsi'))
@@ -55,67 +49,27 @@ class StoreLayananRequest extends FormRequest
         $id = $service instanceof Service ? $service->id : null;
         $jenis = $this->input('jenis');
 
-        $uniqueName = Rule::unique('services', 'name')
-            ->where('type', $jenis);
-
-        if ($id) {
-            $uniqueName->ignore($id);
-        }
+        $uniqueName = Rule::unique('services', 'name')->where('type', $jenis);
+        if ($id) $uniqueName->ignore($id);
 
         $rules = [
             'jenis' => ['required', Rule::in(['pet_hotel', 'grooming'])],
-            'nama' => [
-                'required',
-                'string',
-                'min:3',
-                'max:100',
-                $uniqueName,
-            ],
-            'tarif' => [
-                'required',
-                'integer',
-                'min:1000',
-                'max:100000000',
-            ],
-            'kapasitas' => [
-                'required',
-                'integer',
-                'min:1',
-                'max:' . ($jenis === 'pet_hotel' ? 200 : 20),
-            ],
+            'nama' => ['required', 'string', 'min:3', 'max:100', $uniqueName],
+            'tarif' => ['required', 'integer', 'min:1000', 'max:100000000'],
+            'kapasitas' => ['required', 'integer', 'min:1', 'max:' . ($jenis === 'pet_hotel' ? 200 : 20)],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'aktif' => ['sometimes', 'boolean'],
-            'gambar' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:5120',
-            ],
+            'gambar' => ['required', 'string', Rule::in(array_keys(Service::STATIC_IMAGES))],
         ];
 
         if ($jenis === 'grooming') {
-            $rules['durasi'] = [
-                'required',
-                'integer',
-                'min:15',
-                'max:480',
-            ];
-
-            $rules['interval_pengingat'] = [
-                'nullable',
-                'integer',
-                'min:1',
-                'max:365',
-            ];
+            $rules['durasi'] = ['required', 'integer', 'min:15', 'max:480'];
+            $rules['interval_pengingat'] = ['nullable', 'integer', 'min:1', 'max:365'];
         }
 
         return $rules;
     }
 
-    /**
-     * Data layanan yang siap disimpan ke tabel services.
-     * File gambar diproses di ServiceController.
-     */
     public function payload(): array
     {
         $grooming = $this->input('jenis') === 'grooming';
@@ -125,15 +79,13 @@ class StoreLayananRequest extends FormRequest
             'type' => $this->input('jenis'),
             'price' => (int) $this->input('tarif'),
             'capacity' => (int) $this->input('kapasitas'),
-            'duration_minutes' => $grooming
-                ? (int) $this->input('durasi')
+            'duration_minutes' => $grooming ? (int) $this->input('durasi') : null,
+            'default_reminder_interval_days' => $grooming && $this->filled('interval_pengingat')
+                ? (int) $this->input('interval_pengingat')
                 : null,
-            'default_reminder_interval_days' => $grooming
-                && $this->filled('interval_pengingat')
-                    ? (int) $this->input('interval_pengingat')
-                    : null,
             'description' => $this->input('deskripsi') ?: null,
             'is_active' => $this->boolean('aktif'),
+            'image_path' => 'images/services/' . basename($this->input('gambar')),
         ];
     }
 
@@ -150,14 +102,13 @@ class StoreLayananRequest extends FormRequest
             'tarif.max' => 'Tarif maksimal Rp100.000.000.',
             'kapasitas.min' => 'Kapasitas minimal 1.',
             'kapasitas.max' => 'Kapasitas melewati batas untuk jenis layanan ini.',
-            'durasi.min' => 'Durasi grooming minimal 15 menit.',
-            'durasi.max' => 'Durasi grooming maksimal 480 menit.',
+            'durasi.min' => 'Durasi minimal 15 menit.',
+            'durasi.max' => 'Durasi maksimal 480 menit.',
             'interval_pengingat.min' => 'Interval pengingat minimal 1 hari.',
             'interval_pengingat.max' => 'Interval pengingat maksimal 365 hari.',
             'deskripsi.max' => 'Deskripsi maksimal :max karakter.',
-            'gambar.image' => 'File gambar harus berupa gambar.',
-            'gambar.mimes' => 'Gambar harus berformat JPG, JPEG, PNG, atau WEBP.',
-            'gambar.max' => 'Ukuran gambar maksimal 5 MB.',
+            'gambar.required' => 'Pilih ilustrasi untuk layanan ini.',
+            'gambar.in' => 'Ilustrasi layanan tidak valid.',
         ];
     }
 
@@ -171,7 +122,7 @@ class StoreLayananRequest extends FormRequest
             'durasi' => 'Durasi grooming',
             'interval_pengingat' => 'Interval pengingat',
             'deskripsi' => 'Deskripsi',
-            'gambar' => 'Gambar layanan',
+            'gambar' => 'Animasi layanan',
         ];
     }
 }
