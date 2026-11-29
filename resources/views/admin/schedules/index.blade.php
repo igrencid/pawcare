@@ -1,3 +1,202 @@
 @extends('layouts.app')
-@section('title', 'Kelola jadwal')
-@section('content')<div class="page-heading"><div><span class="eyebrow">Penjadwalan</span><h1>Jadwal dan kapasitas</h1><p>Buat slot grooming atau periode penutupan pet hotel. Kapasitas hotel harian diatur pada data layanan.</p></div></div><div class="content-grid schedule-grid"><section class="panel"><span class="eyebrow">Tambah jadwal</span><h2>Jadwal baru</h2><form method="post" action="{{ route('admin.schedules.store') }}">@csrf<label>Layanan<select name="service_id" id="schedule-service" required><option value="">Pilih layanan</option>@foreach($services as $service)<option value="{{ $service->id }}" data-type="{{ $service->type }}">{{ $service->name }} — {{ $service->type_label }} (kapasitas {{ $service->capacity }})</option>@endforeach</select></label><label>Mulai<input type="datetime-local" name="starts_at" min="{{ now()->format('Y-m-d\TH:i') }}" value="{{ old('starts_at') }}" required></label><label>Selesai<input type="datetime-local" name="ends_at" value="{{ old('ends_at') }}" required></label><label id="capacity-label">Kapasitas slot<input type="number" name="capacity" min="1" max="10000" value="{{ old('capacity',1) }}" required><small>Untuk grooming, nilai ini tidak boleh melebihi kapasitas pada data layanan.</small></label><label id="availability-label">Status ketersediaan<select name="is_available" id="availability-select" required><option value="1">Tersedia (buat slot)</option><option value="0">Ditutup / tidak tersedia</option></select><small id="availability-help">Pilih grooming untuk menambahkan slot. Rentang pet hotel digunakan untuk menutup tanggal operasional.</small></label><label>Catatan <span class="muted">(opsional)</span><input name="notes" maxlength="255" placeholder="Contoh: libur atau jadwal operasional"></label><button class="button button-full">Simpan jadwal</button></form></section><section class="panel"><span class="eyebrow">Ketersediaan</span><h2>Jadwal mendatang</h2><div class="schedule-list">@forelse($schedules as $schedule)<article class="schedule-row"><div class="grow"><strong>{{ $schedule->service->name }}</strong><span>{{ $schedule->starts_at->format('d M Y, H:i') }} – {{ $schedule->ends_at->format('d M Y, H:i') }}</span><small>{{ $schedule->notes ?: ($schedule->service->type==='grooming'?'Slot grooming':'Periode penutupan pet hotel') }}</small></div><span class="status {{ $schedule->is_available?'status-confirmed':'status-cancelled' }}">{{ $schedule->is_available?'Tersedia':'Ditutup' }}</span>@if($schedule->service->type==='grooming')<span class="muted">{{ $schedule->bookings_count ?? $schedule->bookings()->whereNotIn('status',['cancelled','rejected'])->count() }}/{{ $schedule->capacity }}</span>@endif<form class="schedule-action" method="post" action="{{ route('admin.schedules.update',$schedule) }}">@csrf @method('PATCH')<input type="hidden" name="capacity" value="{{ max($schedule->capacity,$schedule->bookings()->whereNotIn('status',['cancelled','rejected'])->count()) }}"><input type="hidden" name="is_available" value="{{ $schedule->is_available?0:1 }}"><input type="hidden" name="notes" value="{{ $schedule->notes }}"><button class="text-button">{{ $schedule->is_available?'Tutup':'Buka' }}</button></form>@if(!$schedule->bookings()->exists())<form class="schedule-action" method="post" action="{{ route('admin.schedules.destroy',$schedule) }}" onsubmit="return confirm('Hapus jadwal ini? Aksi ini tidak bisa dibatalkan.')">@csrf @method('DELETE')<button class="text-button danger-text">Hapus</button></form>@else<span class="muted schedule-in-use">Dipakai booking</span>@endif</article>@empty<div class="empty-inline">Belum ada jadwal manual. Kapasitas pet hotel tetap mengikuti data layanan.</div>@endforelse</div><div class="pagination-wrap">{{ $schedules->links() }}</div></section></div>@push('scripts')<script>const schedService=document.getElementById('schedule-service'),avail=document.getElementById('availability-select'),availHelp=document.getElementById('availability-help'),capLabel=document.getElementById('capacity-label');function updateScheduleFields(){const hotel=schedService.selectedOptions[0]?.dataset.type==='pet_hotel';if(hotel){avail.value='0';avail.options[0].disabled=true;availHelp.textContent='Rentang ini akan menutup pet hotel untuk tanggal yang dipilih.';capLabel.hidden=true;}else{avail.options[0].disabled=false;availHelp.textContent='Slot grooming yang tersedia dapat dibooking pelanggan.';capLabel.hidden=false;}}schedService.addEventListener('change',updateScheduleFields);updateScheduleFields();</script>@endpush@endsection
+
+@section('title', 'Jadwal dan Kapasitas')
+
+@section('content')
+<style>
+    .schedule-page{max-width:1180px;margin:0 auto;padding:24px 0 48px;color:#1f3a30}
+    .schedule-page *{box-sizing:border-box}
+    .schedule-page h1{margin:0 0 8px;font-size:30px}
+    .schedule-page p{color:#6b7a72}
+    .schedule-panel{background:#fff;border:1px solid #e8ece9;border-radius:18px;padding:24px;margin:20px 0}
+    .schedule-panel h2{margin:0 0 18px;font-size:21px}
+    .schedule-alert{padding:14px 16px;margin:16px 0;border-radius:12px}
+    .schedule-success{background:#e7f5ed;color:#1f684b}
+    .schedule-error{background:#fff0ed;color:#a43c2b}
+    .schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .schedule-field.full{grid-column:1/-1}
+    .schedule-field label{display:block;margin-bottom:7px;font-weight:700}
+    .schedule-field input,.schedule-field select,.schedule-field textarea,
+    .schedule-inline input,.schedule-inline select{
+        width:100%;padding:11px 12px;border:1px solid #dce4df;border-radius:10px;
+        color:#1f3a30;background:#fff;font:inherit
+    }
+    .schedule-field textarea{min-height:75px;resize:vertical}
+    .schedule-help{display:block;margin-top:5px;color:#6b7a72;font-size:12px}
+    .schedule-button{padding:10px 14px;border:0;border-radius:10px;background:#2b7355;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .schedule-button:hover{background:#235f46}
+    .schedule-button.danger{background:#b3402a}
+    .schedule-button.small{padding:8px 10px;font-size:13px}
+    .schedule-table-wrap{overflow-x:auto}
+    .schedule-table{width:100%;min-width:850px;border-collapse:collapse}
+    .schedule-table th,.schedule-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #e8ece9}
+    .schedule-table th{font-size:13px;color:#53645a}
+    .schedule-inline{display:flex;align-items:center;gap:7px;min-width:390px}
+    .schedule-inline input[type=number]{width:85px}
+    .schedule-inline select{width:120px}
+    .schedule-inline input[type=text]{min-width:120px}
+    .schedule-empty{text-align:center;padding:28px;color:#6b7a72}
+    .schedule-pagination{margin-top:16px}
+    @media(max-width:700px){
+        .schedule-page{padding-top:12px}
+        .schedule-panel{padding:16px}
+        .schedule-grid{grid-template-columns:1fr}
+        .schedule-field.full{grid-column:auto}
+    }
+</style>
+
+<div class="schedule-page">
+    <h1>Jadwal dan kapasitas</h1>
+    <p>Atur slot grooming dan ketersediaan pet hotel.</p>
+
+    @if (session('success'))
+        <div class="schedule-alert schedule-success">{{ session('success') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="schedule-alert schedule-error">
+            <strong>Periksa kembali data berikut:</strong>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <section class="schedule-panel">
+        <h2>Tambah jadwal</h2>
+
+        <form method="POST" action="{{ route('admin.schedules.store') }}">
+            @csrf
+
+            <div class="schedule-grid">
+                <div class="schedule-field full">
+                    <label for="service_id">Layanan</label>
+                    <select id="service_id" name="service_id" required>
+                        <option value="">Pilih layanan</option>
+                        @foreach ($services as $service)
+                            <option value="{{ $service->id }}"
+                                @selected((string) old('service_id') === (string) $service->id)>
+                                {{ $service->name }}
+                                ({{ $service->type === 'grooming' ? 'Grooming' : 'Pet hotel' }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('service_id')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field">
+                    <label for="starts_at">Waktu mulai</label>
+                    <input id="starts_at" type="datetime-local" name="starts_at"
+                           value="{{ old('starts_at') }}" required>
+                    @error('starts_at')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field">
+                    <label for="ends_at">Waktu selesai</label>
+                    <input id="ends_at" type="datetime-local" name="ends_at"
+                           value="{{ old('ends_at') }}" required>
+                    @error('ends_at')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field">
+                    <label for="capacity">Kapasitas</label>
+                    <input id="capacity" type="number" name="capacity" min="1" max="10000"
+                           value="{{ old('capacity', 1) }}" required>
+                    <span class="schedule-help">Kapasitas grooming mengikuti batas pada data layanan.</span>
+                    @error('capacity')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field">
+                    <label for="is_available">Status</label>
+                    <select id="is_available" name="is_available" required>
+                        <option value="1" @selected(old('is_available', '1') == '1')>Tersedia</option>
+                        <option value="0" @selected(old('is_available') == '0')>Tutup / tidak tersedia</option>
+                    </select>
+                    @error('is_available')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field full">
+                    <label for="notes">Catatan</label>
+                    <textarea id="notes" name="notes" maxlength="255"
+                              placeholder="Catatan opsional">{{ old('notes') }}</textarea>
+                    @error('notes')<small>{{ $message }}</small>@enderror
+                </div>
+
+                <div class="schedule-field full">
+                    <button class="schedule-button" type="submit">Simpan jadwal</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="schedule-panel">
+        <h2>Jadwal mendatang</h2>
+
+        @if ($schedules->isEmpty())
+            <div class="schedule-empty">Belum ada jadwal mendatang.</div>
+        @else
+            <div class="schedule-table-wrap">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Layanan</th>
+                            <th>Mulai</th>
+                            <th>Selesai</th>
+                            <th>Kapasitas</th>
+                            <th>Status</th>
+                            <th>Catatan</th>
+                            <th>Ubah / hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($schedules as $schedule)
+                            <tr>
+                                <td>{{ $schedule->service->name ?? 'Layanan dihapus' }}</td>
+                                <td>{{ \Illuminate\Support\Carbon::parse($schedule->starts_at)->format('d M Y, H:i') }}</td>
+                                <td>{{ \Illuminate\Support\Carbon::parse($schedule->ends_at)->format('d M Y, H:i') }}</td>
+                                <td>{{ $schedule->capacity }}</td>
+                                <td>{{ $schedule->is_available ? 'Tersedia' : 'Tutup' }}</td>
+                                <td>{{ $schedule->notes ?: '—' }}</td>
+                                <td>
+                                    <form class="schedule-inline" method="POST"
+                                          action="{{ route('admin.schedules.update', $schedule) }}">
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input type="number" name="capacity" min="1" max="10000"
+                                               value="{{ $schedule->capacity }}" aria-label="Kapasitas" required>
+
+                                        <select name="is_available" aria-label="Status" required>
+                                            <option value="1" @selected($schedule->is_available)>Tersedia</option>
+                                            <option value="0" @selected(! $schedule->is_available)>Tutup</option>
+                                        </select>
+
+                                        <input type="text" name="notes" maxlength="255"
+                                               value="{{ $schedule->notes }}" placeholder="Catatan"
+                                               aria-label="Catatan">
+
+                                        <button class="schedule-button small" type="submit">Perbarui</button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ route('admin.schedules.destroy', $schedule) }}"
+                                          onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')"
+                                          style="margin-top:8px">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="schedule-button danger small" type="submit">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="schedule-pagination">{{ $schedules->links() }}</div>
+        @endif
+    </section>
+</div>
+@endsection
