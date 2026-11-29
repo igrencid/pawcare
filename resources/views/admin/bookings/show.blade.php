@@ -82,6 +82,33 @@
                 </section>
             @endif
 
+            @if(in_array($booking->status, ['completed', 'cancelled', 'rejected'], true))
+                <section class="admin-booking-card">
+                    <h2>Arsipkan booking</h2>
+                    <p>Booking hilang dari daftar aktif, tetapi datanya tetap tersimpan.</p>
+                    <form method="POST"
+                          action="{{ route('admin.bookings.destroy', $booking) }}"
+                          onsubmit="return confirm('Yakin ingin mengarsipkan booking ini?')">
+                        @csrf
+                        @method('DELETE')
+
+                        <label for="delete-reason">Alasan mengarsipkan</label>
+                        <textarea id="delete-reason" name="delete_reason" rows="3" maxlength="255" required>{{ old('delete_reason') }}</textarea>
+
+                        @error('delete_reason')
+                            <p role="alert">{{ $message }}</p>
+                        @enderror
+                        @error('booking')
+                            <p role="alert">{{ $message }}</p>
+                        @enderror
+
+                        <button class="button" type="submit" style="background:#a3423a;border-color:#a3423a;color:#fff;margin-top:12px">
+                            Arsipkan booking
+                        </button>
+                    </form>
+                </section>
+            @endif
+
             @if($availableActions)
                 <section class="admin-booking-card">
                     <h2>Kelola status</h2>

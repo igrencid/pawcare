@@ -9,6 +9,7 @@ use App\Models\GroomingReminder;
 use App\Models\MonitoringUpdate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -58,6 +59,36 @@ class BookingController extends Controller
         }, 3);
         return redirect()->route('admin.bookings.show', $booking)->with('success', 'Booking diperbarui.');
     }
+    public function destroy(Request $request, Booking $booking)
+    {
+        $data = $request->validate([
+            'delete_reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($booking, $data, $request) {
+            $locked = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! in_array($locked->status, ['completed', 'cancelled', 'rejected'], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Booking aktif tidak bisa diarsipkan. Selesaikan atau batalkan dulu.',
+                ]);
+            }
+
+            $locked->forceFill([
+                'deleted_by' => $request->user()->id,
+                'delete_reason' => $data['delete_reason'],
+            ])->save();
+
+            $locked->delete();
+        }, 3);
+
+        return redirect()
+            ->route('admin.bookings.index')
+            ->with('success', 'Booking diarsipkan. Datanya tetap tersimpan.');
+    }
+
     public function storeMonitoring(Request $request, Booking $booking)
     {
         abort_unless($booking->service->type === 'pet_hotel' && $booking->status === 'checked_in', 422, 'Monitoring hanya tersedia untuk hewan yang sedang menginap.');
