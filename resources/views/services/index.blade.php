@@ -1,3 +1,111 @@
 @extends('layouts.app')
+
 @section('title', 'Daftar layanan')
-@section('content')<div class="page-heading"><div><span class="eyebrow">Katalog</span><h1>Layanan PawCare</h1><p>Tarif dan ketersediaan mengikuti pengaturan pengelola.</p></div><a class="button button-quiet" href="{{ route('home') }}">Kembali ke beranda</a></div><div class="service-grid">@forelse($services as $service)<article class="service-card"><span class="pill">{{ $service->type_label }}</span><h2>{{ $service->name }}</h2><p>{{ $service->description ?: 'Hubungi pengelola untuk informasi tambahan.' }}</p><div class="service-price">Rp {{ number_format((float)$service->price, 0, ',', '.') }} <small>{{ $service->unit_label }}</small></div>@if(auth()->check() && !auth()->user()->isAdmin())<a class="button button-small" href="{{ route('customer.bookings.create', ['service' => $service->id]) }}">Pilih layanan</a>@elseif(!auth()->check())<a class="text-link" href="{{ route('login') }}">Masuk untuk booking →</a>@endif</article>@empty<div class="empty-card">Belum ada layanan aktif. Informasi layanan akan muncul setelah pengelola mengaturnya.</div>@endforelse</div>@endsection
+
+@section('content')
+<style>
+    .service-catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 22px;
+    }
+
+    .service-catalog-card {
+        overflow: hidden;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service-catalog-image {
+        display: block;
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        background: #eaf3ee;
+    }
+
+    .service-catalog-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .service-catalog-body h2 {
+        margin: 12px 0 8px;
+    }
+
+    .service-catalog-description {
+        flex: 1;
+    }
+
+    .service-catalog-price {
+        margin: 12px 0 18px;
+    }
+
+    @media (max-width: 600px) {
+        .service-catalog-image {
+            height: 190px;
+        }
+    }
+</style>
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Katalog</span>
+        <h1>Layanan PawCare</h1>
+        <p>Tarif dan ketersediaan mengikuti pengaturan pengelola.</p>
+    </div>
+
+    <a class="button button-quiet" href="{{ route('home') }}">
+        Kembali ke beranda
+    </a>
+</div>
+
+<div class="service-grid service-catalog-grid">
+    @forelse ($services as $service)
+        <article class="service-card service-catalog-card">
+            <img
+                class="service-catalog-image"
+                src="{{ $service->image_url }}"
+                alt="Ilustrasi {{ $service->name }}"
+                loading="lazy"
+            >
+
+            <div class="service-catalog-body">
+                <span class="pill">{{ $service->type_label }}</span>
+
+                <h2>{{ $service->name }}</h2>
+
+                <p class="service-catalog-description">
+                    {{ $service->description ?: 'Hubungi pengelola untuk informasi tambahan.' }}
+                </p>
+
+                <div class="service-price service-catalog-price">
+                    Rp {{ number_format((float) $service->price, 0, ',', '.') }}
+                    <small>{{ $service->unit_label }}</small>
+                </div>
+
+                @if (auth()->check() && ! auth()->user()->isAdmin())
+                    <a
+                        class="button button-small"
+                        href="{{ route('customer.bookings.create', ['service' => $service->id]) }}"
+                    >
+                        Pilih layanan
+                    </a>
+                @elseif (! auth()->check())
+                    <a class="text-link" href="{{ route('login') }}">
+                        Masuk untuk booking →
+                    </a>
+                @endif
+            </div>
+        </article>
+    @empty
+        <div class="empty-card">
+            Belum ada layanan aktif. Informasi layanan akan muncul setelah pengelola mengaturnya.
+        </div>
+    @endforelse
+</div>
+@endsection
