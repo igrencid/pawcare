@@ -150,7 +150,16 @@
 <body>
     <main class="box">
         <a class="brand" href="{{ route('home') }}">
-            <img src="{{ asset('images/pawcare-logo.svg') }}" alt="">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="44" height="44" rx="14" fill="#2b7355"/>
+    <g fill="white">
+        <ellipse cx="14.5" cy="15.5" rx="3.1" ry="4.3" transform="rotate(-25 14.5 15.5)"/>
+        <ellipse cx="21.5" cy="12.5" rx="3.1" ry="4.3"/>
+        <ellipse cx="28.5" cy="15.5" rx="3.1" ry="4.3" transform="rotate(25 28.5 15.5)"/>
+        <ellipse cx="33" cy="22" rx="2.8" ry="3.8" transform="rotate(45 33 22)"/>
+        <path d="M22 20c-5.2 0-10 6.1-10 10.2 0 2.5 2 3.8 4.6 3.1 1.8-.5 3.3-1.3 5.4-1.3s3.6.8 5.4 1.3c2.6.7 4.6-.6 4.6-3.1C32 26.1 27.2 20 22 20Z"/>
+    </g>
+</svg>
             <div>
                 <strong>PawCare</strong>
                 <span>Pet Hotel &amp; Grooming</span>
