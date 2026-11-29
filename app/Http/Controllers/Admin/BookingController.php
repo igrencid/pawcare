@@ -22,7 +22,7 @@ class BookingController extends Controller
             'status' => ['nullable', 'in:pending,confirmed,checked_in,in_progress,completed,cancelled,rejected'],
             'type' => ['nullable', 'in:pet_hotel,grooming'],
         ]);
-        $query = Booking::with(['customer', 'pet', 'service', 'schedule'])->latest();
+        $query = Booking::with(['customer', 'pet', 'service', 'schedule'])->withCount(['monitoringUpdates', 'groomingHistory'])->latest();
         if (! empty($data['status'])) $query->where('status', $data['status']);
         if (! empty($data['type'])) $query->whereHas('service', fn (Builder $q) => $q->where('type', $data['type']));
 
@@ -84,6 +84,44 @@ class BookingController extends Controller
         return redirect()
             ->route('admin.bookings.index')
             ->with('success', 'Booking berhasil dihapus permanen.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'booking_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'booking_ids.*' => ['required', 'integer', 'distinct', 'exists:bookings,id'],
+        ]);
+
+        $ids = array_map('intval', $data['booking_ids']);
+
+        $deleted = DB::transaction(function () use ($ids) {
+            $bookings = Booking::whereIn('id', $ids)
+                ->lockForUpdate()
+                ->get();
+
+            if ($bookings->count() !== count($ids)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'booking_ids' => 'Ada booking yang sudah tidak ditemukan. Muat ulang halaman.',
+                ]);
+            }
+
+            foreach ($bookings as $booking) {
+                $terminal = in_array($booking->status, ['completed', 'cancelled', 'rejected'], true);
+                $hasHistory = $booking->monitoringUpdates()->exists()
+                    || $booking->groomingHistory()->exists();
+
+                if (! $terminal || $hasHistory) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'booking_ids' => 'Semua booking terpilih harus sudah selesai/dibatalkan/ditolak dan tidak punya riwayat.',
+                    ]);
+                }
+            }
+
+            return Booking::whereIn('id', $ids)->delete();
+        }, 3);
+
+        return back()->with('success', "{$deleted} booking berhasil dihapus permanen.");
     }
 
     public function storeMonitoring(Request $request, Booking $booking)

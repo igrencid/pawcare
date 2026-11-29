@@ -61,6 +61,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('/booking', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::delete('/booking/bulk', [AdminBookingController::class, 'bulkDestroy'])->name('bookings.bulk-destroy');
     Route::get('/booking/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
     Route::delete('/booking/{booking}', [AdminBookingController::class, 'destroy'])->name('bookings.destroy');
     Route::patch('/booking/{booking}', [AdminBookingController::class, 'update'])->name('bookings.update');
