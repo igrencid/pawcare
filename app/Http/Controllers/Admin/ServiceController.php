@@ -30,8 +30,9 @@ class ServiceController extends Controller
     public function create()
     {
         $service = new Service();
+        $lockJenis = false;
 
-        return view('admin.services.form', compact('service'));
+        return view('admin.services.form', compact('service', 'lockJenis'));
     }
 
     public function store(StoreLayananRequest $request)
@@ -45,31 +46,42 @@ class ServiceController extends Controller
 
     public function edit(Service $service)
     {
-        return view('admin.services.form', compact('service'));
+        $lockJenis = Booking::where('service_id', $service->id)->exists()
+            || ServiceSchedule::where('service_id', $service->id)->exists();
+
+        return view('admin.services.form', compact('service', 'lockJenis'));
     }
 
     public function update(StoreLayananRequest $request, Service $service)
     {
-        $service->update($request->payload());
+        $data = $request->payload();
+
+        $used = Booking::where('service_id', $service->id)->exists()
+            || ServiceSchedule::where('service_id', $service->id)->exists();
+
+        if ($used) {
+            $data['type'] = $service->type;
+        }
+
+        $service->update($data);
 
         return redirect()
             ->route('admin.services.index')
-            ->with('success', 'Layanan berhasil diperbarui.');
+            ->with('success', "Layanan {$service->name} berhasil diperbarui.");
     }
 
     public function destroy(Service $service)
     {
-        $hasBookings = Booking::where('service_id', $service->id)->exists();
-        $hasSchedules = ServiceSchedule::where('service_id', $service->id)->exists();
+        $used = Booking::where('service_id', $service->id)->exists()
+            || ServiceSchedule::where('service_id', $service->id)->exists();
 
-        if ($hasBookings || $hasSchedules) {
+        if ($used) {
             return back()->withErrors([
-                'service' => 'Layanan ini sudah punya booking atau jadwal. Nonaktifkan saja agar riwayatnya tetap aman.',
+                'service' => 'Layanan sudah punya booking atau jadwal. Nonaktifkan layanan jika tidak digunakan lagi.',
             ]);
         }
 
         try {
-            $name = $service->name;
             $service->delete();
         } catch (QueryException $exception) {
             return back()->withErrors([
@@ -79,7 +91,7 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('admin.services.index')
-            ->with('success', "Layanan {$name} berhasil dihapus.");
+            ->with('success', 'Layanan berhasil dihapus.');
     }
 
     public function deactivate(Service $service)

@@ -2,41 +2,54 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Booking;
+use App\Models\Service;
+use App\Models\ServiceSchedule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreLayananRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $service = $this->route('service');
+        $jenis = $this->input('jenis');
+
+        if ($service instanceof Service) {
+            $used = Booking::where('service_id', $service->id)->exists()
+                || ServiceSchedule::where('service_id', $service->id)->exists();
+
+            if ($used) {
+                $jenis = $service->type;
+            }
+        }
+
+        $tarif = trim((string) $this->input('tarif', ''));
+        $tarif = preg_replace('/[.,]\d{1,2}$/', '', $tarif);
+        $tarif = preg_replace('/\D/', '', $tarif);
+
+        $this->merge([
+            'jenis' => $jenis,
+            'nama' => is_string($this->input('nama'))
+                ? trim(preg_replace('/\s+/', ' ', $this->input('nama')))
+                : $this->input('nama'),
+            'tarif' => $tarif,
+            'deskripsi' => is_string($this->input('deskripsi'))
+                ? trim($this->input('deskripsi'))
+                : $this->input('deskripsi'),
+            'aktif' => $this->boolean('aktif'),
+        ]);
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->role === 'admin';
     }
 
-    protected function prepareForValidation(): void
-    {
-        $tarif = $this->input('tarif');
-
-        $this->merge([
-            'nama' => is_string($this->input('nama'))
-                ? trim(preg_replace('/\s+/', ' ', $this->input('nama')))
-                : $this->input('nama'),
-
-            'tarif' => is_string($tarif) || is_numeric($tarif)
-                ? preg_replace('/\D/', '', (string) $tarif)
-                : $tarif,
-
-            'deskripsi' => is_string($this->input('deskripsi'))
-                ? trim($this->input('deskripsi'))
-                : $this->input('deskripsi'),
-
-            'aktif' => $this->boolean('aktif'),
-        ]);
-    }
-
     public function rules(): array
     {
         $service = $this->route('service');
-        $id = is_object($service) ? $service->id : $service;
+        $id = $service instanceof Service ? $service->id : null;
         $jenis = $this->input('jenis');
 
         $uniqueName = Rule::unique('services', 'name')
@@ -92,7 +105,7 @@ class StoreLayananRequest extends FormRequest
             'required' => ':attribute wajib diisi.',
             'integer' => ':attribute harus berupa angka bulat.',
             'in' => ':attribute tidak valid.',
-            'unique' => 'Nama layanan tersebut sudah dipakai untuk jenis yang sama.',
+            'unique' => 'Nama layanan sudah digunakan untuk jenis yang sama.',
             'nama.min' => 'Nama layanan minimal :min karakter.',
             'nama.max' => 'Nama layanan maksimal :max karakter.',
             'tarif.min' => 'Tarif minimal Rp1.000.',

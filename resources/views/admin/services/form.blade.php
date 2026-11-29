@@ -3,9 +3,10 @@
 @php
     $service = $service ?? new \App\Models\Service();
     $editing = $service->exists;
+    $lockJenis = $lockJenis ?? false;
 @endphp
 
-@section('title', $editing ? 'Edit layanan' : 'Tambah layanan')
+@section('title', $editing ? 'Ubah layanan' : 'Tambah layanan')
 
 @section('content')
 <style>
@@ -21,8 +22,8 @@
         color:#1f3a30;background:#fff;font:inherit
     }
     .service-field textarea{min-height:110px;resize:vertical}
-    .service-check{display:flex;align-items:center;gap:10px}
-    .service-check input{width:18px;height:18px}
+    .service-check{display:flex!important;align-items:center;gap:10px}
+    .service-check input{width:18px}
     .service-error{color:#b3402a;font-size:13px}
     .service-alert{padding:14px 16px;background:#fff0ed;color:#a43c2b;border-radius:10px;margin-bottom:18px}
     .service-actions{display:flex;gap:10px;margin-top:22px}
@@ -33,7 +34,7 @@
 
 <div class="service-page">
     <section class="service-card">
-        <h1>{{ $editing ? 'Edit layanan' : 'Tambah layanan' }}</h1>
+        <h1>{{ $editing ? 'Ubah layanan' : 'Tambah layanan' }}</h1>
         <p class="service-muted">Atur informasi layanan yang akan dilihat pelanggan.</p>
 
         @if ($errors->any())
@@ -57,15 +58,21 @@
             <div class="service-grid">
                 <div class="service-field">
                     <label for="jenis">Jenis layanan</label>
-                    <select id="jenis" name="jenis" required>
+
+                    @if ($lockJenis)
+                        <input type="hidden" name="jenis" value="{{ old('jenis', $service->type) }}">
+                    @endif
+
+                    <select id="jenis" name="{{ $lockJenis ? '' : 'jenis' }}"
+                            {{ $lockJenis ? 'disabled' : '' }} required>
                         <option value="">Pilih jenis</option>
-                        <option value="pet_hotel" @selected(old('jenis', $service->type) === 'pet_hotel')>
-                            Pet hotel
-                        </option>
-                        <option value="grooming" @selected(old('jenis', $service->type) === 'grooming')>
-                            Grooming
-                        </option>
+                        <option value="pet_hotel" @selected(old('jenis', $service->type) === 'pet_hotel')>Pet hotel</option>
+                        <option value="grooming" @selected(old('jenis', $service->type) === 'grooming')>Grooming</option>
                     </select>
+
+                    @if ($lockJenis)
+                        <small>Jenis layanan tidak bisa diubah karena sudah memiliki booking atau jadwal.</small>
+                    @endif
                     @error('jenis')<div class="service-error">{{ $message }}</div>@enderror
                 </div>
 
@@ -78,7 +85,7 @@
 
                 <div class="service-field">
                     <label for="tarif">Tarif (rupiah)</label>
-                    <input id="tarif" name="tarif" type="number" min="1000" max="100000000"
+                    <input id="tarif" name="tarif" type="text" inputmode="numeric"
                            value="{{ old('tarif', $service->price) }}" required>
                     @error('tarif')<div class="service-error">{{ $message }}</div>@enderror
                 </div>
@@ -125,33 +132,30 @@
                 <button class="service-button" type="submit">
                     {{ $editing ? 'Simpan perubahan' : 'Simpan layanan' }}
                 </button>
-                <a class="service-button secondary" href="{{ route('admin.services.index') }}">
-                    Batal
-                </a>
+                <a class="service-button secondary" href="{{ route('admin.services.index') }}">Batal</a>
             </div>
         </form>
     </section>
 </div>
 
 <script>
-    (() => {
-        const type = document.getElementById('jenis');
-        const fields = document.querySelectorAll('.grooming-field');
+(() => {
+    const type = document.getElementById('jenis');
+    const fields = document.querySelectorAll('.grooming-field');
 
-        function updateFields() {
-            const isGrooming = type.value === 'grooming';
+    function updateGroomingFields() {
+        const grooming = type.value === 'grooming';
 
-            fields.forEach((field) => {
-                field.hidden = !isGrooming;
+        fields.forEach((field) => {
+            field.hidden = !grooming;
 
-                field.querySelectorAll('input').forEach((input) => {
-                    input.required = isGrooming && input.id === 'durasi';
-                });
-            });
-        }
+            const duration = field.querySelector('#durasi');
+            if (duration) duration.required = grooming;
+        });
+    }
 
-        type.addEventListener('change', updateFields);
-        updateFields();
-    })();
+    type.addEventListener('change', updateGroomingFields);
+    updateGroomingFields();
+})();
 </script>
 @endsection
