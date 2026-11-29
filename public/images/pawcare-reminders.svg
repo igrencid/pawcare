@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 527 230" width="527" height="230" role="img" aria-labelledby="t d">
+  <title id="t">Jadwal perawatan PawCare</title>
+  <desc id="d">Kucing duduk di samping kartu jadwal perawatan yang daftar tugasnya dicentang satu per satu, dengan jam alarm dan lonceng pengingat.</desc>
+
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#2d5a45" flood-opacity=".16"/>
+    </filter>
+    <filter id="shSm" x="-10%" y="-30%" width="125%" height="190%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#2d5a45" flood-opacity=".14"/>
+    </filter>
+    <g id="paw" fill="#9fbba8">
+      <ellipse cx="0" cy="5" rx="9" ry="7.5"/>
+      <ellipse cx="-10" cy="-6" rx="3.6" ry="4.6" transform="rotate(-20 -10 -6)"/>
+      <ellipse cx="-3.6" cy="-11" rx="3.6" ry="4.8"/>
+      <ellipse cx="3.6" cy="-11" rx="3.6" ry="4.8"/>
+      <ellipse cx="10" cy="-6" rx="3.6" ry="4.6" transform="rotate(20 10 -6)"/>
+    </g>
+    <path id="heart" d="M0 6 C-9 -1 -7 -9 -2.5 -9 C-1 -9 0 -8 0 -7 C0 -8 1 -9 2.5 -9 C7 -9 9 -1 0 6Z"/>
+    <path id="star" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z"/>
+  </defs>
+
+  <g font-family="'Plus Jakarta Sans','DM Sans','Segoe UI',system-ui,sans-serif">
+    <circle cx="384" cy="120" r="94" fill="#f0c99b" opacity=".5">
+      <animate attributeName="r" values="94;100;94" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <ellipse cx="263" cy="225" rx="236" ry="6" fill="#8fab8c" opacity=".22"/>
+
+    <g>
+      <use href="#paw" transform="translate(26 208) rotate(70) scale(.75)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" dur="5s" begin="0s" repeatCount="indefinite"/></use>
+      <use href="#paw" transform="translate(58 196) rotate(55) scale(.75)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" dur="5s" begin=".6s" repeatCount="indefinite"/></use>
+      <use href="#paw" transform="translate(92 208) rotate(75) scale(.75)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" dur="5s" begin="1.2s" repeatCount="indefinite"/></use>
+      <use href="#paw" transform="translate(120 198) rotate(55) scale(.75)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" dur="5s" begin="1.8s" repeatCount="indefinite"/></use>
+    </g>
+
+    <g transform="translate(66 124)">
+      <animateTransform attributeName="transform" type="translate" values="66 124;66 119;66 124" dur="4.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0;0;-5;5;-5;5;0;0" keyTimes="0;.8;.83;.86;.89;.92;.95;1" dur="6s" repeatCount="indefinite"/>
+        <circle cx="-21" cy="-27" r="8" fill="#f0c99b"/>
+        <circle cx="21" cy="-27" r="8" fill="#f0c99b"/>
+        <circle r="31" fill="#fff" stroke="#2b7355" stroke-width="4" filter="url(#shSm)"/>
+        <g stroke="#9fbba8" stroke-width="2.4" stroke-linecap="round">
+          <path d="M0 -24 V-20"/><path d="M24 0 H20"/><path d="M0 24 V20"/><path d="M-24 0 H-20"/>
+        </g>
+        <path d="M0 0 V-15" stroke="#1f3a30" stroke-width="3.2" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="6s" repeatCount="indefinite"/></path>
+        <path d="M0 0 V-9" stroke="#2b7355" stroke-width="3.6" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="72s" repeatCount="indefinite"/></path>
+        <circle r="3" fill="#c0693a"/>
+      </g>
+    </g>
+
+    <g transform="translate(180 224) scale(.9)">
+      <path d="M26 -20 C72 -22 80 -72 60 -88" fill="none" stroke="#f2b36b" stroke-width="14" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-8 26 -20;10 26 -20;-8 26 -20" dur="2.2s" repeatCount="indefinite"/></path>
+      <ellipse cx="0" cy="-36" rx="34" ry="40" fill="#f2b36b"/>
+      <ellipse cx="0" cy="-28" rx="18" ry="26" fill="#fbe3c2"/>
+      <ellipse cx="-14" cy="-4" rx="11" ry="8" fill="#fbe3c2"/>
+      <ellipse cx="14" cy="-4" rx="11" ry="8" fill="#fbe3c2"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 0 -64;4 0 -64;0 0 -64;-2 0 -64;0 0 -64" dur="7s" repeatCount="indefinite"/>
+        <path d="M-30 -112 L-32 -150 L-8 -126 Z" fill="#f2b36b"/>
+        <path d="M30 -112 L32 -150 L8 -126 Z" fill="#f2b36b"><animateTransform attributeName="transform" type="rotate" values="0 24 -126;-8 24 -126;0 24 -126;0 24 -126" keyTimes="0;.04;.08;1" dur="5s" repeatCount="indefinite"/></path>
+        <path d="M-27 -122 L-28 -140 L-16 -128 Z" fill="#f5a3a8"/>
+        <path d="M27 -122 L28 -140 L16 -128 Z" fill="#f5a3a8"/>
+        <circle cx="0" cy="-96" r="35" fill="#f2b36b"/>
+        <g stroke="#d98a3d" stroke-width="3" stroke-linecap="round"><path d="M0 -128 L0 -118"/><path d="M-9 -126 L-7 -118"/><path d="M9 -126 L7 -118"/></g>
+        <ellipse cx="-13" cy="-98" rx="4.5" ry="5.5" fill="#23382f"><animate attributeName="ry" values="5.5;5.5;.6;5.5;5.5" keyTimes="0;.88;.92;.96;1" dur="3.6s" repeatCount="indefinite"/><animate attributeName="cx" values="-13;-13;-10;-10;-13" keyTimes="0;.3;.4;.7;.8" dur="6s" repeatCount="indefinite"/></ellipse>
+        <ellipse cx="13" cy="-98" rx="4.5" ry="5.5" fill="#23382f"><animate attributeName="ry" values="5.5;5.5;.6;5.5;5.5" keyTimes="0;.88;.92;.96;1" dur="3.6s" repeatCount="indefinite"/><animate attributeName="cx" values="13;13;16;16;13" keyTimes="0;.3;.4;.7;.8" dur="6s" repeatCount="indefinite"/></ellipse>
+        <path d="M-4 -89 L4 -89 L0 -84 Z" fill="#e8808a"/>
+        <path d="M0 -84 Q-5 -78 -10 -81 M0 -84 Q5 -78 10 -81" fill="none" stroke="#23382f" stroke-width="1.8" stroke-linecap="round"/>
+        <g stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"><path d="M-18 -88 L-38 -92"/><path d="M-18 -84 L-38 -82"/><path d="M18 -88 L38 -92"/><path d="M18 -84 L38 -82"/></g>
+      </g>
+      <path d="M-22 -62 Q0 -52 22 -62" fill="none" stroke="#2b7355" stroke-width="5" stroke-linecap="round"/>
+      <g><circle cx="0" cy="-51" r="5.5" fill="#f0c99b" stroke="#2b7355" stroke-width="1.5"/><animateTransform attributeName="transform" type="rotate" values="0 0 -56;12 0 -56;-12 0 -56;0 0 -56;0 0 -56" keyTimes="0;.05;.1;.15;1" dur="4s" repeatCount="indefinite"/></g>
+    </g>
+
+    <use href="#heart" fill="#e8808a" opacity="0"><animateTransform attributeName="transform" type="translate" values="196 96;206 52" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="3.6s" repeatCount="indefinite"/></use>
+
+    <g transform="translate(262 24)">
+      <animateTransform attributeName="transform" type="translate" values="262 24;262 19;262 24" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <rect width="214" height="186" rx="22" fill="#fff" filter="url(#sh)"/>
+      <path d="M0 46 V22 a22 22 0 0 1 22 -22 H192 a22 22 0 0 1 22 22 V46Z" fill="#2b7355"/>
+      <text x="20" y="29" font-size="15" font-weight="700" fill="#fff">Jadwal Mochi</text>
+      <g transform="translate(188 23)">
+        <g><animateTransform attributeName="transform" type="rotate" values="0;0;14;-14;10;-10;0;0" keyTimes="0;.7;.74;.78;.82;.86;.9;1" dur="5s" repeatCount="indefinite"/><path d="M0 -9 C-7 -9 -8 -3 -8 2 L-10 6 H10 L8 2 C8 -3 7 -9 0 -9Z" fill="#fff"/><circle cx="0" cy="9" r="2.8" fill="#fff"/></g>
+        <circle cx="8" cy="-8" r="4.2" fill="#f0b46a"><animate attributeName="r" values="4.2;5.6;4.2" dur="1.6s" repeatCount="indefinite"/></circle>
+      </g>
+      <rect x="18" y="62" width="22" height="22" rx="7" fill="#fff" stroke="#bcd0c4" stroke-width="2"/>
+      <rect x="18" y="62" width="22" height="22" rx="7" fill="#2b7355" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.1;.16;.9;.96;1" dur="9s" repeatCount="indefinite"/></rect>
+      <path d="M23 73 L28 78 L35 68" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20"><animate attributeName="stroke-dashoffset" values="20;20;0;0;20;20" keyTimes="0;.1;.16;.9;.96;1" dur="9s" repeatCount="indefinite"/></path>
+      <text x="52" y="71" font-size="14" font-weight="700" fill="#1f3a30">Grooming</text><text x="52" y="86" font-size="12" fill="#6b7a72">Besok · 10.00</text>
+      <path d="M18 98 H196" stroke="#eef2ef" stroke-width="2"/>
+      <rect x="18" y="106" width="22" height="22" rx="7" fill="#fff" stroke="#bcd0c4" stroke-width="2"/>
+      <rect x="18" y="106" width="22" height="22" rx="7" fill="#2b7355" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.35;.41;.9;.96;1" dur="9s" repeatCount="indefinite"/></rect>
+      <path d="M23 117 L28 122 L35 112" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20"><animate attributeName="stroke-dashoffset" values="20;20;0;0;20;20" keyTimes="0;.35;.41;.9;.96;1" dur="9s" repeatCount="indefinite"/></path>
+      <text x="52" y="115" font-size="14" font-weight="700" fill="#1f3a30">Makan malam</text><text x="52" y="130" font-size="12" fill="#6b7a72">Setiap hari · 18.00</text>
+      <path d="M18 142 H196" stroke="#eef2ef" stroke-width="2"/>
+      <rect x="18" y="150" width="22" height="22" rx="7" fill="#fff" stroke="#bcd0c4" stroke-width="2"/>
+      <rect x="18" y="150" width="22" height="22" rx="7" fill="#2b7355" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.6;.66;.9;.96;1" dur="9s" repeatCount="indefinite"/></rect>
+      <path d="M23 161 L28 166 L35 156" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20"><animate attributeName="stroke-dashoffset" values="20;20;0;0;20;20" keyTimes="0;.6;.66;.9;.96;1" dur="9s" repeatCount="indefinite"/></path>
+      <text x="52" y="159" font-size="14" font-weight="700" fill="#1f3a30">Vaksin</text><text x="52" y="174" font-size="12" fill="#6b7a72">12 Des · 09.30</text>
+    </g>
+
+    <g filter="url(#shSm)">
+      <animateTransform attributeName="transform" type="translate" values="372 2;372 -4;372 2" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <rect width="142" height="32" rx="16" fill="#fff"/>
+      <circle cx="18" cy="16" r="5" fill="#4f9a6b"/>
+      <circle cx="18" cy="16" r="5" fill="#4f9a6b" opacity=".4"><animate attributeName="r" values="5;11" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0" dur="2s" repeatCount="indefinite"/></circle>
+      <text x="32" y="21" font-size="13" font-weight="700" fill="#2b7355">Pengingat aktif</text>
+    </g>
+
+    <use href="#star" fill="#f0c99b" transform="translate(150 40)"><animateTransform attributeName="transform" type="translate" values="150 40;150 40" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.2;.4;1" dur="3.4s" repeatCount="indefinite"/></use>
+    <use href="#star" fill="#9fbba8" transform="translate(500 150)"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.2;.4;1" dur="3.4s" begin="1.4s" repeatCount="indefinite"/></use>
+  </g>
+</svg>

@@ -13,3 +13,5 @@
 /.phpunit.cache
 /bootstrap/cache/*.php
 !.gitignore
+.vercel
+.env*
