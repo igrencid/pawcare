@@ -21,7 +21,8 @@ class GoogleAuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
-            return redirect('/masuk')
+            return redirect()
+                ->route('login')
                 ->withErrors(['email' => 'Login Google gagal. Coba lagi.']);
         }
 
@@ -33,33 +34,53 @@ class GoogleAuthController extends Controller
             ?? false
         );
 
-        if (!$email || !$emailVerified) {
-            return redirect('/masuk')
+        if (! $email || ! $emailVerified) {
+            return redirect()
+                ->route('login')
                 ->withErrors(['email' => 'Email Google belum terverifikasi.']);
         }
 
         $user = User::where('google_id', $googleUser->getId())->first();
 
-        if (!$user) {
+        if ($user && $user->role !== 'customer') {
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Akun admin tidak bisa masuk menggunakan Google.']);
+        }
+
+        if (! $user) {
             $user = User::where('email', $email)->first();
+
+            if ($user && $user->role !== 'customer') {
+                return redirect()
+                    ->route('login')
+                    ->withErrors(['email' => 'Akun admin harus masuk melalui halaman login admin.']);
+            }
+
+            if ($user && $user->google_id && $user->google_id !== $googleUser->getId()) {
+                return redirect()
+                    ->route('login')
+                    ->withErrors(['email' => 'Akun ini sudah terhubung ke akun Google lain.']);
+            }
 
             if ($user) {
                 $user->google_id = $googleUser->getId();
                 $user->save();
             } else {
-                $user = new User();
-                $user->name = $googleUser->getName() ?: 'Pelanggan PawCare';
-                $user->email = $email;
-                $user->google_id = $googleUser->getId();
-                $user->password = Hash::make(Str::random(64));
-                $user->email_verified_at = now();
-                $user->save();
+                $user = User::create([
+                    'name' => $googleUser->getName() ?: 'Pelanggan PawCare',
+                    'email' => $email,
+                    'google_id' => $googleUser->getId(),
+                    'password' => Hash::make(Str::random(64)),
+                    'email_verified_at' => now(),
+                    'role' => 'customer',
+                ]);
             }
         }
 
         Auth::login($user, true);
         request()->session()->regenerate();
 
-        return redirect()->intended('/');
+        return redirect()->route('customer.dashboard');
     }
 }

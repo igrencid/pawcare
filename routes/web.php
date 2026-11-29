@@ -7,13 +7,14 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\ActivityController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\PetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordController;
-use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -31,6 +32,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/atur-kata-sandi/{token}', [PasswordController::class, 'resetForm'])->name('password.reset');
     Route::post('/atur-kata-sandi', [PasswordController::class, 'reset'])->name('password.update');
 });
+
+Route::middleware('guest')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/masuk', [AdminAuthController::class, 'showLogin'])->name('masuk');
+    Route::post('/masuk', [AdminAuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('masuk.proses');
+});
+
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/monitoring/{update}/foto', [AdminBookingController::class, 'monitoringPhoto'])->middleware('auth')->name('monitoring.photo');
 
