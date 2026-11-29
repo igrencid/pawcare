@@ -8,16 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('google_id')->nullable()->unique();
-        });
+        // Migrasi 000002 sudah menambahkan kolom ini.
+        // Pemeriksaan ini membuat migrasi lama aman dijalankan.
+        if (! Schema::hasColumn('users', 'google_id')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('google_id')->nullable()->unique();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropUnique(['google_id']);
-            $table->dropColumn('google_id');
-        });
+        // Kolom google_id dikelola oleh migrasi 000002.
+        // Jangan dihapus dari migrasi duplikat ini.
     }
 };
