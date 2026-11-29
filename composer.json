@@ -4,7 +4,12 @@
   "description": "PawCare Pet Hotel & Grooming Management Platform",
   "keywords": ["laravel", "pet-hotel", "grooming"],
   "license": "MIT",
-  "require": {"php": "^8.2", "laravel/framework": "^12.0", "laravel/socialite": "^5.23"},
+  "require": {
+    "php": "^8.2",
+    "laravel/framework": "^12.0",
+    "laravel/socialite": "^5.23",
+    "midtrans/midtrans-php": "^2.6"
+  },
   "require-dev": {"fakerphp/faker": "^1.23", "laravel/pail": "^1.2", "phpunit/phpunit": "^11.5"},
   "autoload": {"psr-4": {"App\\": "app/", "Database\\Factories\\": "database/factories/", "Database\\Seeders\\": "database/seeders/"}},
   "autoload-dev": {"psr-4": {"Tests\\": "tests/"}},

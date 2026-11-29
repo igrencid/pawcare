@@ -16,6 +16,11 @@ class Booking extends Model
         'scheduled_at',
         'status',
         'total_price',
+        'payment_method',
+        'payment_status',
+        'payment_order_id',
+        'payment_snap_token',
+        'paid_at',
         'customer_note',
         'admin_note',
         'completed_at',
@@ -28,6 +33,7 @@ class Booking extends Model
             'check_out' => 'date',
             'scheduled_at' => 'datetime',
             'completed_at' => 'datetime',
+            'paid_at' => 'datetime',
             'total_price' => 'decimal:2',
         ];
     }
