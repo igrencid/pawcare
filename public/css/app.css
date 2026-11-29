@@ -143,3 +143,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .admin-booking-log a{display:inline-block;margin-top:5px;font-size:.8rem;font-weight:700}
 @media(max-width:850px){.admin-booking-grid{grid-template-columns:1fr}.admin-booking-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-booking-aside .admin-booking-card{margin:0}}
 @media(max-width:560px){.admin-booking-title h1{font-size:1.6rem}.admin-booking-card{padding:17px}.admin-booking-steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.admin-booking-aside{grid-template-columns:1fr}.admin-booking-monitor-row{grid-template-columns:1fr}.admin-booking-log{grid-template-columns:70px minmax(0,1fr)}}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:12px 16px;border:1px solid #dfe5e1;border-radius:10px;background:#fff;color:#1f3a30;font:inherit;font-size:.9rem;font-weight:700;text-decoration:none;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.gbtn:hover{border-color:var(--green);background:#f7faf8;box-shadow:0 3px 12px rgba(43,115,85,.08)}
+.gbtn:active{transform:translateY(1px)}
+.gbtn svg{flex:0 0 20px}
+.gbtn-or{display:flex;align-items:center;gap:12px;margin:17px 0;color:var(--muted);font-size:.78rem}
+.gbtn-or::before,.gbtn-or::after{content:"";flex:1;height:1px;background:var(--line)}
