@@ -1,10 +1,157 @@
 @extends('layouts.app')
-@section('title', $service->exists?'Ubah layanan':'Tambah layanan')
-@section('content')<div class="page-heading"><div><span class="eyebrow">Data master</span><h1>{{ $service->exists?'Ubah layanan':'Tambah layanan' }}</h1><p>Atur informasi yang akan dilihat pelanggan.</p></div></div><form class="form-card form-wide" method="post" action="{{ $service->exists?route('admin.services.update',$service):route('admin.services.store') }}">@csrf @if($service->exists)@method('PUT')@endif<div class="form-grid"><label>Nama layanan<input name="name" value="{{ old('name',$service->name) }}" required maxlength="120"></label><label>Jenis<select name="type" id="service-type" required @disabled($typeLocked)><option value="">Pilih jenis</option><option value="pet_hotel" @selected(($typeLocked ? $service->type : old('type', $service->type)) === 'pet_hotel')>Pet Hotel</option><option value="grooming" @selected(($typeLocked ? $service->type : old('type', $service->type)) === 'grooming')>Grooming</option></select>
-@if($typeLocked)
-<input type="hidden" name="type" value="{{ $service->type }}">
-<small>Jenis tidak dapat diubah karena layanan ini sudah memiliki jadwal atau booking. Buat layanan baru jika ingin menambah jenis lain.</small>
-@endif
-</label><label>Tarif (Rupiah)<input type="number" name="price" min="0" step="1000" value="{{ old('price',$service->price) }}" required><small>Tarif pet hotel dihitung per malam. Grooming dihitung per layanan.</small></label><label>Kapasitas maksimum<input type="number" name="capacity" min="1" max="10000" value="{{ old('capacity',$service->capacity ?: 1) }}" required><small>Pet hotel: jumlah hewan bersamaan. Grooming: slot diatur pada halaman jadwal.</small>
-@if($service->exists)<small>Kapasitas baru tidak boleh di bawah booking aktif atau kapasitas slot mendatang.</small>@endif
-</label><label>Durasi grooming (menit) <span class="muted">(opsional)</span><input type="number" name="duration_minutes" min="15" max="1440" value="{{ old('duration_minutes',$service->duration_minutes) }}"></label><label id="interval-field">Interval pengingat default (hari) <span class="muted">(opsional)</span><input type="number" name="default_reminder_interval_days" min="1" max="365" value="{{ old('default_reminder_interval_days',$service->default_reminder_interval_days) }}"></label><label class="span-2">Deskripsi <span class="muted">(opsional)</span><textarea name="description" rows="4" maxlength="2000">{{ old('description',$service->description) }}</textarea></label><label class="check-row span-2"><input type="checkbox" name="is_active" value="1" @checked(old('is_active',$service->is_active ?? true))> Aktif dan tampil di katalog pelanggan</label></div><div class="form-actions"><button class="button">Simpan layanan</button><a class="button button-quiet" href="{{ route('admin.services.index') }}">Batal</a></div></form>@push('scripts')<script>const typeEl=document.getElementById('service-type'),intervalEl=document.getElementById('interval-field');function showInterval(){intervalEl.hidden=typeEl.value!=='grooming'}typeEl.addEventListener('change',showInterval);showInterval();</script>@endpush@endsection
+
+@php
+    $service = $service ?? new \App\Models\Service();
+    $editing = $service->exists;
+@endphp
+
+@section('title', $editing ? 'Edit layanan' : 'Tambah layanan')
+
+@section('content')
+<style>
+    .service-page{max-width:900px;margin:0 auto;padding:24px 0 48px;color:#1f3a30}
+    .service-card{background:#fff;border:1px solid #e8ece9;border-radius:20px;padding:28px}
+    .service-page h1{margin:0 0 8px;font-size:30px}
+    .service-muted{color:#6b7a72;margin:0 0 24px}
+    .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .service-field.full{grid-column:1/-1}
+    .service-field label{display:block;margin-bottom:7px;font-weight:700}
+    .service-field input,.service-field select,.service-field textarea{
+        width:100%;padding:12px 14px;border:1px solid #dce4df;border-radius:10px;
+        color:#1f3a30;background:#fff;font:inherit
+    }
+    .service-field textarea{min-height:110px;resize:vertical}
+    .service-check{display:flex;align-items:center;gap:10px}
+    .service-check input{width:18px;height:18px}
+    .service-error{color:#b3402a;font-size:13px}
+    .service-alert{padding:14px 16px;background:#fff0ed;color:#a43c2b;border-radius:10px;margin-bottom:18px}
+    .service-actions{display:flex;gap:10px;margin-top:22px}
+    .service-button{display:inline-block;padding:11px 16px;background:#2b7355;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+    .service-button.secondary{background:#eef3ef;color:#1f3a30}
+    @media(max-width:650px){.service-grid{grid-template-columns:1fr}.service-field.full{grid-column:auto}.service-card{padding:18px}}
+</style>
+
+<div class="service-page">
+    <section class="service-card">
+        <h1>{{ $editing ? 'Edit layanan' : 'Tambah layanan' }}</h1>
+        <p class="service-muted">Atur informasi layanan yang akan dilihat pelanggan.</p>
+
+        @if ($errors->any())
+            <div class="service-alert">
+                <strong>Periksa kembali data yang kamu isi.</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST"
+              action="{{ $editing ? route('admin.services.update', $service) : route('admin.services.store') }}">
+            @csrf
+            @if ($editing)
+                @method('PATCH')
+            @endif
+
+            <div class="service-grid">
+                <div class="service-field">
+                    <label for="jenis">Jenis layanan</label>
+                    <select id="jenis" name="jenis" required>
+                        <option value="">Pilih jenis</option>
+                        <option value="pet_hotel" @selected(old('jenis', $service->type) === 'pet_hotel')>
+                            Pet hotel
+                        </option>
+                        <option value="grooming" @selected(old('jenis', $service->type) === 'grooming')>
+                            Grooming
+                        </option>
+                    </select>
+                    @error('jenis')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field">
+                    <label for="nama">Nama layanan</label>
+                    <input id="nama" name="nama" type="text" maxlength="100"
+                           value="{{ old('nama', $service->name) }}" required>
+                    @error('nama')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field">
+                    <label for="tarif">Tarif (rupiah)</label>
+                    <input id="tarif" name="tarif" type="number" min="1000" max="100000000"
+                           value="{{ old('tarif', $service->price) }}" required>
+                    @error('tarif')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field">
+                    <label for="kapasitas">Kapasitas</label>
+                    <input id="kapasitas" name="kapasitas" type="number" min="1"
+                           value="{{ old('kapasitas', $service->capacity ?? 1) }}" required>
+                    @error('kapasitas')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field grooming-field">
+                    <label for="durasi">Durasi grooming (menit)</label>
+                    <input id="durasi" name="durasi" type="number" min="15" max="480"
+                           value="{{ old('durasi', $service->duration_minutes) }}">
+                    @error('durasi')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field grooming-field">
+                    <label for="interval_pengingat">Interval pengingat (hari)</label>
+                    <input id="interval_pengingat" name="interval_pengingat" type="number"
+                           min="1" max="365"
+                           value="{{ old('interval_pengingat', $service->reminder_interval_days) }}">
+                    @error('interval_pengingat')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field full">
+                    <label for="deskripsi">Deskripsi</label>
+                    <textarea id="deskripsi" name="deskripsi" maxlength="1000">{{ old('deskripsi', $service->description) }}</textarea>
+                    @error('deskripsi')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="service-field full">
+                    <input type="hidden" name="aktif" value="0">
+                    <label class="service-check">
+                        <input type="checkbox" name="aktif" value="1"
+                               @checked((bool) old('aktif', $service->exists ? $service->is_active : true))>
+                        Layanan aktif dan bisa dipesan
+                    </label>
+                </div>
+            </div>
+
+            <div class="service-actions">
+                <button class="service-button" type="submit">
+                    {{ $editing ? 'Simpan perubahan' : 'Simpan layanan' }}
+                </button>
+                <a class="service-button secondary" href="{{ route('admin.services.index') }}">
+                    Batal
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    (() => {
+        const type = document.getElementById('jenis');
+        const fields = document.querySelectorAll('.grooming-field');
+
+        function updateFields() {
+            const isGrooming = type.value === 'grooming';
+
+            fields.forEach((field) => {
+                field.hidden = !isGrooming;
+
+                field.querySelectorAll('input').forEach((input) => {
+                    input.required = isGrooming && input.id === 'durasi';
+                });
+            });
+        }
+
+        type.addEventListener('change', updateFields);
+        updateFields();
+    })();
+</script>
+@endsection
