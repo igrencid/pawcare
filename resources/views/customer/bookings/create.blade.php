@@ -3,21 +3,96 @@
 @section('title', 'Buat booking')
 
 @section('content')
+<style>
+    .payment-methods {
+        grid-column: 1 / -1;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+    }
+
+    .payment-methods legend {
+        padding: 0;
+        margin-bottom: 12px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #1f3a30;
+    }
+
+    .payment-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .payment-option {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid #dce4df;
+        border-radius: 14px;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .payment-option:has(input:checked) {
+        border-color: #2b7355;
+        background: #f1f8f4;
+        box-shadow: 0 0 0 2px rgba(43, 115, 85, .12);
+    }
+
+    .payment-option input[type="radio"] {
+        flex: 0 0 18px;
+        width: 18px !important;
+        height: 18px !important;
+        margin: 3px 0 0 !important;
+        padding: 0 !important;
+    }
+
+    .payment-option-copy {
+        display: grid;
+        gap: 5px;
+    }
+
+    .payment-option-copy strong {
+        color: #1f3a30;
+    }
+
+    .payment-option-copy small {
+        color: #6b7a72;
+        line-height: 1.45;
+    }
+
+    .payment-error {
+        display: block;
+        margin-top: 8px;
+        color: #a3423a;
+    }
+
+    @media (max-width: 650px) {
+        .payment-options {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 <div class="page-heading">
     <div>
         <span class="eyebrow">Reservasi</span>
         <h1>Buat booking</h1>
-        <p>Pilih hewan, layanan, jadwal, dan metode pembayaran.</p>
+        <p>Pilih hewan, layanan, jadwal, dan cara pembayaran.</p>
     </div>
 </div>
 
-@if($pets->isEmpty())
+@if ($pets->isEmpty())
     <div class="empty-card">
         <h2>Tambahkan data hewan dulu</h2>
         <p>Profil hewan dibutuhkan untuk menyimpan booking.</p>
         <a class="button" href="{{ route('customer.pets.create') }}">Tambah hewan</a>
     </div>
-@elseif($services->isEmpty())
+@elseif ($services->isEmpty())
     <div class="empty-card">
         <h2>Belum ada layanan aktif</h2>
         <p>Pengelola belum menambahkan katalog layanan.</p>
@@ -36,16 +111,18 @@
                 Hewan
                 <select name="pet_id" required>
                     <option value="">Pilih hewan</option>
-                    @foreach($pets as $pet)
+                    @foreach ($pets as $pet)
                         <option value="{{ $pet->id }}" @selected(old('pet_id') == $pet->id)>
                             {{ $pet->name }} — {{ $pet->species }}
                         </option>
                     @endforeach
                 </select>
+
                 <small>
                     Belum ada hewan lain?
                     <a href="{{ route('customer.pets.create') }}">Tambah data hewan</a>
                 </small>
+
                 @error('pet_id')
                     <small role="alert">{{ $message }}</small>
                 @enderror
@@ -55,13 +132,13 @@
                 Layanan
                 <select name="service_id" id="service-select" required>
                     <option value="">Pilih layanan</option>
-                    @foreach($services as $service)
+                    @foreach ($services as $service)
                         <option
                             value="{{ $service->id }}"
                             data-type="{{ $service->type }}"
                             data-price="{{ $service->price }}"
                             data-capacity="{{ $service->capacity }}"
-                            @selected(old('service_id', $selectedService) == $service->id)
+                            @selected(old('service_id', $selectedService ?? '') == $service->id)
                         >
                             {{ $service->name }} — {{ $service->type_label }}
                             (Rp {{ number_format((float) $service->price, 0, ',', '.') }}
@@ -69,6 +146,7 @@
                         </option>
                     @endforeach
                 </select>
+
                 @error('service_id')
                     <small role="alert">{{ $message }}</small>
                 @enderror
@@ -113,7 +191,7 @@
                         Pilih slot grooming
                         <select name="schedule_id" id="schedule-select">
                             <option value="">Pilih jadwal tersedia</option>
-                            @foreach($schedules as $schedule)
+                            @foreach ($schedules as $schedule)
                                 <option
                                     value="{{ $schedule->id }}"
                                     data-service="{{ $schedule->service_id }}"
@@ -126,6 +204,7 @@
                                 </option>
                             @endforeach
                         </select>
+
                         @error('schedule_id')
                             <small role="alert">{{ $message }}</small>
                         @enderror
@@ -142,6 +221,7 @@
                     maxlength="1500"
                     placeholder="Informasi yang perlu diketahui pengelola"
                 >{{ old('customer_note') }}</textarea>
+
                 @error('customer_note')
                     <small role="alert">{{ $message }}</small>
                 @enderror
@@ -155,60 +235,44 @@
                 </small>
             </div>
 
-            <fieldset class="form-section span-2" style="border:0;padding:0">
-                <legend><h3>Metode pembayaran</h3></legend>
+            <fieldset class="payment-methods">
+                <legend>Metode pembayaran</legend>
 
-                <div style="display:grid;gap:12px">
-                    <label style="display:flex;align-items:center;gap:10px">
+                <div class="payment-options">
+                    <label class="payment-option">
                         <input
                             type="radio"
                             name="payment_method"
-                            value="ewallet"
-                            @checked(old('payment_method', 'ewallet') === 'ewallet')
+                            value="midtrans"
+                            @checked(old('payment_method', 'midtrans') === 'midtrans')
                             required
                         >
-                        <span>E-wallet</span>
+                        <span class="payment-option-copy">
+                            <strong>Bayar online via Midtrans</strong>
+                            <small>
+                                Pilih e-wallet, QRIS, atau transfer bank di halaman pembayaran Midtrans.
+                            </small>
+                        </span>
                     </label>
 
-                    <label style="display:flex;align-items:center;gap:10px">
-                        <input
-                            type="radio"
-                            name="payment_method"
-                            value="qris"
-                            @checked(old('payment_method') === 'qris')
-                        >
-                        <span>QRIS</span>
-                    </label>
-
-                    <label style="display:flex;align-items:center;gap:10px">
-                        <input
-                            type="radio"
-                            name="payment_method"
-                            value="bank_transfer"
-                            @checked(old('payment_method') === 'bank_transfer')
-                        >
-                        <span>Transfer bank / Virtual Account</span>
-                    </label>
-
-                    <label style="display:flex;align-items:center;gap:10px">
+                    <label class="payment-option">
                         <input
                             type="radio"
                             name="payment_method"
                             value="pay_at_store"
                             @checked(old('payment_method') === 'pay_at_store')
+                            required
                         >
-                        <span>Bayar langsung di toko</span>
+                        <span class="payment-option-copy">
+                            <strong>Bayar langsung di toko</strong>
+                            <small>Bayar kepada petugas PawCare saat datang.</small>
+                        </span>
                     </label>
                 </div>
 
                 @error('payment_method')
-                    <small role="alert">{{ $message }}</small>
+                    <small class="payment-error" role="alert">{{ $message }}</small>
                 @enderror
-
-                <p class="muted" style="margin-top:12px">
-                    Pembayaran online dibuka melalui Midtrans Sandbox.
-                    Booking online dikonfirmasi setelah pembayaran berhasil.
-                </p>
             </fieldset>
         </div>
 
@@ -238,7 +302,7 @@
     function updateForm() {
         const option = service.selectedOptions[0];
         const type = option?.dataset.type || '';
-        const selectedServiceId = option?.value || '';
+        const serviceId = option?.value || '';
 
         inWrap.hidden = outWrap.hidden = type !== 'pet_hotel';
         slotWrap.hidden = type !== 'grooming';
@@ -247,11 +311,9 @@
         slots.required = type === 'grooming';
 
         if (type === 'pet_hotel') {
-            hint.textContent =
-                'Pilih tanggal masuk dan keluar. Booking online dikonfirmasi setelah pembayaran berhasil.';
+            hint.textContent = 'Pilih tanggal masuk dan keluar.';
         } else if (type === 'grooming') {
-            hint.textContent =
-                'Pilih slot grooming yang masih tersedia. Booking online dikonfirmasi setelah pembayaran berhasil.';
+            hint.textContent = 'Pilih slot grooming yang masih tersedia.';
         } else {
             hint.textContent = 'Pilih layanan untuk melihat jadwal yang tersedia.';
         }
@@ -262,7 +324,7 @@
             if (!slot.value) continue;
 
             const remaining = Number(slot.dataset.capacity) - Number(slot.dataset.used);
-            slot.hidden = slot.dataset.service !== selectedServiceId || remaining <= 0;
+            slot.hidden = slot.dataset.service !== serviceId || remaining <= 0;
             slot.disabled = slot.hidden;
 
             if (slot.selected && !slot.hidden) {
@@ -274,7 +336,7 @@
             slots.value = '';
         }
 
-        if (selectedServiceId) {
+        if (serviceId) {
             const price = Number(option.dataset.price).toLocaleString('id-ID');
             summary.textContent = 'Rp ' + price
                 + (type === 'pet_hotel' ? ' / malam' : ' / layanan');

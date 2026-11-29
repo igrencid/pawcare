@@ -8,9 +8,15 @@ use App\Models\Booking;
 use App\Models\Service;
 use App\Models\ServiceSchedule;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceController extends Controller
 {
+    private function imageDisk(): string
+    {
+        return config('services.service_images_disk', 'public');
+    }
+
     public function index()
     {
         $services = Service::query()
@@ -37,7 +43,14 @@ class ServiceController extends Controller
 
     public function store(StoreLayananRequest $request)
     {
-        Service::create($request->payload());
+        $data = $request->payload();
+
+        if ($request->hasFile('gambar')) {
+            $data['image_path'] = $request->file('gambar')
+                ->storePublicly('services', $this->imageDisk());
+        }
+
+        Service::create($data);
 
         return redirect()
             ->route('admin.services.index')
@@ -55,6 +68,13 @@ class ServiceController extends Controller
     public function update(StoreLayananRequest $request, Service $service)
     {
         $data = $request->payload();
+        $oldImage = $service->image_path;
+        $disk = $this->imageDisk();
+
+        if ($request->hasFile('gambar')) {
+            $data['image_path'] = $request->file('gambar')
+                ->storePublicly('services', $disk);
+        }
 
         $used = Booking::where('service_id', $service->id)->exists()
             || ServiceSchedule::where('service_id', $service->id)->exists();
@@ -64,6 +84,10 @@ class ServiceController extends Controller
         }
 
         $service->update($data);
+
+        if ($request->hasFile('gambar') && $oldImage) {
+            Storage::disk($disk)->delete($oldImage);
+        }
 
         return redirect()
             ->route('admin.services.index')
@@ -82,7 +106,12 @@ class ServiceController extends Controller
         }
 
         try {
+            $imagePath = $service->image_path;
             $service->delete();
+
+            if ($imagePath) {
+                Storage::disk($this->imageDisk())->delete($imagePath);
+            }
         } catch (QueryException $exception) {
             return back()->withErrors([
                 'service' => 'Layanan tidak bisa dihapus karena masih terhubung dengan data lain.',

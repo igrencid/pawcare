@@ -10,7 +10,6 @@ use App\Models\ServiceSchedule;
 use App\Services\BookingAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -46,7 +45,7 @@ class BookingController extends Controller
                 ->orderBy('starts_at')
                 ->get(),
 
-            'selectedService' => request('service'),
+            'selectedService' => $request->query('service'),
         ]);
     }
 
@@ -56,18 +55,23 @@ class BookingController extends Controller
             'pet_id' => ['required', 'integer'],
             'service_id' => ['required', 'integer'],
             'customer_note' => ['nullable', 'string', 'max:1500'],
-            'payment_method' => [
-                'required',
-                'in:ewallet,qris,bank_transfer,pay_at_store',
-            ],
+            'payment_method' => ['required', 'in:midtrans,pay_at_store'],
         ]);
 
-        $pet = $request->user()->pets()->findOrFail($base['pet_id']);
-        $service = Service::where('is_active', true)->findOrFail($base['service_id']);
+        $pet = $request->user()
+            ->pets()
+            ->findOrFail($base['pet_id']);
+
+        $service = Service::where('is_active', true)
+            ->findOrFail($base['service_id']);
 
         if ($service->type === 'grooming') {
             $data = $request->validate([
-                'schedule_id' => ['required', 'integer', 'exists:service_schedules,id'],
+                'schedule_id' => [
+                    'required',
+                    'integer',
+                    'exists:service_schedules,id',
+                ],
             ]);
         } else {
             $data = $request->validate([
@@ -76,58 +80,56 @@ class BookingController extends Controller
             ]);
         }
 
-        try {
-            $booking = DB::transaction(function () use (
-                $availability,
-                $service,
-                $data,
-                $pet,
-                $base
-            ) {
-                $service = Service::whereKey($service->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
+        $booking = DB::transaction(function () use (
+            $availability,
+            $service,
+            $data,
+            $pet,
+            $base
+        ) {
+            $lockedService = Service::whereKey($service->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                $slot = $availability->assertAvailable($service, $data);
+            $slot = $availability->assertAvailable($lockedService, $data);
 
-                $nights = $service->type === 'pet_hotel'
-                    ? max(
-                        1,
-                        \Illuminate\Support\Carbon::parse($data['check_in'])
-                            ->diffInDays(\Illuminate\Support\Carbon::parse($data['check_out']))
-                    )
-                    : 1;
+            $nights = $lockedService->type === 'pet_hotel'
+                ? max(
+                    1,
+                    \Illuminate\Support\Carbon::parse($data['check_in'])
+                        ->diffInDays(
+                            \Illuminate\Support\Carbon::parse($data['check_out'])
+                        )
+                )
+                : 1;
 
-                $payAtStore = $base['payment_method'] === 'pay_at_store';
+            $payAtStore = $base['payment_method'] === 'pay_at_store';
 
-                $booking = Booking::create([
-                    'user_id' => $pet->user_id,
-                    'pet_id' => $pet->id,
-                    'service_id' => $service->id,
-                    'schedule_id' => $slot?->id,
-                    'check_in' => $data['check_in'] ?? null,
-                    'check_out' => $data['check_out'] ?? null,
-                    'scheduled_at' => $slot?->starts_at,
-                    'status' => $payAtStore ? 'confirmed' : 'pending',
-                    'total_price' => $service->price * $nights,
-                    'payment_method' => $base['payment_method'],
-                    'payment_status' => $payAtStore ? 'unpaid' : 'pending',
-                    'customer_note' => $base['customer_note'] ?? null,
-                ]);
+            $booking = Booking::create([
+                'user_id' => $pet->user_id,
+                'pet_id' => $pet->id,
+                'service_id' => $lockedService->id,
+                'schedule_id' => $slot?->id,
+                'check_in' => $data['check_in'] ?? null,
+                'check_out' => $data['check_out'] ?? null,
+                'scheduled_at' => $slot?->starts_at,
+                'status' => $payAtStore ? 'confirmed' : 'pending',
+                'total_price' => $lockedService->price * $nights,
+                'payment_method' => $base['payment_method'],
+                'payment_status' => $payAtStore ? 'unpaid' : 'pending',
+                'customer_note' => $base['customer_note'] ?? null,
+            ]);
 
-                if ($payAtStore && $service->type === 'grooming') {
-                    GroomingReminder::where('pet_id', $pet->id)
-                        ->whereNull('sent_at')
-                        ->whereNull('cancelled_at')
-                        ->where('due_at', '>=', now())
-                        ->update(['cancelled_at' => now()]);
-                }
+            if ($payAtStore && $lockedService->type === 'grooming') {
+                GroomingReminder::where('pet_id', $pet->id)
+                    ->whereNull('sent_at')
+                    ->whereNull('cancelled_at')
+                    ->where('due_at', '>=', now())
+                    ->update(['cancelled_at' => now()]);
+            }
 
-                return $booking;
-            }, 3);
-        } catch (ValidationException $exception) {
-            throw $exception;
-        }
+            return $booking;
+        }, 3);
 
         return redirect()
             ->route('customer.bookings.payment', $booking)

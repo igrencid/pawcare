@@ -59,34 +59,29 @@ class PaymentController extends Controller
 
     private function createSnapToken(Booking $booking): void
     {
-        $serverKey = config('midtrans.server_key');
+        if ($booking->payment_method !== 'midtrans') {
+            throw new \RuntimeException('Metode pembayaran online tidak valid.');
+        }
 
-        if (! $serverKey || ! config('midtrans.client_key')) {
+        $serverKey = config('midtrans.server_key');
+        $clientKey = config('midtrans.client_key');
+
+        if (! $serverKey || ! $clientKey) {
             throw new \RuntimeException('Key Sandbox Midtrans belum diatur.');
         }
 
-        $channels = [
-            'ewallet' => ['gopay', 'ovo', 'dana', 'shopeepay'],
-            'qris' => ['other_qris', 'gopay', 'shopeepay'],
-            'bank_transfer' => [
-                'bca_va',
-                'bni_va',
-                'bri_va',
-                'permata_va',
-                'echannel',
-            ],
-        ];
-
-        if (! isset($channels[$booking->payment_method])) {
-            throw new \RuntimeException('Metode pembayaran tidak valid.');
-        }
-
         Config::$serverKey = $serverKey;
-        Config::$isProduction = (bool) config('midtrans.is_production');
+        Config::$isProduction = filter_var(
+            config('midtrans.is_production', false),
+            FILTER_VALIDATE_BOOLEAN
+        );
         Config::$isSanitized = true;
 
         $orderId = 'PC-' . $booking->id . '-' . Str::upper(Str::random(8));
-        $booking->update(['payment_order_id' => $orderId]);
+
+        $booking->update([
+            'payment_order_id' => $orderId,
+        ]);
 
         $amount = (int) round((float) $booking->total_price);
 
@@ -95,7 +90,8 @@ class PaymentController extends Controller
                 'order_id' => $orderId,
                 'gross_amount' => $amount,
             ],
-            'enabled_payments' => $channels[$booking->payment_method],
+            // Tidak mengirim enabled_payments supaya Snap menampilkan
+            // metode pembayaran yang aktif di akun Midtrans.
             'customer_details' => [
                 'first_name' => $booking->customer->name,
                 'email' => $booking->customer->email,
@@ -110,7 +106,10 @@ class PaymentController extends Controller
         ];
 
         $token = Snap::getSnapToken($params);
-        $booking->update(['payment_snap_token' => $token]);
+
+        $booking->update([
+            'payment_snap_token' => $token,
+        ]);
     }
 
     public function notification(Request $request)
