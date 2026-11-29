@@ -16,6 +16,7 @@ class ScheduleController extends Controller
     {
         $services = Service::where('is_active', true)
             ->orderBy('type')
+            ->orderBy('name')
             ->get();
 
         $schedules = ServiceSchedule::with('service')
@@ -52,7 +53,7 @@ class ScheduleController extends Controller
 
             if (
                 $service->type === 'grooming'
-                && $data['is_available']
+                && (bool) $data['is_available']
             ) {
                 $overlap = ServiceSchedule::where('service_id', $service->id)
                     ->where('is_available', true)
@@ -72,12 +73,11 @@ class ScheduleController extends Controller
             return $service;
         }, 3);
 
-        return back()->with(
-            'success',
-            $service->type === 'grooming'
-                ? 'Slot grooming berhasil ditambahkan.'
-                : 'Jadwal pet hotel berhasil ditambahkan.'
-        );
+        $message = $service->type === 'grooming'
+            ? 'Slot grooming berhasil ditambahkan.'
+            : 'Jadwal pet hotel berhasil ditambahkan.';
+
+        return back()->with('success', $message);
     }
 
     public function update(Request $request, ServiceSchedule $schedule)
@@ -118,7 +118,7 @@ class ScheduleController extends Controller
 
             if (
                 $service->type === 'grooming'
-                && $data['is_available']
+                && (bool) $data['is_available']
             ) {
                 $overlap = ServiceSchedule::where('service_id', $service->id)
                     ->where('id', '!=', $lockedSchedule->id)
