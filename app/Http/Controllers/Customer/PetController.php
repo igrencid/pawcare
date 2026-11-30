@@ -53,16 +53,11 @@ class PetController extends Controller
     public function destroy(Request $request, Pet $pet)
     {
         $this->authorizeOwner($request, $pet);
-
-        abort_if(
-            $pet->bookings()->exists(),
-            422,
-            'Profil ini memiliki riwayat booking dan tidak dapat dihapus.'
-        );
-
         $pet->delete();
 
-        return back()->with('success', 'Data hewan dihapus.');
+        return redirect()
+            ->route('customer.pets.index')
+            ->with('success', 'Data hewan berhasil dihapus.');
     }
 
     private function authorizeOwner(Request $request, Pet $pet): void
