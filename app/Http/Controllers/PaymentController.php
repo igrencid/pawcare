@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingInvoiceMail;
 use App\Models\Booking;
 use App\Models\GroomingReminder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -22,24 +24,11 @@ class PaymentController extends Controller
         if (
             $booking->payment_method === 'pay_at_store'
             || $booking->payment_status === 'paid'
+            || in_array($booking->payment_status, ['failed', 'expired'], true)
         ) {
             return view('customer.bookings.payment', [
                 'booking' => $booking,
                 'paymentError' => null,
-            ]);
-        }
-
-        if (in_array($booking->payment_status, ['failed', 'expired'], true)) {
-            return view('customer.bookings.payment', [
-                'booking' => $booking,
-                'paymentError' => 'Pembayaran ini gagal atau kedaluwarsa. Silakan buat booking baru.',
-            ]);
-        }
-
-        if ($booking->payment_method !== 'midtrans') {
-            return view('customer.bookings.payment', [
-                'booking' => $booking,
-                'paymentError' => 'Metode pembayaran booking ini tidak valid.',
             ]);
         }
 
@@ -49,7 +38,6 @@ class PaymentController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('Gagal membuat transaksi Midtrans.', [
                     'booking_id' => $booking->id,
-                    'exception' => $exception::class,
                     'message' => $exception->getMessage(),
                 ]);
 
@@ -74,33 +62,29 @@ class PaymentController extends Controller
     private function createSnapToken(Booking $booking): void
     {
         if ($booking->payment_method !== 'midtrans') {
-            throw new \RuntimeException('Metode pembayaran online bukan Midtrans.');
+            throw new \RuntimeException('Metode pembayaran online tidak valid.');
         }
 
         $serverKey = config('midtrans.server_key');
-        $clientKey = config('midtrans.client_key');
 
-        if (! $serverKey || ! $clientKey) {
-            throw new \RuntimeException('MIDTRANS_SERVER_KEY atau MIDTRANS_CLIENT_KEY belum diatur.');
-        }
-
-        $amount = (int) round((float) $booking->total_price);
-
-        if ($amount < 1) {
-            throw new \RuntimeException('Jumlah pembayaran harus lebih dari nol.');
+        if (! $serverKey) {
+            throw new \RuntimeException('Server Key Midtrans belum diatur.');
         }
 
         Config::$serverKey = $serverKey;
-        Config::$clientKey = $clientKey;
         Config::$isProduction = filter_var(
             config('midtrans.is_production', false),
             FILTER_VALIDATE_BOOLEAN
         );
         Config::$isSanitized = true;
 
-        $booking->loadMissing(['service', 'pet', 'customer']);
-
         $orderId = 'PC-' . $booking->id . '-' . Str::upper(Str::random(8));
+
+        $booking->update([
+            'payment_order_id' => $orderId,
+        ]);
+
+        $amount = (int) round((float) $booking->total_price);
 
         $params = [
             'transaction_details' => [
@@ -120,14 +104,10 @@ class PaymentController extends Controller
             ]],
         ];
 
-        // Tanpa enabled_payments, Snap menampilkan metode pembayaran
-        // yang tersedia pada akun Midtrans.
         $token = Snap::getSnapToken($params);
 
         $booking->update([
-            'payment_order_id' => $orderId,
             'payment_snap_token' => $token,
-            'payment_status' => 'pending',
         ]);
     }
 
@@ -141,11 +121,14 @@ class PaymentController extends Controller
             }
         }
 
-        $signatureSecret = config('midtrans.signature_key');
+        /*
+         * Signature Midtrans dibuat memakai Server Key.
+         */
+        $serverKey = config('midtrans.server_key');
 
-        if (! $signatureSecret) {
-            Log::error('MIDTRANS_SIGNATURE_KEY belum diatur.');
-            return response('Signature Secret Key is not configured', 500);
+        if (! $serverKey) {
+            Log::error('Server Key Midtrans belum dikonfigurasi.');
+            return response('Midtrans Server Key is not configured', 500);
         }
 
         $expectedSignature = hash(
@@ -153,10 +136,14 @@ class PaymentController extends Controller
             $data['order_id']
                 . $data['status_code']
                 . $data['gross_amount']
-                . $signatureSecret
+                . $serverKey
         );
 
         if (! hash_equals($expectedSignature, (string) $data['signature_key'])) {
+            Log::warning('Signature webhook Midtrans tidak valid.', [
+                'order_id' => $data['order_id'],
+            ]);
+
             return response('Invalid signature', 403);
         }
 
@@ -166,14 +153,22 @@ class PaymentController extends Controller
             return response('Booking not found', 404);
         }
 
-        $expectedAmount = (int) round((float) $booking->total_price);
-        $receivedAmount = (int) round((float) $data['gross_amount']);
+        if (abs((float) $booking->total_price - (float) $data['gross_amount']) > 0.01) {
+            Log::warning('Jumlah pembayaran Midtrans tidak sesuai booking.', [
+                'booking_id' => $booking->id,
+                'gross_amount' => $data['gross_amount'],
+            ]);
 
-        if ($expectedAmount !== $receivedAmount) {
             return response('Amount mismatch', 422);
         }
 
-        DB::transaction(function () use ($booking, $data) {
+        $shouldSendInvoice = false;
+
+        $bookingId = DB::transaction(function () use (
+            $booking,
+            $data,
+            &$shouldSendInvoice
+        ) {
             $locked = Booking::whereKey($booking->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -181,10 +176,10 @@ class PaymentController extends Controller
             $transactionStatus = (string) ($data['transaction_status'] ?? '');
             $fraudStatus = strtolower((string) ($data['fraud_status'] ?? ''));
 
-            if (
-                in_array($transactionStatus, ['settlement', 'capture'], true)
-                && $fraudStatus !== 'deny'
-            ) {
+            $paymentSucceeded = $transactionStatus === 'settlement'
+                || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
+
+            if ($paymentSucceeded) {
                 $locked->update([
                     'payment_status' => 'paid',
                     'paid_at' => $locked->paid_at ?? now(),
@@ -196,30 +191,49 @@ class PaymentController extends Controller
                 $locked->loadMissing('service');
 
                 if ($locked->service->type === 'grooming') {
-                    GroomingReminder::query()
-                        ->where('pet_id', $locked->pet_id)
+                    GroomingReminder::where('pet_id', $locked->pet_id)
                         ->whereNull('sent_at')
                         ->whereNull('cancelled_at')
                         ->where('due_at', '>=', now())
-                        ->get()
-                        ->each(fn (GroomingReminder $reminder) =>
-                            $reminder->update(['cancelled_at' => now()])
-                        );
+                        ->update(['cancelled_at' => now()]);
                 }
 
-                return;
+                /*
+                 * Tandai "sending" sebelum menghubungi Resend.
+                 * Webhook duplikat tidak akan mengirim invoice kedua kali
+                 * saat statusnya sudah "sending" atau "sent".
+                 */
+                if (! in_array($locked->invoice_email_status, ['sending', 'sent'], true)) {
+                    $locked->update([
+                        'invoice_email_status' => 'sending',
+                    ]);
+
+                    $shouldSendInvoice = true;
+                }
+
+                return $locked->id;
             }
 
+            /*
+             * Jangan biarkan notifikasi lama menurunkan status pembayaran
+             * yang sudah lunas.
+             */
             if ($locked->payment_status === 'paid') {
-                return;
+                return $locked->id;
             }
 
             if ($transactionStatus === 'pending') {
-                $locked->update(['payment_status' => 'pending']);
-                return;
+                $locked->update([
+                    'payment_status' => 'pending',
+                ]);
+
+                return $locked->id;
             }
 
-            if (in_array($transactionStatus, ['deny', 'cancel', 'expire', 'failure'], true)) {
+            if (
+                in_array($transactionStatus, ['deny', 'cancel', 'expire', 'failure'], true)
+                || ($transactionStatus === 'capture' && $fraudStatus === 'deny')
+            ) {
                 $locked->update([
                     'payment_status' => $transactionStatus === 'expire'
                         ? 'expired'
@@ -228,14 +242,48 @@ class PaymentController extends Controller
                         ? 'cancelled'
                         : $locked->status,
                 ]);
-
-                return;
             }
 
             if (in_array($transactionStatus, ['refund', 'partial_refund'], true)) {
-                $locked->update(['payment_status' => 'refunded']);
+                $locked->update([
+                    'payment_status' => 'refunded',
+                ]);
             }
-        });
+
+            return $locked->id;
+        }, 3);
+
+        /*
+         * Kirim email setelah transaksi pembayaran tersimpan.
+         * Jika Resend gagal, pembayaran tetap lunas dan booking tetap
+         * terkonfirmasi. Status email dicatat sebagai "failed".
+         */
+        if ($shouldSendInvoice) {
+            try {
+                $invoiceBooking = Booking::with([
+                    'customer',
+                    'pet',
+                    'service',
+                ])->findOrFail($bookingId);
+
+                Mail::to($invoiceBooking->customer->email)
+                    ->send(new BookingInvoiceMail($invoiceBooking));
+
+                Booking::whereKey($bookingId)->update([
+                    'invoice_email_status' => 'sent',
+                    'invoice_email_sent_at' => now(),
+                ]);
+            } catch (\Throwable $exception) {
+                Booking::whereKey($bookingId)->update([
+                    'invoice_email_status' => 'failed',
+                ]);
+
+                Log::error('Pembayaran berhasil, tetapi email invoice gagal dikirim.', [
+                    'booking_id' => $bookingId,
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
 
         return response('OK', 200);
     }
