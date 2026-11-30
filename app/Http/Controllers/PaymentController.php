@@ -22,11 +22,24 @@ class PaymentController extends Controller
         if (
             $booking->payment_method === 'pay_at_store'
             || $booking->payment_status === 'paid'
-            || in_array($booking->payment_status, ['failed', 'expired'], true)
         ) {
             return view('customer.bookings.payment', [
                 'booking' => $booking,
                 'paymentError' => null,
+            ]);
+        }
+
+        if (in_array($booking->payment_status, ['failed', 'expired'], true)) {
+            return view('customer.bookings.payment', [
+                'booking' => $booking,
+                'paymentError' => 'Pembayaran ini gagal atau kedaluwarsa. Silakan buat booking baru.',
+            ]);
+        }
+
+        if ($booking->payment_method !== 'midtrans') {
+            return view('customer.bookings.payment', [
+                'booking' => $booking,
+                'paymentError' => 'Metode pembayaran booking ini tidak valid.',
             ]);
         }
 
@@ -36,6 +49,7 @@ class PaymentController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('Gagal membuat transaksi Midtrans.', [
                     'booking_id' => $booking->id,
+                    'exception' => $exception::class,
                     'message' => $exception->getMessage(),
                 ]);
 
@@ -60,38 +74,39 @@ class PaymentController extends Controller
     private function createSnapToken(Booking $booking): void
     {
         if ($booking->payment_method !== 'midtrans') {
-            throw new \RuntimeException('Metode pembayaran online tidak valid.');
+            throw new \RuntimeException('Metode pembayaran online bukan Midtrans.');
         }
 
         $serverKey = config('midtrans.server_key');
         $clientKey = config('midtrans.client_key');
 
         if (! $serverKey || ! $clientKey) {
-            throw new \RuntimeException('Key Sandbox Midtrans belum diatur.');
+            throw new \RuntimeException('MIDTRANS_SERVER_KEY atau MIDTRANS_CLIENT_KEY belum diatur.');
+        }
+
+        $amount = (int) round((float) $booking->total_price);
+
+        if ($amount < 1) {
+            throw new \RuntimeException('Jumlah pembayaran harus lebih dari nol.');
         }
 
         Config::$serverKey = $serverKey;
+        Config::$clientKey = $clientKey;
         Config::$isProduction = filter_var(
             config('midtrans.is_production', false),
             FILTER_VALIDATE_BOOLEAN
         );
         Config::$isSanitized = true;
 
+        $booking->loadMissing(['service', 'pet', 'customer']);
+
         $orderId = 'PC-' . $booking->id . '-' . Str::upper(Str::random(8));
-
-        $booking->update([
-            'payment_order_id' => $orderId,
-        ]);
-
-        $amount = (int) round((float) $booking->total_price);
 
         $params = [
             'transaction_details' => [
                 'order_id' => $orderId,
                 'gross_amount' => $amount,
             ],
-            // Tidak mengirim enabled_payments supaya Snap menampilkan
-            // metode pembayaran yang aktif di akun Midtrans.
             'customer_details' => [
                 'first_name' => $booking->customer->name,
                 'email' => $booking->customer->email,
@@ -105,10 +120,14 @@ class PaymentController extends Controller
             ]],
         ];
 
+        // Tanpa enabled_payments, Snap menampilkan metode pembayaran
+        // yang tersedia pada akun Midtrans.
         $token = Snap::getSnapToken($params);
 
         $booking->update([
+            'payment_order_id' => $orderId,
             'payment_snap_token' => $token,
+            'payment_status' => 'pending',
         ]);
     }
 
@@ -125,6 +144,7 @@ class PaymentController extends Controller
         $signatureSecret = config('midtrans.signature_key');
 
         if (! $signatureSecret) {
+            Log::error('MIDTRANS_SIGNATURE_KEY belum diatur.');
             return response('Signature Secret Key is not configured', 500);
         }
 
@@ -146,7 +166,10 @@ class PaymentController extends Controller
             return response('Booking not found', 404);
         }
 
-        if (abs((float) $booking->total_price - (float) $data['gross_amount']) > 0.01) {
+        $expectedAmount = (int) round((float) $booking->total_price);
+        $receivedAmount = (int) round((float) $data['gross_amount']);
+
+        if ($expectedAmount !== $receivedAmount) {
             return response('Amount mismatch', 422);
         }
 
@@ -155,7 +178,7 @@ class PaymentController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $transactionStatus = $data['transaction_status'] ?? '';
+            $transactionStatus = (string) ($data['transaction_status'] ?? '');
             $fraudStatus = strtolower((string) ($data['fraud_status'] ?? ''));
 
             if (
@@ -170,12 +193,18 @@ class PaymentController extends Controller
                         : $locked->status,
                 ]);
 
+                $locked->loadMissing('service');
+
                 if ($locked->service->type === 'grooming') {
-                    GroomingReminder::where('pet_id', $locked->pet_id)
+                    GroomingReminder::query()
+                        ->where('pet_id', $locked->pet_id)
                         ->whereNull('sent_at')
                         ->whereNull('cancelled_at')
                         ->where('due_at', '>=', now())
-                        ->update(['cancelled_at' => now()]);
+                        ->get()
+                        ->each(fn (GroomingReminder $reminder) =>
+                            $reminder->update(['cancelled_at' => now()])
+                        );
                 }
 
                 return;
