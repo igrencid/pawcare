@@ -122,13 +122,18 @@ class PaymentController extends Controller
         }
 
         /*
-         * Signature Midtrans dibuat memakai Server Key.
+         * Midtrans memakai Signature Secret Key untuk memverifikasi
+         * signature_key notifikasi. Server Key tetap dipakai untuk Snap.
          */
-        $serverKey = config('midtrans.server_key');
+        $signatureSecret = config('midtrans.signature_key');
 
-        if (! $serverKey) {
-            Log::error('Server Key Midtrans belum dikonfigurasi.');
-            return response('Midtrans Server Key is not configured', 500);
+        if (! $signatureSecret) {
+            Log::error('Signature Secret Key Midtrans belum dikonfigurasi.');
+
+            return response(
+                'Midtrans Signature Secret Key is not configured',
+                500
+            );
         }
 
         $expectedSignature = hash(
@@ -136,7 +141,7 @@ class PaymentController extends Controller
             $data['order_id']
                 . $data['status_code']
                 . $data['gross_amount']
-                . $serverKey
+                . $signatureSecret
         );
 
         if (! hash_equals($expectedSignature, (string) $data['signature_key'])) {
@@ -150,6 +155,10 @@ class PaymentController extends Controller
         $booking = Booking::where('payment_order_id', $data['order_id'])->first();
 
         if (! $booking) {
+            Log::warning('Booking untuk notifikasi Midtrans tidak ditemukan.', [
+                'order_id' => $data['order_id'],
+            ]);
+
             return response('Booking not found', 404);
         }
 
@@ -190,19 +199,16 @@ class PaymentController extends Controller
 
                 $locked->loadMissing('service');
 
-                if ($locked->service->type === 'grooming') {
+                if ($locked->service?->type === 'grooming') {
                     GroomingReminder::where('pet_id', $locked->pet_id)
                         ->whereNull('sent_at')
                         ->whereNull('cancelled_at')
                         ->where('due_at', '>=', now())
-                        ->update(['cancelled_at' => now()]);
+                        ->update([
+                            'cancelled_at' => now(),
+                        ]);
                 }
 
-                /*
-                 * Tandai "sending" sebelum menghubungi Resend.
-                 * Webhook duplikat tidak akan mengirim invoice kedua kali
-                 * saat statusnya sudah "sending" atau "sent".
-                 */
                 if (! in_array($locked->invoice_email_status, ['sending', 'sent'], true)) {
                     $locked->update([
                         'invoice_email_status' => 'sending',
@@ -214,10 +220,7 @@ class PaymentController extends Controller
                 return $locked->id;
             }
 
-            /*
-             * Jangan biarkan notifikasi lama menurunkan status pembayaran
-             * yang sudah lunas.
-             */
+            // Abaikan notifikasi lama yang datang setelah pembayaran lunas.
             if ($locked->payment_status === 'paid') {
                 return $locked->id;
             }
@@ -253,11 +256,6 @@ class PaymentController extends Controller
             return $locked->id;
         }, 3);
 
-        /*
-         * Kirim email setelah transaksi pembayaran tersimpan.
-         * Jika Resend gagal, pembayaran tetap lunas dan booking tetap
-         * terkonfirmasi. Status email dicatat sebagai "failed".
-         */
         if ($shouldSendInvoice) {
             try {
                 $invoiceBooking = Booking::with([
