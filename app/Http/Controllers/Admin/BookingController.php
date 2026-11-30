@@ -159,7 +159,12 @@ class BookingController extends Controller
                 GroomingReminder::where('pet_id', $locked->pet_id)
                     ->whereNull('sent_at')
                     ->whereNull('cancelled_at')
-                    ->update(['cancelled_at' => now()]);
+                    ->get()
+                    ->each(function (GroomingReminder $reminder): void {
+                        $reminder->update([
+                            'cancelled_at' => now(),
+                        ]);
+                    });
 
                 $history = GroomingHistory::create([
                     'booking_id' => $locked->id,

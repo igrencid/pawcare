@@ -9,10 +9,45 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
-    protected $fillable = ['name', 'email', 'phone', 'password', 'role', 'google_id', 'email_verified_at'];
-    protected $hidden = ['password', 'remember_token'];
-    protected function casts(): array { return ['email_verified_at' => 'datetime', 'password' => 'hashed']; }
-    public function pets() { return $this->hasMany(Pet::class); }
-    public function bookings() { return $this->hasMany(Booking::class); }
-    public function isAdmin(): bool { return $this->role === 'admin'; }
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'password',
+        'role',
+        'google_id',
+        'email_verified_at',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'google_calendar_refresh_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'google_calendar_refresh_token' => 'encrypted',
+            'google_calendar_connected_at' => 'datetime',
+        ];
+    }
+
+    public function pets()
+    {
+        return $this->hasMany(Pet::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

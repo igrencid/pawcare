@@ -25,7 +25,6 @@
                 <a href="{{ route('customer.bookings.index') }}" @if(request()->routeIs('customer.bookings.*')) aria-current="page" @endif>Booking saya</a>
                 <a href="{{ route('customer.history.index') }}" @if(request()->routeIs('customer.history.*')) aria-current="page" @endif>Riwayat grooming</a>
                 <a href="{{ route('customer.reminders.index') }}" @if(request()->routeIs('customer.reminders.*')) aria-current="page" @endif>Pengingat</a>
-                <a href="{{ route('customer.notifications.index') }}" @if(request()->routeIs('customer.notifications.*')) aria-current="page" @endif>Notifikasi{{ auth()->user()->unreadNotifications()->count() ? ' ('.auth()->user()->unreadNotifications()->count().')' : '' }}</a>
             @endif
             <form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout">Keluar</button></form>
         @else
@@ -50,7 +49,6 @@
             request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Booking saya', null]],
             request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat grooming', null]],
             request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
-            request()->routeIs('customer.notifications.index') => [['Dashboard', route('customer.dashboard')], ['Notifikasi', null]],
             request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
             request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail booking', null]],
             request()->routeIs('admin.bookings.index') => [['Dashboard admin', route('admin.dashboard')], ['Booking', null]],

@@ -12,6 +12,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\ActivityController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\GoogleCalendarController;
+use App\Http\Controllers\Customer\GroomingReminderController;
 use App\Http\Controllers\Customer\PetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordController;
@@ -127,16 +129,28 @@ Route::prefix('pelanggan')
         Route::get('/riwayat-grooming', [ActivityController::class, 'history'])
             ->name('history.index');
 
-        Route::get('/pengingat', [ActivityController::class, 'reminders'])
+        Route::get('/pengingat', [GroomingReminderController::class, 'index'])
             ->name('reminders.index');
 
-        Route::get('/notifikasi', [ActivityController::class, 'notifications'])
-            ->name('notifications.index');
+        Route::get('/google-calendar/connect', [
+            GoogleCalendarController::class,
+            'connect',
+        ])->name('calendar.connect');
 
-        Route::patch('/notifikasi/{notification}/dibaca', [
-            ActivityController::class,
-            'markRead',
-        ])->name('notifications.read');
+        Route::get('/google-calendar/callback', [
+            GoogleCalendarController::class,
+            'callback',
+        ])->name('calendar.callback');
+
+        Route::post('/google-calendar/sync', [
+            GoogleCalendarController::class,
+            'sync',
+        ])->name('calendar.sync');
+
+        Route::delete('/google-calendar/disconnect', [
+            GoogleCalendarController::class,
+            'disconnect',
+        ])->name('calendar.disconnect');
     });
 
 Route::prefix('admin')

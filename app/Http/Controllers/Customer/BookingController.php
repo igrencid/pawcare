@@ -125,7 +125,12 @@ class BookingController extends Controller
                     ->whereNull('sent_at')
                     ->whereNull('cancelled_at')
                     ->where('due_at', '>=', now())
-                    ->update(['cancelled_at' => now()]);
+                    ->get()
+                    ->each(function (GroomingReminder $reminder): void {
+                        $reminder->update([
+                            'cancelled_at' => now(),
+                        ]);
+                    });
             }
 
             return $booking;
