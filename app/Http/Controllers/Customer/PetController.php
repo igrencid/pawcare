@@ -29,7 +29,7 @@ class PetController extends Controller
             ->create($this->validated($request));
 
         return redirect()
-            ->route('customer.pets.index')
+            ->to(session()->pull('booking_return', route('customer.pets.index')))
             ->with('success', 'Data hewan berhasil disimpan.');
     }
 
@@ -46,7 +46,7 @@ class PetController extends Controller
         $pet->update($this->validated($request));
 
         return redirect()
-            ->route('customer.pets.index')
+            ->to(session()->pull('booking_return', route('customer.pets.index')))
             ->with('success', 'Data hewan berhasil diperbarui.');
     }
 
@@ -70,6 +70,8 @@ class PetController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'species' => ['required', 'in:Kucing,Anjing,Lainnya'],
+            'cat_class' => ['required_if:species,Kucing','nullable','in:ras,nonras'],
+            'coat_type' => ['required_if:species,Kucing','nullable','in:short,long'],
             'breed' => ['nullable', 'string', 'max:100'],
             'age_years' => ['nullable', 'integer', 'between:0,30'],
             'notes' => ['nullable', 'string', 'max:2000'],

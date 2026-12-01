@@ -208,6 +208,7 @@
                 <dl class="admin-booking-info">
                     <div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div>
                     <div><dt>Jadwal</dt><dd>{{ $scheduleLabel }}</dd></div>
+                    @if($booking->estimated_finish_at)<div><dt>Estimasi selesai</dt><dd>{{ $booking->estimated_finish_at->format('d/m/Y H:i') }} WIB</dd></div>@endif
                     <div><dt>Durasi</dt><dd>{{ $unitLabel }}</dd></div>
                 </dl>
                 <div class="admin-booking-total"><span>Total booking</span><strong>Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</strong></div>

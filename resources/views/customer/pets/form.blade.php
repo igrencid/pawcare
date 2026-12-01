@@ -266,6 +266,18 @@
             </select>
         </label>
 
+        <label>Kategori kucing
+            <select name="cat_class"><option value="">Pilih kategori (khusus kucing)</option>
+                <option value="ras" @selected(old('cat_class',$pet->cat_class)==='ras')>Kucing ras</option>
+                <option value="nonras" @selected(old('cat_class',$pet->cat_class)==='nonras')>Kucing nonras / domestik</option>
+            </select>
+        </label>
+        <label>Jenis bulu
+            <select name="coat_type"><option value="">Pilih jenis bulu</option>
+                <option value="short" @selected(old('coat_type',$pet->coat_type)==='short')>Pendek</option>
+                <option value="long" @selected(old('coat_type',$pet->coat_type)==='long')>Panjang</option>
+            </select>
+        </label>
         <label>
             Ras <span class="muted">(opsional)</span>
             <input

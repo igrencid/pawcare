@@ -1,29 +1,61 @@
 <?php
-
 namespace App\Services;
-
 use App\Models\Booking;
 use App\Models\Service;
-use App\Models\ServiceSchedule;
+use App\Models\Pet;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class BookingAvailability
 {
-    public function assertAvailable(Service $service, array $data): ?ServiceSchedule
+    public function duration(Service $service, Pet $pet): int
     {
-        if (! $service->is_active) throw ValidationException::withMessages(['service_id' => 'Layanan sudah tidak tersedia.']);
-        if ($service->type === 'grooming') {
-            $slot = ServiceSchedule::where('service_id', $service->id)->whereKey($data['schedule_id'] ?? 0)->lockForUpdate()->first();
-            if (! $slot || ! $slot->is_available || $slot->starts_at->isPast()) throw ValidationException::withMessages(['schedule_id' => 'Jadwal grooming tidak tersedia. Pilih jadwal lain.']);
-            $used = Booking::where('schedule_id', $slot->id)->whereNotIn('status', ['cancelled', 'rejected'])->count();
-            if ($used >= $slot->capacity) throw ValidationException::withMessages(['schedule_id' => 'Kapasitas jadwal tersebut sudah penuh.']);
-            return $slot;
+        return max(15, $service->duration_minutes ?: 60) + ($pet->coat_type === 'long' ? config('booking.long_coat_extra') : 0);
+    }
+    private function active(string $type)
+    {
+        return Booking::whereHas('service', fn($q) => $q->where('type',$type))
+            ->whereNotIn('status',['cancelled','rejected']);
+    }
+    public function slots(Service $service, Pet $pet, string $date): array
+    {
+        $day = Carbon::parse($date)->startOfDay();
+        if ($day->lt(today()) || $day->gt(today()->addDays(config('booking.window_days'))) || !in_array($day->dayOfWeekIso,config('booking.working_days')) || in_array($date,config('booking.closed_dates'))) return [];
+        $start = Carbon::parse($date.' '.config('booking.opening'));
+        $close = Carbon::parse($date.' '.config('booking.closing'));
+        $duration = $this->duration($service,$pet);
+        $buffer = config('booking.buffer');
+        $busy = $this->active('grooming')->whereDate('scheduled_at',$date)->with(['service','schedule','pet'])->get();
+        $slots = [];
+        for ($t=$start->copy(); $t->copy()->addMinutes($duration+$buffer)->lte($close); $t->addMinutes(max(1,config('booking.interval')))) {
+            if ($t->lte(now())) continue;
+            $end=$t->copy()->addMinutes($duration+$buffer);
+            $overlaps=$busy->filter(function($b) use($t,$end,$buffer){
+                $finish=$b->reserved_until ?? $b->schedule?->ends_at ?? $b->scheduled_at->copy()->addMinutes(($b->service->duration_minutes ?: 60)+$buffer);
+                return $b->scheduled_at->lt($end) && $finish->gt($t);
+            });
+            // Conservative capacity check across all grooming packages; one pet cannot overlap.
+            if ($overlaps->count() >= config('booking.groomers') || $overlaps->contains('pet_id',$pet->id)) continue;
+            $slots[]=['start'=>$t->format('H:i'),'finish'=>$t->copy()->addMinutes($duration)->format('H:i')];
         }
-        $checkIn = $data['check_in']; $checkOut = $data['check_out'];
-        $blocked = ServiceSchedule::where('service_id', $service->id)->where('is_available', false)->where('starts_at', '<', $checkOut)->where('ends_at', '>', $checkIn)->exists();
-        if ($blocked) throw ValidationException::withMessages(['check_in' => 'Tanggal tersebut ditutup oleh pengelola. Silakan pilih tanggal lain.']);
-        $busy = Booking::where('service_id', $service->id)->whereNotIn('status', ['cancelled', 'rejected'])->where('check_in', '<', $checkOut)->where('check_out', '>', $checkIn)->count();
-        if ($busy >= $service->capacity) throw ValidationException::withMessages(['check_in' => 'Kapasitas pet hotel penuh pada rentang tanggal tersebut.']);
-        return null;
+        return $slots;
+    }
+    public function assertAvailable(Service $service, array $data, Pet $pet): array
+    {
+        if (!$service->is_active) throw ValidationException::withMessages(['service_id'=>'Paket tidak tersedia.']);
+        if ($service->type==='grooming') {
+            $slot=collect($this->slots($service,$pet,$data['grooming_date']))->firstWhere('start',$data['grooming_time']);
+            if (!$slot) throw ValidationException::withMessages(['grooming_time'=>'Slot sudah tidak tersedia. Pilih waktu lain.']);
+            $start=Carbon::parse($data['grooming_date'].' '.$slot['start']);
+            $finish=$start->copy()->addMinutes($this->duration($service,$pet));
+            return ['scheduled_at'=>$start,'estimated_finish_at'=>$finish,'reserved_until'=>$finish->copy()->addMinutes(config('booking.buffer'))];
+        }
+        $in=Carbon::parse($data['check_in'])->startOfDay(); $out=Carbon::parse($data['check_out'])->startOfDay();
+        if ($in->gt(today()->addDays(config('booking.window_days'))) || $in->diffInDays($out)>config('booking.hotel_max_nights')) throw ValidationException::withMessages(['check_in'=>'Tanggal di luar batas reservasi.']);
+        for ($d=$in->copy();$d->lt($out);$d->addDay()) {
+            $q=$this->active('pet_hotel')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
+            if (in_array($d->toDateString(),config('booking.closed_dates')) || (clone $q)->count()>=config('booking.hotel_capacity') || (clone $q)->where('pet_id',$pet->id)->exists()) throw ValidationException::withMessages(['check_in'=>'Penitipan tidak tersedia pada '.$d->format('d/m/Y').'.']);
+        }
+        return [];
     }
 }

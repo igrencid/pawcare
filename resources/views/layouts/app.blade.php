@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
-    <link rel="stylesheet" href="{{ secure_asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body class="{{ auth()->check() && auth()->user()->isAdmin() ? 'admin-shell' : '' }}">
 <header class="topbar"><div class="container nav-wrap">
@@ -16,7 +16,6 @@
                 <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a>
                 <a href="{{ route('admin.bookings.index') }}" @if(request()->routeIs('admin.bookings.*')) aria-current="page" @endif>Booking</a>
                 <a href="{{ route('admin.services.index') }}" @if(request()->routeIs('admin.services.*')) aria-current="page" @endif>Data layanan</a>
-                <a href="{{ route('admin.schedules.index') }}" @if(request()->routeIs('admin.schedules.*')) aria-current="page" @endif>Jadwal</a>
                 <a href="{{ route('admin.customers.index') }}" @if(request()->routeIs('admin.customers.*')) aria-current="page" @endif>Pelanggan</a>
                 <a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>
             @else

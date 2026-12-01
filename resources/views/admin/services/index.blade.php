@@ -34,9 +34,9 @@
     <header class="services-head">
         <div>
             <h1>Kelola layanan</h1>
-            <p>Atur layanan, tarif, kapasitas, dan status katalog.</p>
+            <p>Atur paket, fasilitas, tarif dan status katalog. Kapasitas dikelola melalui konfigurasi sistem.</p>
         </div>
-        <a class="services-button" href="{{ route('admin.services.create') }}">＋ Tambah layanan</a>
+        <a class="services-button" href="{{ route('admin.services.create') }}">＋ Tambah paket</a>
     </header>
 
     @if (session('success'))
@@ -62,7 +62,7 @@
                             <th>Layanan</th>
                             <th>Jenis</th>
                             <th>Tarif</th>
-                            <th>Kapasitas</th>
+                            <th>Kapasitas bersama</th>
                             <th>Pemakaian</th>
                             <th>Status</th>
                             <th>Aksi</th>
@@ -79,10 +79,10 @@
                                 </td>
                                 <td>{{ $service->type === 'grooming' ? 'Grooming' : 'Pet hotel' }}</td>
                                 <td>Rp{{ number_format($service->price, 0, ',', '.') }}</td>
-                                <td>{{ $service->capacity }}</td>
+                                <td>{{ $service->type === 'grooming' ? config('booking.groomers') : config('booking.hotel_capacity') }}</td>
                                 <td>
                                     {{ $service->bookings_count }} booking<br>
-                                    <span class="services-muted">{{ $service->schedules_count }} jadwal</span>
+                                    <span class="services-muted">{{ $service->schedules_count }} jadwal lama</span>
                                 </td>
                                 <td>
                                     <span class="services-status {{ $service->is_active ? 'active' : 'inactive' }}">

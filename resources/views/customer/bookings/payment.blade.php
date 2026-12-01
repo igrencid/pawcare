@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="panel" style="max-width:680px;margin:32px auto;padding:28px">
-    <span class="eyebrow">Pembayaran PawCare · Sandbox</span>
+    <span class="eyebrow">Pembayaran PawCare</span>
 
     <h1>Booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</h1>
 
@@ -19,6 +19,8 @@
 
     @if($paymentError)
         <p role="alert">{{ $paymentError }}</p>
+    @elseif(in_array($booking->status, ['cancelled','rejected'], true))
+        <p>Booking tidak aktif. @if($booking->payment_status === 'paid')Hubungi pengelola untuk pengembalian dana.@endif</p>
     @elseif($booking->payment_status === 'paid')
         <p>Pembayaran berhasil. Booking sudah dikonfirmasi.</p>
     @elseif($booking->payment_method === 'pay_at_store')
@@ -29,7 +31,7 @@
     @elseif(in_array($booking->payment_status, ['failed', 'expired'], true))
         <p>Pembayaran gagal atau kedaluwarsa. Silakan buat booking baru.</p>
     @else
-        <p>Lanjutkan pembayaran melalui Midtrans Sandbox.</p>
+        <p>Lanjutkan pembayaran melalui Midtrans.</p>
 
         <button class="button" id="pay-button" type="button">
             Bayar sekarang

@@ -22,7 +22,8 @@ class PaymentController extends Controller
         $booking->load(['service', 'pet', 'customer']);
 
         if (
-            $booking->payment_method === 'pay_at_store'
+            in_array($booking->status, ['cancelled','rejected'], true)
+            || $booking->payment_method === 'pay_at_store'
             || $booking->payment_status === 'paid'
             || in_array($booking->payment_status, ['failed', 'expired'], true)
         ) {

@@ -9,8 +9,8 @@
         <h1>Rawat dan titipkan hewan dengan lebih tenang.</h1>
         <p>Pesan pet hotel atau grooming, simpan profil hewan, pantau pembaruan selama penitipan, lalu lihat riwayat dan jadwal perawatan berikutnya.</p>
         <div class="hero-actions">
-            <a class="button" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')) : route('register') }}">{{ auth()->check() ? 'Buka dashboard' : 'Mulai sekarang' }}</a>
-            <a class="button button-quiet" href="{{ route('services.index') }}">Lihat layanan</a>
+            <a class="button" href="{{ route('services.index') }}">Pilih layanan</a>
+            <a class="button button-quiet" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.bookings.index')) : route('login') }}">Booking saya</a>
         </div>
         <div class="hero-note"><span class="dot"></span> Data dan jadwal tersimpan dalam satu akun.</div>
     </div>
@@ -38,26 +38,15 @@
     </div>
 
     <div class="service-grid service-grid-static">
-        @forelse ($services->take(3) as $service)
-            <article class="service-card service-card-static">
-                <img class="service-card-image" src="{{ $service->image_url }}" alt="Ilustrasi {{ $service->name }}" loading="lazy">
-                <div class="service-card-body">
-                    <span class="pill">{{ $service->type_label }}</span>
-                    <h3>{{ $service->name }}</h3>
-                    <p>{{ $service->description ?: 'Informasi layanan dan tarif tersedia di halaman layanan.' }}</p>
-                    <div class="service-price">Rp {{ number_format((float) $service->price, 0, ',', '.') }} <small>{{ $service->unit_label }}</small></div>
-                    <a class="text-link" href="{{ auth()->check() && ! auth()->user()->isAdmin() ? route('customer.bookings.create', ['service' => $service->id]) : route('services.index') }}">Pesan layanan →</a>
-                </div>
-            </article>
-        @empty
-            <div class="empty-card">Katalog layanan sedang disiapkan oleh pengelola. Silakan cek kembali nanti.</div>
-        @endforelse
+        @foreach(['pet_hotel'=>['Pet Hotel','Penitipan kucing sesuai tanggal menginap.','hotel-standard.svg'],'grooming'=>['Grooming','Perawatan kucing sesuai paket dan jadwal.','grooming-bath.svg']] as $type=>$info)
+        <article class="service-card service-card-static"><img class="service-card-image" src="{{ asset('images/services/'.$info[2]) }}" alt="" loading="lazy"><div class="service-card-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p><a class="button" href="{{ route('services.index',['type'=>$type]) }}">Lihat paket</a></div></article>
+        @endforeach
     </div>
 </section>
 
 <section class="cta-panel">
     <div><span class="eyebrow">Pelanggan baru?</span><h2>Buat profil hewan sekali, gunakan saat booking berikutnya.</h2><p>Catatan hewan dan riwayat layanan akan tersimpan di akunmu.</p></div>
-    <a class="button button-light" href="{{ auth()->check() ? route('customer.pets.index') : route('register') }}">{{ auth()->check() ? 'Kelola hewan' : 'Buat akun pelanggan' }}</a>
+    <a class="button button-light" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.pets.index')) : route('register') }}">{{ auth()->check() ? 'Buka akun' : 'Buat akun pelanggan' }}</a>
 </section>
 
 <style>

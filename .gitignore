@@ -15,3 +15,8 @@
 !.gitignore
 .vercel
 .env*
+
+# Windows metadata and backup files
+*:Zone.Identifier
+*.bak
+PHP-LINT.txt

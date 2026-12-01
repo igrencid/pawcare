@@ -64,6 +64,7 @@
     </a>
 </div>
 
+<nav class="hero-actions" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}">Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}">Pet Hotel</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}">Grooming</a></nav>
 <div class="service-grid service-catalog-grid">
     @forelse ($services as $service)
         <article class="service-card service-catalog-card">
@@ -79,10 +80,11 @@
 
                 <h2>{{ $service->name }}</h2>
 
-                <p class="service-catalog-description">
+                <p class="service-catalog-description" style="white-space:pre-line">
                     {{ $service->description ?: 'Hubungi pengelola untuk informasi tambahan.' }}
                 </p>
 
+                @if($service->type === 'grooming')<p>Estimasi dasar {{ $service->duration_minutes ?: 60 }} menit (dapat berbeda menurut jenis bulu).</p>@else<p>Check-in {{ config('booking.check_in_time') }} WIB · Check-out {{ config('booking.check_out_time') }} WIB</p>@endif
                 <div class="service-price service-catalog-price">
                     Rp {{ number_format((float) $service->price, 0, ',', '.') }}
                     <small>{{ $service->unit_label }}</small>
@@ -96,7 +98,7 @@
                         Pilih layanan
                     </a>
                 @elseif (! auth()->check())
-                    <a class="text-link" href="{{ route('login') }}">
+                    <a class="text-link" href="{{ route('customer.bookings.create',['service'=>$service->id]) }}">
                         Masuk untuk booking →
                     </a>
                 @endif

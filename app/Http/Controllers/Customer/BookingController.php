@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\GroomingReminder;
 use App\Models\Service;
-use App\Models\ServiceSchedule;
 use App\Services\BookingAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +25,7 @@ class BookingController extends Controller
 
     public function create(Request $request)
     {
+        $request->session()->put('booking_return', route('customer.bookings.create', ['service' => $request->query('service')]));
         return view('customer.bookings.create', [
             'services' => Service::where('is_active', true)
                 ->orderBy('type')
@@ -36,14 +36,6 @@ class BookingController extends Controller
                 ->orderBy('name')
                 ->get(),
 
-            'schedules' => ServiceSchedule::withCount([
-                'bookings as active_bookings_count' => fn ($query) =>
-                    $query->whereNotIn('status', ['cancelled', 'rejected']),
-            ])
-                ->where('is_available', true)
-                ->where('starts_at', '>=', now())
-                ->orderBy('starts_at')
-                ->get(),
 
             'selectedService' => $request->query('service'),
         ]);
@@ -67,16 +59,13 @@ class BookingController extends Controller
 
         if ($service->type === 'grooming') {
             $data = $request->validate([
-                'schedule_id' => [
-                    'required',
-                    'integer',
-                    'exists:service_schedules,id',
-                ],
+                'grooming_date' => ['required','date_format:Y-m-d','after_or_equal:today'],
+                'grooming_time' => ['required','date_format:H:i'],
             ]);
         } else {
             $data = $request->validate([
-                'check_in' => ['required', 'date', 'after_or_equal:today'],
-                'check_out' => ['required', 'date', 'after:check_in'],
+                'check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+                'check_out' => ['required', 'date_format:Y-m-d', 'after:check_in'],
             ]);
         }
 
@@ -87,11 +76,20 @@ class BookingController extends Controller
             $pet,
             $base
         ) {
+            // Lock all packages in stable order to serialize shared-capacity bookings.
+            Service::orderBy('id')->lockForUpdate()->get(['id']);
+            $pet = $pet->newQuery()->whereKey($pet->id)->lockForUpdate()->firstOrFail();
             $lockedService = Service::whereKey($service->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $slot = $availability->assertAvailable($lockedService, $data);
+            if ($lockedService->type !== $service->type) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['service_id'=>'Paket telah berubah. Pilih ulang layanan.']);
+            }
+            if ($pet->species === 'Kucing' && (!$pet->cat_class || !$pet->coat_type)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['pet_id'=>'Lengkapi kategori dan jenis bulu pada profil kucing.']);
+            }
+            $timing = $availability->assertAvailable($lockedService, $data, $pet);
 
             $nights = $lockedService->type === 'pet_hotel'
                 ? max(
@@ -109,10 +107,10 @@ class BookingController extends Controller
                 'user_id' => $pet->user_id,
                 'pet_id' => $pet->id,
                 'service_id' => $lockedService->id,
-                'schedule_id' => $slot?->id,
+                'schedule_id' => null,
                 'check_in' => $data['check_in'] ?? null,
                 'check_out' => $data['check_out'] ?? null,
-                'scheduled_at' => $slot?->starts_at,
+                ...$timing,
                 'status' => $payAtStore ? 'confirmed' : 'pending',
                 'total_price' => $lockedService->price * $nights,
                 'payment_method' => $base['payment_method'],
@@ -139,6 +137,14 @@ class BookingController extends Controller
         return redirect()
             ->route('customer.bookings.payment', $booking)
             ->with('success', 'Booking berhasil dibuat.');
+    }
+
+    public function slots(Request $request, BookingAvailability $availability)
+    {
+        $data = $request->validate(['service_id'=>'required|integer','pet_id'=>'required|integer','date'=>'required|date_format:Y-m-d']);
+        $service=Service::where('type','grooming')->where('is_active',true)->findOrFail($data['service_id']);
+        $pet=$request->user()->pets()->findOrFail($data['pet_id']);
+        return response()->json(['slots'=>$availability->slots($service,$pet,$data['date'])]);
     }
 
     public function show(Request $request, Booking $booking)

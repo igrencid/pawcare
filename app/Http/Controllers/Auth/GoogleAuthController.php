@@ -81,6 +81,6 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         request()->session()->regenerate();
 
-        return redirect()->route('customer.dashboard');
+        return redirect()->intended(route('customer.dashboard'));
     }
 }

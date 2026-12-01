@@ -75,11 +75,6 @@
                     @error('tarif')<div class="service-error">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="service-field">
-                    <label for="kapasitas">Kapasitas</label>
-                    <input id="kapasitas" name="kapasitas" type="number" min="1" value="{{ old('kapasitas', $service->capacity ?? 1) }}" required>
-                    @error('kapasitas')<div class="service-error">{{ $message }}</div>@enderror
-                </div>
 
                 <div class="service-field grooming-field">
                     <label for="durasi">Durasi grooming (menit)</label>
@@ -94,7 +89,7 @@
                 </div>
 
                 <div class="service-field full">
-                    <label for="deskripsi">Deskripsi</label>
+                    <label for="deskripsi">Fasilitas dan deskripsi paket</label>
                     <textarea id="deskripsi" name="deskripsi" maxlength="1000">{{ old('deskripsi', $service->description) }}</textarea>
                     @error('deskripsi')<div class="service-error">{{ $message }}</div>@enderror
                 </div>

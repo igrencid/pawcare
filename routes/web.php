@@ -113,6 +113,8 @@ Route::prefix('pelanggan')
             ->middleware('throttle:10,1')
             ->name('bookings.store');
 
+        Route::get('/booking/slots', [CustomerBookingController::class, 'slots'])->middleware('throttle:60,1')->name('bookings.slots');
+
         Route::get('/booking/{booking}/pembayaran', [
             PaymentController::class,
             'checkout',
@@ -204,21 +206,7 @@ Route::prefix('admin')
             'deactivate',
         ])->name('services.deactivate');
 
-        Route::get('/jadwal', [ScheduleController::class, 'index'])
-            ->name('schedules.index');
-
-        Route::post('/jadwal', [ScheduleController::class, 'store'])
-            ->name('schedules.store');
-
-        Route::patch('/jadwal/{schedule}', [
-            ScheduleController::class,
-            'update',
-        ])->name('schedules.update');
-
-        Route::delete('/jadwal/{schedule}', [
-            ScheduleController::class,
-            'destroy',
-        ])->name('schedules.destroy');
+        Route::get('/jadwal', fn () => redirect()->route('admin.bookings.index'))->name('schedules.index');
 
         Route::get('/pelanggan', [CustomerController::class, 'index'])
             ->name('customers.index');

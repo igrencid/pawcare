@@ -14,6 +14,7 @@ class Pet extends Model
         'name',
         'species',
         'breed',
+        'cat_class', 'coat_type',
         'age_years',
         'notes',
         'grooming_interval_days',

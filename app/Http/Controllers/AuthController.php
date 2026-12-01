@@ -39,8 +39,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()
-            ->route('customer.dashboard')
+        return redirect()->intended(route('customer.dashboard'))
             ->with('success', 'Akun berhasil dibuat. Lengkapi data hewan untuk mulai booking.');
     }
 
@@ -86,7 +85,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->route('customer.dashboard');
+        return redirect()->intended(route('customer.dashboard'));
     }
 
     public function logout(Request $request)
