@@ -6,6 +6,7 @@
 @if($booking->estimated_finish_at && !in_array($booking->status,['cancelled','rejected','completed']))
 <div class="flash">Estimasi selesai: {{ $booking->estimated_finish_at->format('d/m/Y H:i') }} WIB. Waktu aktual dapat berubah.</div>
 @endif
+
 @php
     $statusStyles = [
         'pending' => 'booking-detail-status-pending',
@@ -55,34 +56,46 @@
         <a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Kembali ke booking saya</a>
     </header>
 
-    @if(in_array($booking->status, ['cancelled', 'rejected'], true))
+
+@if(in_array($booking->status, ['cancelled', 'rejected'], true))
         <div class="booking-detail-alert">Booking ini {{ $booking->status === 'cancelled' ? 'sudah dibatalkan' : 'tidak dapat diproses' }}. Jadwalnya tidak lagi berlaku.</div>
-    @endif
+
+@endif
+
 
     <div class="booking-detail-grid">
         <div class="booking-detail-main">
-            @if($booking->status !== 'cancelled' && $booking->status !== 'rejected')
+
+@if($booking->status !== 'cancelled' && $booking->status !== 'rejected')
                 <section class="booking-detail-card">
                     <h2>Progres booking</h2>
                     <ol class="booking-detail-steps">
-                        @foreach($steps as $index => $step)
+
+@foreach($steps as $index => $step)
                             <li class="booking-detail-step {{ $index < $currentStep ? 'is-done' : '' }} {{ $index === $currentStep ? 'is-current' : '' }}">
                                 <span class="booking-detail-dot">
-                                    @if($index < $currentStep)
+
+@if($index < $currentStep)
                                         <span aria-hidden="true">&#10003;</span>
-                                    @else
+
+@else
                                         {{ $index + 1 }}
-                                    @endif
+
+@endif
+
                                 </span>
                                 <span class="booking-detail-step-copy">
                                     <strong>{{ $step['title'] }}</strong>
                                     <small>{{ $step['description'] }}</small>
                                 </span>
                             </li>
-                        @endforeach
+
+@endforeach
                     </ol>
                 </section>
-            @endif
+
+@endif
+
 
             <section class="booking-detail-card">
                 <h2>Informasi layanan</h2>
@@ -91,36 +104,58 @@
                     <div><dt>Hewan</dt><dd>{{ $booking->pet->name }} <span>{{ $booking->pet->species }}</span></dd></div>
                     <div><dt>Jadwal</dt><dd>{{ $scheduleLabel }}</dd></div>
                     <div><dt>Durasi</dt><dd>{{ $unitLabel }}</dd></div>
-                    @if($booking->customer_note)
+
+@if($booking->customer_note)
                         <div class="booking-detail-wide"><dt>Catatan untuk pengelola</dt><dd>{{ $booking->customer_note }}</dd></div>
-                    @endif
-                    @if($booking->admin_note)
+
+@endif
+
+
+@if($booking->admin_note)
                         <div class="booking-detail-wide"><dt>Catatan dari pengelola</dt><dd>{{ $booking->admin_note }}</dd></div>
-                    @endif
+
+@endif
+
                 </dl>
             </section>
 
             <section class="booking-detail-card">
                 <h2>Pembaruan perawatan</h2>
-                @if(!$isHotel)
+
+@if(!$isHotel)
                     <div class="booking-detail-empty">Pembaruan monitoring tersedia untuk booking pet hotel.</div>
-                @elseif($booking->monitoringUpdates->isEmpty())
+
+@elseif($booking->monitoringUpdates->isEmpty())
                     <div class="booking-detail-empty">Belum ada pembaruan. Kabar dari tim akan muncul di sini selama hewan menginap.</div>
-                @else
+
+@else
                     <div class="booking-detail-updates">
-                        @foreach($booking->monitoringUpdates as $update)
+
+@foreach($booking->monitoringUpdates as $update)
                             <article class="booking-detail-update">
                                 <time>{{ $update->recorded_at->format('d M, H:i') }}</time>
                                 <div>
                                     <strong>{{ $update->condition }}</strong>
-                                    @if($update->activity)<p>{{ $update->activity }}</p>@endif
-                                    @if($update->meal_time)<small>Waktu makan {{ $update->meal_time->format('H:i') }}</small>@endif
-                                    @if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener">Lihat foto</a>@endif
+
+@if($update->activity)<p>{{ $update->activity }}</p>
+@endif
+
+
+@if($update->meal_time)<small>Waktu makan {{ $update->meal_time->format('H:i') }}</small>
+@endif
+
+
+@if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener">Lihat foto</a>
+@endif
+
                                 </div>
                             </article>
-                        @endforeach
+
+@endforeach
                     </div>
-                @endif
+
+@endif
+
             </section>
         </div>
 
@@ -131,12 +166,16 @@
                 <div class="booking-detail-total"><span>Total booking</span><strong>Rp {{ number_format($totalPrice, 0, ',', '.') }}</strong></div>
                 <p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : 'Midtrans' }}</p>
                 <p>Status pembayaran: <strong>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa'][$booking->payment_status] ?? $booking->payment_status }}</strong></p>
-                @if(!in_array($booking->status,['cancelled','rejected'],true) && $booking->payment_method === 'midtrans' && $booking->payment_status === 'pending')
+
+@if(!in_array($booking->status,['cancelled','rejected'],true) && $booking->payment_method === 'midtrans' && $booking->payment_status === 'pending')
                     <a class="button" href="{{ route('customer.bookings.payment',$booking) }}">Lanjutkan pembayaran</a>
-                @endif
+
+@endif
+
             </section>
 
-            @if($booking->payment_status !== 'paid' && $booking->canBeCancelledByCustomer())
+
+@if($booking->payment_status !== 'paid' && $booking->canBeCancelledByCustomer())
                 <section class="booking-detail-card">
                     <h2>Aksi</h2>
                     <form method="post" action="{{ route('customer.bookings.cancel', $booking) }}" onsubmit="return confirm('Batalkan booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}?')">
@@ -145,7 +184,9 @@
                         <button class="button button-danger-quiet booking-detail-cancel">Batalkan booking</button>
                     </form>
                 </section>
-            @endif
+
+@endif
+
         </aside>
     </div>
 </div>

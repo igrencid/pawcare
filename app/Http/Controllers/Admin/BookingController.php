@@ -143,6 +143,10 @@ class BookingController extends Controller
                     : $locked->completed_at,
             ]);
 
+            if ($data['status'] === 'completed') {
+                \App\Notifications\ServiceUpdate::deliver($locked, 'completed');
+            }
+
             if (
                 $data['status'] === 'completed'
                 && $locked->service->type === 'grooming'

@@ -11,8 +11,19 @@ class ActivityController extends Controller
 {
     public function history(Request $request)
     {
-        $petIds = $request->user()->pets()->select('id');
-        return view('customer.history.index', ['histories' => GroomingHistory::with(['pet', 'service'])->whereIn('pet_id', $petIds)->latest('completed_at')->paginate(20)]);
+        $type = $request->validate(['type' => ['nullable', 'in:pet_hotel,grooming']])['type'] ?? null;
+        $base = $request->user()->bookings()->where('status', 'completed')
+            ->whereHas('service', fn ($q) => $q->whereIn('type', ['pet_hotel', 'grooming']))
+            ->when(\Illuminate\Support\Facades\Schema::hasColumn('bookings', 'deleted_at'), fn ($q) => $q->whereNull('bookings.deleted_at'));
+        $counts = [
+            'all' => (clone $base)->count(),
+            'pet_hotel' => (clone $base)->whereHas('service', fn ($q) => $q->where('type', 'pet_hotel'))->count(),
+            'grooming' => (clone $base)->whereHas('service', fn ($q) => $q->where('type', 'grooming'))->count(),
+        ];
+        $bookings = $base->with(['pet', 'service', 'groomingHistory'])->withCount('monitoringUpdates')
+            ->when($type, fn ($q) => $q->whereHas('service', fn ($s) => $s->where('type', $type)))
+            ->latest('completed_at')->latest('id')->paginate(15)->withQueryString();
+        return view('customer.history.index', compact('bookings', 'counts', 'type'));
     }
     public function reminders(Request $request)
     {

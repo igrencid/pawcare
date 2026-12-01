@@ -128,8 +128,10 @@ Route::prefix('pelanggan')
             'cancel',
         ])->name('bookings.cancel');
 
-        Route::get('/riwayat-grooming', [ActivityController::class, 'history'])
-            ->name('history.index');
+        Route::get('/riwayat-layanan', [ActivityController::class, 'history'])->name('history.index');
+        Route::get('/riwayat-grooming', [ActivityController::class, 'history']);
+        Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications.index');
+        Route::patch('/notifikasi/{notification}', [ActivityController::class, 'markRead'])->name('notifications.read');
 
         Route::get('/pengingat', [GroomingReminderController::class, 'index'])
             ->name('reminders.index');
@@ -191,6 +193,7 @@ Route::prefix('admin')
             'update',
         ])->name('bookings.update');
 
+        Route::post('/booking/{booking}/siap-dijemput', [\App\Http\Controllers\Admin\PickupController::class, 'store'])->name('bookings.pickup');
         Route::post('/booking/{booking}/monitoring', [
             AdminBookingController::class,
             'storeMonitoring',

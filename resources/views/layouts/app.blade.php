@@ -22,7 +22,8 @@
                 <a href="{{ route('customer.dashboard') }}" @if(request()->routeIs('customer.dashboard')) aria-current="page" @endif>Dashboard</a>
                 <a href="{{ route('customer.pets.index') }}" @if(request()->routeIs('customer.pets.*')) aria-current="page" @endif>Data hewan</a>
                 <a href="{{ route('customer.bookings.index') }}" @if(request()->routeIs('customer.bookings.*')) aria-current="page" @endif>Booking saya</a>
-                <a href="{{ route('customer.history.index') }}" @if(request()->routeIs('customer.history.*')) aria-current="page" @endif>Riwayat grooming</a>
+                <a href="{{ route('customer.history.index') }}" @if(request()->routeIs('customer.history.*')) aria-current="page" @endif>Riwayat layanan</a>
+                <a href="{{ route('customer.notifications.index') }}" @if(request()->routeIs('customer.notifications.*')) aria-current="page" @endif>Notifikasi ({{ auth()->user()->unreadNotifications()->count() }})</a>
                 <a href="{{ route('customer.reminders.index') }}" @if(request()->routeIs('customer.reminders.*')) aria-current="page" @endif>Pengingat</a>
             @endif
             <form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout">Keluar</button></form>
@@ -46,7 +47,7 @@
             request()->routeIs('customer.bookings.create') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Buat booking', null]],
             request()->routeIs('customer.bookings.show') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Detail booking', null]],
             request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Booking saya', null]],
-            request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat grooming', null]],
+            request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat layanan', null]],
             request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
             request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
             request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail booking', null]],

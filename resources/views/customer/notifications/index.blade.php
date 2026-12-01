@@ -1,0 +1,31 @@
+@extends('layouts.app')
+@section('title', 'Notifikasi')
+@section('content')
+<div class="page-heading"><div><span class="eyebrow">AKTIVITAS</span><h1>Notifikasi</h1><p>Pembaruan layanan dan informasi penjemputan hewan.</p></div></div>
+<div style="display:grid;gap:12px">
+    @forelse($notifications as $notice)
+        <article class="panel" style="{{ $notice->read_at ? '' : 'border-left:4px solid #286d52' }}">
+            <span class="eyebrow">{{ $notice->created_at->format('d M Y, H:i') }} · {{ $notice->read_at ? 'Dibaca' : 'Baru' }}</span>
+            <h2>{{ $notice->data['title'] ?? 'Pemberitahuan PawCare' }}</h2>
+            <p>{{ $notice->data['message'] ?? '' }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+                @if(isset($notice->data['booking_id']))
+                    <a class="button button-secondary" href="{{ route('customer.bookings.show', $notice->data['booking_id']) }}">Lihat booking</a>
+                @elseif(isset($notice->data['booking_url']))
+                    <a class="button button-secondary" href="{{ route('customer.bookings.create') }}">Buat booking</a>
+                @endif
+                @if(!$notice->read_at)
+                    <form method="post" action="{{ route('customer.notifications.read',$notice->id) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button class="button button-secondary">Tandai dibaca</button>
+                    </form>
+                @endif
+            </div>
+        </article>
+    @empty
+        <section class="panel"><h2>Belum ada notifikasi</h2><p>Pembaruan dari petugas akan muncul di sini.</p></section>
+    @endforelse
+</div>
+{{ $notifications->links() }}
+@endsection

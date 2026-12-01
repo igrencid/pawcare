@@ -109,6 +109,17 @@
                 </section>
             @endif
 
+            @if(in_array($booking->status, ['checked_in', 'in_progress'], true))
+                <section class="admin-booking-card">
+                    <h2>Penjemputan hewan</h2>
+                    <p>Kirim pemberitahuan saat hewan benar-benar siap dijemput. Booking tetap aktif sampai serah terima selesai.</p>
+                    <form method="post" action="{{ route('admin.bookings.pickup', $booking) }}">
+                        @csrf
+                        <button class="button" type="submit">Kirim notifikasi siap dijemput</button>
+                    </form>
+                </section>
+            @endif
+
             @if($availableActions)
                 <section class="admin-booking-card">
                     <h2>Kelola status</h2>
