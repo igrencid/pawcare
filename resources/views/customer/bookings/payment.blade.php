@@ -3,19 +3,15 @@
 @section('title', 'Pembayaran booking')
 
 @section('content')
-<section class="panel" style="max-width:680px;margin:32px auto;padding:28px">
+<link rel="stylesheet" href="/css/booking-v3.css?v={{ filemtime(public_path('css/booking-v3.css')) }}">
+<div class="pc-reservation">
+<header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Pembayaran booking</h1><p>Periksa rincian reservasi dan selesaikan pembayaran.</p></header>
+<div class="pc-layout"><section class="pc-panel">
     <span class="eyebrow">Pembayaran PawCare</span>
 
-    <h1>Booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</h1>
+    <h2>Booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</h2>
 
     <p>{{ $booking->service->name }} untuk {{ $booking->pet->name }}</p>
-
-    <p>
-        Total:
-        <strong>
-            Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}
-        </strong>
-    </p>
 
     @if($paymentError)
         <p role="alert">{{ $paymentError }}</p>
@@ -46,6 +42,7 @@
 
         <script>
             document.getElementById('pay-button').addEventListener('click', function () {
+                if (!window.snap) { alert('Layanan pembayaran belum dapat dimuat. Muat ulang halaman.'); return; }
                 snap.pay(@json($booking->payment_snap_token), {
                     onSuccess: function () {
                         window.location.reload();
@@ -66,5 +63,5 @@
             Kembali ke booking saya
         </a>
     </p>
-</section>
+</section><aside class="pc-panel pc-summary"><span class="pc-kicker">RINGKASAN RESERVASI</span><h2>Rincian pembayaran</h2><dl><div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div><div><dt>Hewan</dt><dd>{{ $booking->pet->name }}</dd></div><div><dt>Jadwal</dt><dd>{{ $booking->service->type === 'pet_hotel' ? ($booking->check_in?->format('d/m/Y').' – '.$booking->check_out?->format('d/m/Y')) : $booking->scheduled_at?->format('d/m/Y H:i') }}</dd></div>@if($booking->estimated_finish_at)<div><dt>Estimasi selesai</dt><dd>{{ $booking->estimated_finish_at->format('H:i') }} WIB</dd></div>@endif<div><dt>Status pembayaran</dt><dd>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa'][$booking->payment_status] ?? $booking->payment_status }}</dd></div></dl><div class="pc-total"><small>Total booking</small><strong>Rp{{ number_format((float)$booking->total_price,0,',','.') }}</strong></div><a class="text-link" href="{{ route('customer.bookings.show',$booking) }}">Lihat detail booking</a></aside></div></div>
 @endsection

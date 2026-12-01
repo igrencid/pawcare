@@ -27,7 +27,7 @@ class BookingController extends Controller
     {
         $request->session()->put('booking_return', route('customer.bookings.create', ['service' => $request->query('service')]));
         return view('customer.bookings.create', [
-            'services' => Service::where('is_active', true)
+            'services' => Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
                 ->orderBy('type')
                 ->get(),
 
@@ -54,7 +54,7 @@ class BookingController extends Controller
             ->pets()
             ->findOrFail($base['pet_id']);
 
-        $service = Service::where('is_active', true)
+        $service = Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
             ->findOrFail($base['service_id']);
 
         if ($service->type === 'grooming') {
@@ -141,10 +141,15 @@ class BookingController extends Controller
 
     public function slots(Request $request, BookingAvailability $availability)
     {
-        $data = $request->validate(['service_id'=>'required|integer','pet_id'=>'required|integer','date'=>'required|date_format:Y-m-d']);
-        $service=Service::where('type','grooming')->where('is_active',true)->findOrFail($data['service_id']);
-        $pet=$request->user()->pets()->findOrFail($data['pet_id']);
-        return response()->json(['slots'=>$availability->slots($service,$pet,$data['date'])]);
+        $data = $request->validate(['service_id'=>'required|integer','pet_id'=>'required|integer']);
+        $service = Service::whereIn('type',['grooming','pet_hotel'])->where('is_active',true)->findOrFail($data['service_id']);
+        $pet = $request->user()->pets()->findOrFail($data['pet_id']);
+        if ($service->type === 'pet_hotel') {
+            $dates = $request->validate(['check_in'=>'required|date_format:Y-m-d','check_out'=>'required|date_format:Y-m-d|after:check_in']);
+            return response()->json($availability->hotelAvailability($pet,$dates['check_in'],$dates['check_out']));
+        }
+        $date = $request->validate(['date'=>'required|date_format:Y-m-d']);
+        return response()->json(['slots'=>$availability->slots($service,$pet,$date['date'])]);
     }
 
     public function show(Request $request, Booking $booking)

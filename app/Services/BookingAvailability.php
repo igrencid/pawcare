@@ -15,7 +15,8 @@ class BookingAvailability
     private function active(string $type)
     {
         return Booking::whereHas('service', fn($q) => $q->where('type',$type))
-            ->whereNotIn('status',['cancelled','rejected']);
+            ->whereIn('status',['pending','confirmed','checked_in','in_progress'])
+            ->when(\Illuminate\Support\Facades\Schema::hasColumn('bookings', 'deleted_at'), fn($q) => $q->whereNull('bookings.deleted_at'));
     }
     public function slots(Service $service, Pet $pet, string $date): array
     {
@@ -50,12 +51,27 @@ class BookingAvailability
             $finish=$start->copy()->addMinutes($this->duration($service,$pet));
             return ['scheduled_at'=>$start,'estimated_finish_at'=>$finish,'reserved_until'=>$finish->copy()->addMinutes(config('booking.buffer'))];
         }
-        $in=Carbon::parse($data['check_in'])->startOfDay(); $out=Carbon::parse($data['check_out'])->startOfDay();
-        if ($in->gt(today()->addDays(config('booking.window_days'))) || $in->diffInDays($out)>config('booking.hotel_max_nights')) throw ValidationException::withMessages(['check_in'=>'Tanggal di luar batas reservasi.']);
-        for ($d=$in->copy();$d->lt($out);$d->addDay()) {
-            $q=$this->active('pet_hotel')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
-            if (in_array($d->toDateString(),config('booking.closed_dates')) || (clone $q)->count()>=config('booking.hotel_capacity') || (clone $q)->where('pet_id',$pet->id)->exists()) throw ValidationException::withMessages(['check_in'=>'Penitipan tidak tersedia pada '.$d->format('d/m/Y').'.']);
-        }
+        $result = $this->hotelAvailability($pet, $data['check_in'], $data['check_out']);
+        if (!$result['available']) throw ValidationException::withMessages(['check_in'=>$result['message']]);
         return [];
+    }
+
+    public function hotelAvailability(Pet $pet, string $checkIn, string $checkOut): array
+    {
+        $in = Carbon::parse($checkIn)->startOfDay();
+        $out = Carbon::parse($checkOut)->startOfDay();
+        if ($in->lt(today()) || $out->lte($in) || $in->gt(today()->addDays(config('booking.window_days'))) || $in->diffInDays($out)>config('booking.hotel_max_nights')) {
+            return ['available'=>false,'message'=>'Tanggal di luar batas reservasi.'];
+        }
+        $remaining = (int) config('booking.hotel_capacity');
+        for ($d=$in->copy(); $d->lt($out); $d->addDay()) {
+            $label = $d->format('d/m/Y');
+            $q = $this->active('pet_hotel')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
+            if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
+            if ((clone $q)->where('pet_id',$pet->id)->exists()) return ['available'=>false,'message'=>'Hewan ini sudah memiliki reservasi pada '.$label.'.'];
+            $remaining = min($remaining, (int) config('booking.hotel_capacity') - $q->count());
+            if ($remaining <= 0) return ['available'=>false,'message'=>'Kandang penuh pada '.$label.'. Silakan pilih tanggal lain.'];
+        }
+        return ['available'=>true,'remaining'=>$remaining,'message'=>'Kandang tersedia untuk seluruh periode menginap.'];
     }
 }

@@ -129,10 +129,14 @@
                 <h2>Rincian tarif</h2>
                 <div class="booking-detail-price-row"><span>{{ $booking->service->name }}</span><span>{{ $unitLabel }}</span></div>
                 <div class="booking-detail-total"><span>Total booking</span><strong>Rp {{ number_format($totalPrice, 0, ',', '.') }}</strong></div>
-                <p>Pembayaran mengikuti kebijakan pengelola dan dikonfirmasi di luar aplikasi.</p>
+                <p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : 'Midtrans' }}</p>
+                <p>Status pembayaran: <strong>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa'][$booking->payment_status] ?? $booking->payment_status }}</strong></p>
+                @if(!in_array($booking->status,['cancelled','rejected'],true) && $booking->payment_method === 'midtrans' && $booking->payment_status === 'pending')
+                    <a class="button" href="{{ route('customer.bookings.payment',$booking) }}">Lanjutkan pembayaran</a>
+                @endif
             </section>
 
-            @if($booking->canBeCancelledByCustomer())
+            @if($booking->payment_status !== 'paid' && $booking->canBeCancelledByCustomer())
                 <section class="booking-detail-card">
                     <h2>Aksi</h2>
                     <form method="post" action="{{ route('customer.bookings.cancel', $booking) }}" onsubmit="return confirm('Batalkan booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}?')">
