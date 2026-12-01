@@ -10,215 +10,7 @@
     $avatarOutfit = data_get($avatarConfig, 'outfit', []);
 @endphp
 
-<style>
-    .avatar-editor {
-        margin-top: 1.5rem;
-        padding: 1.25rem;
-        border: 1px solid #dce7df;
-        border-radius: 1rem;
-        background: #fbfdfb;
-    }
-
-    .avatar-editor h2 {
-        margin: 0 0 .35rem;
-        color: #183b30;
-        font-size: 1.35rem;
-    }
-
-    .avatar-intro {
-        margin: 0 0 1rem;
-        color: #687b72;
-    }
-
-    .avatar-layout {
-        display: grid;
-        grid-template-columns: minmax(220px, .8fr) minmax(280px, 1.2fr);
-        gap: 1.25rem;
-        align-items: start;
-    }
-
-    .avatar-preview-card,
-    .avatar-options {
-        padding: 1rem;
-        border: 1px solid #e1e9e3;
-        border-radius: .9rem;
-        background: #fff;
-    }
-
-    .avatar-preview-card {
-        text-align: center;
-    }
-
-    .avatar-stage {
-        position: relative;
-        display: grid;
-        width: min(100%, 260px);
-        height: 250px;
-        margin: 0 auto .75rem;
-        overflow: hidden;
-        place-items: center;
-        border-radius: 1rem;
-        background: #f1f8f3;
-    }
-
-    .avatar-stage svg {
-        width: 230px;
-        max-width: 100%;
-        height: 230px;
-    }
-
-    .avatar-fur {
-        fill: var(--fur-color, #f4a259);
-    }
-
-    .avatar-layer {
-        position: absolute;
-        left: 50%;
-        z-index: 2;
-        display: none;
-        transform: translateX(-50%);
-        font-size: 2.2rem;
-        line-height: 1;
-        pointer-events: none;
-    }
-
-    .avatar-layer.is-visible {
-        display: block;
-    }
-
-    .avatar-layer--head {
-        top: 5px;
-    }
-
-    .avatar-layer--eyes {
-        top: 82px;
-        font-size: 1.8rem;
-    }
-
-    .avatar-layer--neck {
-        top: 133px;
-    }
-
-    .avatar-layer--body {
-        top: 168px;
-        font-size: 2rem;
-    }
-
-    .avatar-greeting {
-        margin: 0;
-        color: #29483d;
-        font-weight: 700;
-    }
-
-    .avatar-species-label {
-        margin: .25rem 0 0;
-        color: #718178;
-        font-size: .9rem;
-    }
-
-    .avatar-controls {
-        display: grid;
-        gap: 1rem;
-    }
-
-    .avatar-control label,
-    .avatar-control-title {
-        display: block;
-        margin-bottom: .4rem;
-        color: #29483d;
-        font-weight: 700;
-    }
-
-    .avatar-control select,
-    .avatar-control input[type="color"] {
-        width: 100%;
-        min-height: 2.8rem;
-        padding: .5rem .7rem;
-        border: 1px solid #d6e1d9;
-        border-radius: .65rem;
-        background: #fff;
-        color: #263b32;
-    }
-
-    .avatar-control input[type="color"] {
-        padding: .25rem;
-        cursor: pointer;
-    }
-
-    .avatar-outfit-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: .8rem;
-    }
-
-    .avatar-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .6rem;
-    }
-
-    .avatar-buttons button {
-        min-height: 2.6rem;
-        padding: .55rem .85rem;
-        border: 1px solid #d6e1d9;
-        border-radius: .65rem;
-        background: #fff;
-        color: #276b51;
-        font: inherit;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .avatar-buttons button:hover {
-        background: #f1f8f3;
-    }
-
-    .avatar-stage[data-animation="happy"] {
-        animation: avatar-bounce .7s ease-in-out infinite alternate;
-    }
-
-    .avatar-stage[data-animation="sleep"] {
-        animation: avatar-float 2s ease-in-out infinite;
-    }
-
-    .avatar-stage[data-animation="dance"] {
-        animation: avatar-dance .55s ease-in-out infinite alternate;
-    }
-
-    .avatar-stage[data-animation="eat"] {
-        animation: avatar-eat .35s ease-in-out infinite alternate;
-    }
-
-    @keyframes avatar-bounce {
-        from { transform: translateY(0); }
-        to { transform: translateY(-7px); }
-    }
-
-    @keyframes avatar-float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(5px); }
-    }
-
-    @keyframes avatar-dance {
-        from { transform: rotate(-5deg); }
-        to { transform: rotate(5deg); }
-    }
-
-    @keyframes avatar-eat {
-        from { transform: scale(1); }
-        to { transform: scale(1.025); }
-    }
-
-    @media (max-width: 700px) {
-        .avatar-layout {
-            grid-template-columns: 1fr;
-        }
-
-        .avatar-outfit-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
+<link rel="stylesheet" href="/css/pet-avatar-3d.css?v=1">
 
 <div class="page-heading">
     <div>
@@ -320,7 +112,7 @@
     <section class="avatar-editor" aria-labelledby="avatar-editor-title">
         <h2 id="avatar-editor-title">Avatar hewan</h2>
         <p class="avatar-intro">
-            Pilih warna, animasi, dan outfit. Perubahannya terlihat langsung di pratinjau.
+            Pilih warna, pose, dan pakaian. Outfit mengikuti gerakan karakter 3D. Kamu bisa melewati bagian ini.
         </p>
 
         <div class="avatar-layout">
@@ -328,7 +120,7 @@
                 <div
                     class="avatar-stage"
                     id="avatar-stage"
-                    data-animation="{{ $avatarAnimation }}"
+
                     style="--fur-color: {{ $avatarColor }}"
                 >
                     <svg
@@ -375,13 +167,15 @@
                             stroke-linecap="round"
                         />
                     </svg>
-
-                    <span class="avatar-layer avatar-layer--head" data-layer="head"></span>
-                    <span class="avatar-layer avatar-layer--eyes" data-layer="eyes"></span>
-                    <span class="avatar-layer avatar-layer--neck" data-layer="neck"></span>
-                    <span class="avatar-layer avatar-layer--body" data-layer="body"></span>
                 </div>
 
+                <div class="pc3d-tools" aria-label="Kontrol kamera">
+                    <button type="button" data-avatar-rotate="-.35" disabled aria-label="Putar ke kiri">↶</button>
+                    <button type="button" data-avatar-rotate=".35" disabled aria-label="Putar ke kanan">↷</button>
+                    <button type="button" data-avatar-zoom="-.45" disabled aria-label="Perbesar">+</button>
+                    <button type="button" data-avatar-zoom=".45" disabled aria-label="Perkecil">−</button>
+                </div>
+                <p id="pc3d-status" class="pc3d-status" role="status">Menyiapkan pratinjau 3D. Personalisasi bersifat opsional.</p>
                 <p class="avatar-greeting">
                     Halo, aku <span id="avatar-name">{{ old('name', $pet->name ?: 'Mochi') }}</span>!
                 </p>
@@ -451,6 +245,8 @@
                                 <select id="outfit-body" name="avatar_config[outfit][body]">
                                     <option value="none" @selected(data_get($avatarOutfit, 'body', 'none') === 'none')>Tanpa</option>
                                     <option value="shirt" @selected(data_get($avatarOutfit, 'body') === 'shirt')>👕 Kaos</option>
+                                    <option value="hoodie" @selected(data_get($avatarOutfit, 'body') === 'hoodie')>Hoodie</option>
+                                    <option value="pajamas" @selected(data_get($avatarOutfit, 'body') === 'pajamas')>Piyama</option>
                                     <option value="cape" @selected(data_get($avatarOutfit, 'body') === 'cape')>🦸 Jubah</option>
                                 </select>
                             </div>
@@ -472,98 +268,5 @@
     </div>
 </form>
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const nameInput = document.getElementById('pet-name');
-        const speciesInput = document.getElementById('pet-species');
-        const colorInput = document.getElementById('avatar-color');
-        const animationInput = document.getElementById('avatar-animation');
-        const stage = document.getElementById('avatar-stage');
-
-        const layerSelects = {
-            head: document.getElementById('outfit-head'),
-            eyes: document.getElementById('outfit-eyes'),
-            neck: document.getElementById('outfit-neck'),
-            body: document.getElementById('outfit-body'),
-        };
-
-        const outfitEmojis = {
-            head: {
-                none: '',
-                party_hat: '🎉',
-                crown: '👑',
-                santa: '🎅',
-                bow: '🎀',
-            },
-            eyes: {
-                none: '',
-                sunglasses: '😎',
-                round_glasses: '🤓',
-            },
-            neck: {
-                none: '',
-                scarf: '🧣',
-                bowtie: '🎀',
-            },
-            body: {
-                none: '',
-                shirt: '👕',
-                cape: '🦸',
-            },
-        };
-
-        function updateAvatar() {
-            const name = nameInput.value.trim() || 'Mochi';
-            const species = speciesInput.value;
-            const color = colorInput.value;
-
-            document.getElementById('avatar-name').textContent = name;
-            document.getElementById('avatar-species-label').textContent =
-                species || 'Pilih jenis hewan';
-
-            stage.style.setProperty('--fur-color', color);
-            stage.dataset.animation = animationInput.value;
-
-            document.querySelectorAll('.avatar-fur').forEach((part) => {
-                part.setAttribute('fill', color);
-            });
-
-            const isDog = species === 'Anjing';
-            document.getElementById('cat-ears').style.display = isDog ? 'none' : '';
-            document.getElementById('dog-ears').style.display = isDog ? '' : 'none';
-
-            Object.entries(layerSelects).forEach(([layer, select]) => {
-                const element = document.querySelector(`[data-layer="${layer}"]`);
-                element.textContent = outfitEmojis[layer][select.value] || '';
-                element.classList.toggle('is-visible', Boolean(element.textContent));
-            });
-        }
-
-        nameInput.addEventListener('input', updateAvatar);
-        speciesInput.addEventListener('change', updateAvatar);
-        colorInput.addEventListener('input', updateAvatar);
-        animationInput.addEventListener('change', updateAvatar);
-
-        Object.values(layerSelects).forEach((select) => {
-            select.addEventListener('change', updateAvatar);
-        });
-
-        document.getElementById('clear-outfit').addEventListener('click', () => {
-            Object.values(layerSelects).forEach((select) => {
-                select.value = 'none';
-            });
-            updateAvatar();
-        });
-
-        document.getElementById('random-outfit').addEventListener('click', () => {
-            Object.entries(layerSelects).forEach(([layer, select]) => {
-                const choices = Object.keys(outfitEmojis[layer]);
-                select.value = choices[Math.floor(Math.random() * choices.length)];
-            });
-            updateAvatar();
-        });
-
-        updateAvatar();
-    });
-</script>
+<script type="module" src="/js/avatar/pet-avatar.js?v=1"></script>
 @endsection

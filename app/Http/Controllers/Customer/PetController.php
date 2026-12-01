@@ -105,7 +105,7 @@ class PetController extends Controller
             ],
             'avatar_config.outfit.body' => [
                 'nullable',
-                'in:none,shirt,cape',
+                'in:none,shirt,cape,hoodie,pajamas',
             ],
         ]);
     }
