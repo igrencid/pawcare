@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Buat booking')
 @section('content')
-<link rel="stylesheet" href="/css/booking-v3.css?v={{ filemtime(public_path('css/booking-v3.css')) }}">
+<link rel="stylesheet" href="/css/booking-v3.css?v=3.1">
 <div class="pc-reservation">
 <header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Booking layanan</h1><p>Atur jadwal perawatan hewan kesayanganmu dalam empat langkah.</p></header>
 @if($pets->isEmpty())
@@ -35,8 +35,22 @@
 <section data-step="3" hidden><span class="pc-kicker">LANGKAH 04 / 04</span><h2 tabindex="-1">Konfirmasi reservasi</h2><p>Periksa ringkasan di samping atau di bawah formulir sebelum membuat booking.</p><label class="pc-field">Catatan untuk petugas (opsional)<textarea name="customer_note" maxlength="1500" rows="3" placeholder="Contoh: kondisi khusus atau kebutuhan perawatan">{{ old('customer_note') }}</textarea></label><fieldset class="pc-payment"><legend>Metode pembayaran</legend><label class="pc-choice"><input type="radio" name="payment_method" value="midtrans" @checked(old('payment_method','midtrans')==='midtrans') required><span><strong>Bayar online</strong><small>Melalui Midtrans</small></span></label><label class="pc-choice"><input type="radio" name="payment_method" value="pay_at_store" @checked(old('payment_method')==='pay_at_store')><span><strong>Bayar di toko</strong><small>Bayar langsung kepada petugas</small></span></label></fieldset><p class="pc-notice">Harga dan ketersediaan diperiksa ulang oleh sistem saat konfirmasi. Waktu selesai adalah estimasi.</p></section>
 <p id="pc-error" class="pc-error" role="alert" hidden></p><div class="pc-actions"><button type="button" class="button button-quiet" id="pc-back" hidden>Kembali</button><button type="button" class="button" id="pc-next">Lanjutkan →</button><button type="submit" class="button" id="pc-submit" hidden>Konfirmasi booking</button></div></div>
 <aside class="pc-panel pc-summary"><span class="pc-kicker">RINGKASAN RESERVASI</span><h2>Booking kamu</h2><dl><div><dt>Paket layanan</dt><dd id="pc-s-service">Belum dipilih</dd></div><div><dt>Profil hewan</dt><dd id="pc-s-pet">Belum dipilih</dd></div><div><dt>Jadwal</dt><dd id="pc-s-date">Belum dipilih</dd></div><div><dt>Durasi / estimasi</dt><dd id="pc-s-duration">—</dd></div></dl><div class="pc-total"><small>Perkiraan total</small><strong id="pc-total">—</strong></div><p>Biaya akhir dihitung oleh sistem sebelum pembayaran.</p></aside></div></form>
-<script type="application/json" id="pc-settings">@json(['endpoint'=>route('customer.bookings.slots',[],false),'oldTime'=>old('grooming_time'),'maxNights'=>config('booking.hotel_max_nights'),'hasErrors'=>$errors->any(),'scheduleError'=>$errors->has('check_in')||$errors->has('check_out')||$errors->has('grooming_time')||$errors->has('grooming_date'),'petError'=>$errors->has('pet_id')])</script>
-@push('scripts')<script src="/js/booking-v3.js?v={{ filemtime(public_path('js/booking-v3.js')) }}" defer></script>@endpush
+@php
+    $bookingSettings = [
+        'endpoint' => route('customer.bookings.slots', [], false),
+        'oldTime' => old('grooming_time'),
+        'maxNights' => config('booking.hotel_max_nights'),
+        'hasErrors' => $errors->any(),
+        'scheduleError' => $errors->has('check_in')
+            || $errors->has('check_out')
+            || $errors->has('grooming_time')
+            || $errors->has('grooming_date'),
+        'petError' => $errors->has('pet_id'),
+    ];
+@endphp
+
+<script type="application/json" id="pc-settings">@json($bookingSettings)</script>
+@push('scripts')<script src="/js/booking-v3.js?v=3.1" defer></script>@endpush
 @endif
 </div>
 @endsection

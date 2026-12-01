@@ -3,7 +3,7 @@
 @section('title', 'Pembayaran booking')
 
 @section('content')
-<link rel="stylesheet" href="/css/booking-v3.css?v={{ filemtime(public_path('css/booking-v3.css')) }}">
+<link rel="stylesheet" href="/css/booking-v3.css?v=3.1">
 <div class="pc-reservation">
 <header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Pembayaran booking</h1><p>Periksa rincian reservasi dan selesaikan pembayaran.</p></header>
 <div class="pc-layout"><section class="pc-panel">
