@@ -136,6 +136,7 @@
                                 <time>{{ $update->recorded_at->format('d M, H:i') }}</time>
                                 <div>
                                     <strong>{{ $update->condition }}</strong>
+                                        @include('components.health-observation', ['update'=>$update])
 
 @if($update->activity)<p>{{ $update->activity }}</p>
 @endif

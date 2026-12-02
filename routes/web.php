@@ -171,6 +171,9 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('admin.dashboard'))
             ->name('home');
 
+        Route::get('/health-alert', [\App\Http\Controllers\Admin\HealthAlertController::class, 'index'])->name('health.index');
+        Route::patch('/health-alert/{update}/resolve', [\App\Http\Controllers\Admin\HealthAlertController::class, 'resolve'])->name('health.resolve');
+
         Route::get('/dashboard', AdminDashboardController::class)
             ->name('dashboard');
 

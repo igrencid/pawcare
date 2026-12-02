@@ -26,7 +26,7 @@
     </div>
     <div class="feature-grid">
         <article class="feature-card"><div class="feature-icon"><x-v7-icon name="home"/></div><h3>Booking terpusat</h3><p>Pilih layanan dan jadwal yang tersedia. Status booking bisa dipantau tanpa mencari percakapan lama.</p></article>
-        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="eye"/></div><h3>Monitoring penitipan</h3><p>Lihat pembaruan kondisi, aktivitas, waktu makan, dan foto yang dicatat petugas. Hubungi pengelola jika ada kondisi yang perlu perhatian.</p></article>
+        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="eye"/></div><h3>Monitoring & Early Health Alert</h3><p>Lihat pengamatan makan, minum, aktivitas, dan tindak lanjut petugas selama penitipan. Peringatan kondisi bukan diagnosis medis.</p></article>
         <article class="feature-card"><div class="feature-icon"><x-v7-icon name="refresh"/></div><h3>Riwayat & pengingat</h3><p>Riwayat grooming tersimpan per hewan. Pengingat berikutnya dihitung dari layanan yang selesai.</p></article>
     </div>
 </section>

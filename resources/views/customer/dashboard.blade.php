@@ -20,6 +20,9 @@
 @else
 <div class="panel v7-next"><h2>Reservasi dan perawatan</h2><p>Periksa status pembayaran, jadwal kedatangan, dan pembaruan layanan dari detail booking.</p><a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Buka booking saya</a></div>
 @endif
+@if($openAlerts > 0)
+<section class="panel v7-next v7-alert-summary"><div><h2>Pembaruan kondisi hewan</h2><p>{{ $openAlerts }} laporan perhatian masih ditindaklanjuti petugas.</p></div><a class="button" href="{{ route('customer.notifications.index') }}">Lihat notifikasi</a></section>
+@endif
 <div class="stats-grid">
     <article class="stat-card">
         <span>Hewan terdaftar</span>

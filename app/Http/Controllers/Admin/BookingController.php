@@ -243,8 +243,8 @@ class BookingController extends Controller
         return DB::transaction(function () use ($ids,$admin,$reason) {
             $bookings = Booking::whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get();
             if ($bookings->count() !== count($ids)) throw ValidationException::withMessages(['booking_ids'=>'Ada booking yang sudah diarsipkan. Muat ulang halaman.']);
-            if ($bookings->contains(fn ($booking) => in_array($booking->status, ['checked_in','in_progress'], true))) {
-                throw ValidationException::withMessages(['booking_ids'=>'Selesaikan serah terima hewan sebelum mengarsipkan layanan aktif.']);
+            if ($bookings->contains(fn ($booking) => in_array($booking->status, ['checked_in','in_progress'], true) || $booking->monitoringUpdates()->openAlerts()->exists())) {
+                throw ValidationException::withMessages(['booking_ids'=>'Selesaikan serah terima dan tindak lanjut Health Alert sebelum mengarsipkan booking.']);
             }
             foreach ($bookings as $booking) {
                 $history = $booking->groomingHistory()->first();
@@ -259,43 +259,45 @@ class BookingController extends Controller
 
     public function storeMonitoring(Request $request, Booking $booking)
     {
-        abort_unless(
-            $booking->service->type === 'pet_hotel'
-            && $booking->status === 'checked_in',
-            422,
-            'Monitoring hanya tersedia untuk hewan yang sedang menginap.'
-        );
-
         $data = $request->validate([
-            'condition' => ['required', 'string', 'max:180'],
-            'activity' => ['nullable', 'string', 'max:2000'],
-            'meal_time' => ['nullable', 'date_format:H:i'],
-            'photo' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:5120',
-            ],
+            'condition' => ['required','string','max:180'],
+            'activity' => ['nullable','string','max:2000'],
+            'meal_time' => ['nullable','date_format:H:i'],
+            'photo' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'appetite' => ['required','in:normal,reduced,none,unknown'],
+            'hydration' => ['required','in:normal,reduced,none,unknown'],
+            'energy' => ['required','in:normal,reduced,unknown'],
+            'severity' => ['required','in:normal,attention,urgent'],
+            'action_note' => ['required_if:severity,attention,urgent','nullable','string','max:2000'],
         ]);
-
-        $path = isset($data['photo'])
-            ? $data['photo']->store('monitoring', 'local')
-            : null;
-
-        MonitoringUpdate::create([
-            'booking_id' => $booking->id,
-            'user_id' => $request->user()->id,
-            'condition' => $data['condition'],
-            'activity' => $data['activity'] ?? null,
-            'meal_time' => $data['meal_time'] ?? null,
-            'photo_path' => $path,
-            'recorded_at' => now(),
-        ]);
-
-        return back()->with(
-            'success',
-            'Pembaruan monitoring tersimpan dan dapat dilihat pelanggan.'
-        );
+        if ($data['severity'] === 'normal' && (in_array($data['appetite'], ['reduced','none'], true) || in_array($data['hydration'], ['reduced','none'], true) || $data['energy'] === 'reduced')) {
+            throw ValidationException::withMessages(['severity'=>'Pengamatan tidak normal membutuhkan penilaian perhatian atau mendesak.']);
+        }
+        $path = null;
+        try {
+            if (isset($data['photo'])) {
+                $path = $data['photo']->store('monitoring', 'local');
+                if (!$path) throw ValidationException::withMessages(['photo'=>'Foto gagal disimpan. Coba lagi.']);
+            }
+            DB::transaction(function () use ($booking, $request, $data, $path) {
+                $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                abort_unless($locked->service->type === 'pet_hotel' && $locked->status === 'checked_in', 422, 'Monitoring hanya tersedia selama penitipan aktif.');
+                $update = $locked->monitoringUpdates()->create(array_merge(collect($data)->except('photo')->all(), [
+                    'user_id'=>$request->user()->id, 'photo_path'=>$path, 'recorded_at'=>now(),
+                ]));
+                if ($update->severity !== 'normal') {
+                    $locked->customer->notify(new \App\Notifications\HealthObservation([
+                        'booking_id'=>$locked->id, 'monitoring_id'=>$update->id,
+                        'title'=>'Pembaruan kondisi hewan: '.$update->severity_label,
+                        'message'=>'Petugas mencatat kondisi yang membutuhkan perhatian. Buka detail booking untuk melihat pengamatan dan tindakan petugas.',
+                    ]));
+                }
+            });
+        } catch (\Throwable $e) {
+            if ($path) Storage::disk('local')->delete($path);
+            throw $e;
+        }
+        return back()->with('success','Pembaruan monitoring tersimpan. Untuk kondisi mendesak, hubungi pemilik dan dokter hewan secara langsung.');
     }
 
     public function monitoringPhoto(Request $request, MonitoringUpdate $update)
