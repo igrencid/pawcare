@@ -214,6 +214,9 @@ class BookingController extends Controller
             );
 
             $locked->update(['status' => 'cancelled']);
+            if ($locked->payment_method === 'midtrans' && $locked->payment_order_id) {
+                $locked->update(['payment_review_required'=>true]);
+            }
         }, 3);
 
         return back()->with('success', 'Booking dibatalkan.');

@@ -43,7 +43,16 @@ class PetController extends Controller
     public function update(Request $request, Pet $pet)
     {
         $this->authorizeOwner($request, $pet);
-        $pet->update($this->validated($request));
+        $data = $this->validated($request);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $pet, $data) {
+            $locked = Pet::whereKey($pet->id)->lockForUpdate()->firstOrFail();
+            $this->authorizeOwner($request, $locked);
+            $locked->fill($data);
+            if ($locked->isDirty(['species','cat_class','coat_type']) && $locked->bookings()->whereIn('status',['pending','confirmed','checked_in','in_progress'])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['species'=>'Jenis, kategori dan bulu hewan tidak dapat diubah selama booking aktif. Hubungi pengelola jika perlu koreksi.']);
+            }
+            $locked->save();
+        }, 3);
 
         return redirect()
             ->to(session()->pull('booking_return', route('customer.pets.index')))

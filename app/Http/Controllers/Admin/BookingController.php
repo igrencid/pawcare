@@ -136,6 +136,12 @@ class BookingController extends Controller
                     : $locked->completed_at,
             ]);
 
+            if (in_array($data['status'], ['cancelled','rejected'], true)
+                && $locked->payment_method === 'midtrans'
+                && ($locked->payment_order_id || in_array($locked->payment_status, ['paid','partially_refunded'], true))) {
+                $locked->update(['payment_review_required'=>true]);
+            }
+
             if ($data['status'] === 'completed') {
                 \App\Notifications\ServiceUpdate::deliver($locked, 'completed');
             }

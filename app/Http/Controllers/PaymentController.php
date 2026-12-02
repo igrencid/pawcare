@@ -43,6 +43,7 @@ class PaymentController extends Controller
                     $this->createSnapToken($booking->fresh()->load(['service','customer']));
                 } catch (\Throwable $exception) {
                     // Uncertain provider outcome: keep the reference for reconciliation.
+                    Booking::withTrashed()->whereKey($booking->id)->update(['payment_review_required'=>true]);
                     Log::error('Midtrans order requires reconciliation.', ['booking_id'=>$booking->id,'exception_class'=>get_class($exception)]);
                 }
             }

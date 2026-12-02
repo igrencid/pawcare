@@ -10,6 +10,10 @@ class PawcareReleaseCheck extends Command {
         try { DB::connection()->getPdo(); $checks['Database connection']=true;
             $checks['Photo table']=Schema::hasTable('monitoring_photos');
             $checks['Notification outbox']=Schema::hasTable('notification_outbox');
+            $checks['Payment events table']=Schema::hasTable('payment_events');
+            $migrator = app('migrator');
+            $files = $migrator->getMigrationFiles(database_path('migrations'));
+            $checks['All application migrations applied']=Schema::hasTable('migrations') && count(array_diff(array_keys($files), DB::table('migrations')->pluck('migration')->all()))===0;
         } catch (\Throwable) { $checks['Database connection']=false; }
         $checks['Debug disabled']=!config('app.debug');
         $checks['Application key present']=filled(config('app.key'));
@@ -18,6 +22,8 @@ class PawcareReleaseCheck extends Command {
             try {
                 $checks['Staff manager IDs configured']=count($ids)>0 && count(array_unique($ids))===count($ids) && collect($ids)->every(fn($id)=>ctype_digit((string)$id) && (int)$id>0) && \App\Models\User::where('role','admin')->whereIn('id',$ids)->count()===count($ids);
             } catch (\Throwable) { $checks['Staff manager IDs configured']=false; }
+            $checks['Production environment']=app()->environment('production');
+            $checks['MySQL connection']=DB::getDefaultConnection()==='mysql';
             $checks['HTTPS URL']=parse_url((string)config('app.url'),PHP_URL_SCHEME)==='https';
             $checks['Secure session cookie']=config('session.secure')===true;
             $checks['Database-backed sessions']=config('session.driver')==='database';
