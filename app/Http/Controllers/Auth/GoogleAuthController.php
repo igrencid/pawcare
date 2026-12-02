@@ -60,8 +60,8 @@ class GoogleAuthController extends Controller
             }
 
             if ($user) {
-                $user->google_id = $googleUser->getId();
-                $user->save();
+                // Matching an email alone must not link a password account to an OAuth identity.
+                return redirect()->route('login')->withErrors(['email' => 'Akun dengan email ini sudah terdaftar. Masuk menggunakan kata sandi atau gunakan fitur lupa kata sandi.']);
             } else {
                 $user = User::create([
                     'name' => $googleUser->getName() ?: 'Pelanggan PawCare',

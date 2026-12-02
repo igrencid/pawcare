@@ -1,12 +1,21 @@
 <?php
 namespace App\Http\Controllers;
-use App\Services\SmartReminderService;
+use App\Services\{SmartReminderService,NotificationOutbox};
 use Illuminate\Http\Request;
 class ReminderCronController extends Controller {
-    public function __invoke(Request $request, SmartReminderService $service) {
+    private function authorizeCron(Request $request): void {
         $secret = config('pawcare_reminders.cron_secret');
         abort_unless(is_string($secret) && strlen($secret)>=32 && hash_equals($secret,(string)$request->bearerToken()),401);
-        abort_unless(config('pawcare_reminders.enabled'),503);
-        return response()->json($service->run()+['outbox'=>app(\App\Services\NotificationOutbox::class)->run(3)])->header('Cache-Control','no-store');
+    }
+    public function __invoke(Request $request, SmartReminderService $service) {
+        $this->authorizeCron($request);
+        // Process payment/pickup mail even if optional grooming reminders are disabled.
+        $outbox = app(NotificationOutbox::class)->run(3);
+        $reminders = config('pawcare_reminders.enabled') ? $service->run() : ['disabled'=>true];
+        return response()->json($reminders+['outbox'=>$outbox])->header('Cache-Control','no-store');
+    }
+    public function deliver(Request $request, NotificationOutbox $outbox) {
+        $this->authorizeCron($request);
+        return response()->json($outbox->run(5))->header('Cache-Control','no-store');
     }
 }

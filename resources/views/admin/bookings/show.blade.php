@@ -149,7 +149,7 @@
                             <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
                             <div class="admin-booking-monitor-row">
                                 <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
-                                <div><label for="monitor-photo">Foto <span>(opsional, maks. 5 MB)</span></label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div>
+                                <div><label for="monitor-photo">Foto <span>(opsional, maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB)</span></label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div>
                             </div>
                             <button class="button">Kirim pembaruan</button>
                         </form>

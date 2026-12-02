@@ -21,6 +21,7 @@ use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/internal/pawcare-reminders', \App\Http\Controllers\ReminderCronController::class)->name('internal.pawcare-reminders');
+Route::get('/internal/pawcare-notifications', [\App\Http\Controllers\ReminderCronController::class, 'deliver'])->name('internal.pawcare-notifications');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/informasi/{page}', [\App\Http\Controllers\InfoController::class, 'show'])->name('info.show');
@@ -235,19 +236,19 @@ Route::prefix('admin')
         ])->name('customers.show');
 
         Route::get('/pengelola', [StaffController::class, 'index'])
-            ->name('staff.index');
+            ->middleware('can:manage-staff')->name('staff.index');
 
         Route::post('/pengelola', [StaffController::class, 'store'])
             ->middleware('throttle:10,1')
-            ->name('staff.store');
+            ->middleware('can:manage-staff')->name('staff.store');
 
         Route::patch('/pengelola/{staff}', [
             StaffController::class,
             'update',
-        ])->name('staff.update');
+        ])->middleware('can:manage-staff')->name('staff.update');
 
         Route::delete('/pengelola/{staff}', [
             StaffController::class,
             'destroy',
-        ])->name('staff.destroy');
+        ])->middleware('can:manage-staff')->name('staff.destroy');
     });

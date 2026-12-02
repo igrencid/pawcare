@@ -274,19 +274,28 @@ class BookingController extends Controller
             throw ValidationException::withMessages(['severity'=>'Pengamatan tidak normal membutuhkan penilaian perhatian atau mendesak.']);
         }
         $path = null;
+        $bytes = null;
         $disk = config('filesystems.monitoring_disk', 'local');
         try {
             if (isset($data['photo'])) {
-                abort_unless(in_array($disk, ['local','monitoring_private'], true), 503, 'Penyimpanan monitoring belum dikonfigurasi.');
-                $path = $data['photo']->store('monitoring', $disk);
-                if (!$path) throw ValidationException::withMessages(['photo'=>'Foto gagal disimpan. Coba lagi.']);
+                abort_unless(in_array($disk, ['local','monitoring_private','database'], true), 503, 'Penyimpanan monitoring belum dikonfigurasi.');
+                if ($disk === 'database') {
+                    if ($data['photo']->getSize() > \App\Services\MonitoringPhotoStore::MAX_BYTES) throw ValidationException::withMessages(['photo'=>'Foto maksimal 2 MB.']);
+                    $bytes = file_get_contents($data['photo']->getRealPath());
+                    if ($bytes === false) throw ValidationException::withMessages(['photo'=>'Foto tidak dapat dibaca.']);
+                    app(\App\Services\MonitoringPhotoStore::class)->validateBytes($bytes);
+                } else {
+                    $path = $data['photo']->store('monitoring', $disk);
+                    if (!$path) throw ValidationException::withMessages(['photo'=>'Foto gagal disimpan. Coba lagi.']);
+                }
             }
-            DB::transaction(function () use ($booking, $request, $data, $path, $disk) {
+            DB::transaction(function () use ($booking, $request, $data, $path, $disk, $bytes) {
                 $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->service->type === 'pet_hotel' && $locked->status === 'checked_in', 422, 'Monitoring hanya tersedia selama penitipan aktif.');
                 $update = $locked->monitoringUpdates()->create(array_merge(collect($data)->except('photo')->all(), [
                     'user_id'=>$request->user()->id, 'photo_path'=>$path, 'photo_disk'=>$path ? $disk : null, 'recorded_at'=>now(),
                 ]));
+                if ($bytes !== null) app(\App\Services\MonitoringPhotoStore::class)->put($update, $bytes);
                 if ($update->severity !== 'normal') {
                     $locked->customer->notify(new \App\Notifications\HealthObservation([
                         'booking_id'=>$locked->id, 'monitoring_id'=>$update->id,
@@ -313,6 +322,7 @@ class BookingController extends Controller
         );
 
         $disk = $update->photo_disk ?? 'local';
+        if ($disk === 'database') return app(\App\Services\MonitoringPhotoStore::class)->response($update);
         abort_unless(in_array($disk, ['local','monitoring_private'], true), 404);
         abort_unless(
             $update->photo_path && preg_match('~^monitoring/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$~iD', $update->photo_path)

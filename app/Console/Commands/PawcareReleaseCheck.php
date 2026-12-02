@@ -1,0 +1,39 @@
+<?php
+namespace App\Console\Commands;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\{DB,Schema};
+class PawcareReleaseCheck extends Command {
+    protected $signature = 'pawcare:release-check {--production : Require production configuration}';
+    protected $description = 'Check release prerequisites without displaying secrets or sending messages';
+    public function handle(): int {
+        $checks=[];
+        try { DB::connection()->getPdo(); $checks['Database connection']=true;
+            $checks['Photo table']=Schema::hasTable('monitoring_photos');
+            $checks['Notification outbox']=Schema::hasTable('notification_outbox');
+        } catch (\Throwable) { $checks['Database connection']=false; }
+        $checks['Debug disabled']=!config('app.debug');
+        $checks['Application key present']=filled(config('app.key'));
+        if ($this->option('production')) {
+            $ids=config('pawcare_access.staff_manager_ids', []);
+            try {
+                $checks['Staff manager IDs configured']=count($ids)>0 && count(array_unique($ids))===count($ids) && collect($ids)->every(fn($id)=>ctype_digit((string)$id) && (int)$id>0) && \App\Models\User::where('role','admin')->whereIn('id',$ids)->count()===count($ids);
+            } catch (\Throwable) { $checks['Staff manager IDs configured']=false; }
+            $checks['HTTPS URL']=parse_url((string)config('app.url'),PHP_URL_SCHEME)==='https';
+            $checks['Secure session cookie']=config('session.secure')===true;
+            $checks['Database-backed sessions']=config('session.driver')==='database';
+            $checks['Database-backed cache']=config('cache.default')==='database';
+            $checks['Durable monitoring backend']=config('filesystems.monitoring_disk')==='database';
+            $checks['Cron secret present']=strlen((string)config('pawcare_reminders.cron_secret'))>=32;
+            $checks['Midtrans keys present']=filled(config('midtrans.server_key'))&&filled(config('midtrans.client_key'))&&filled(config('midtrans.signature_key'));
+            $checks['Mail transport configured']=match(config('mail.default')) {
+                'resend'=>filled(config('services.resend.key')),
+                'smtp'=>filled(config('mail.mailers.smtp.host'))&&filled(config('mail.mailers.smtp.username'))&&filled(config('mail.mailers.smtp.password')),
+                default=>false,
+            };
+            $checks['Sender configured']=filter_var(config('mail.from.address'),FILTER_VALIDATE_EMAIL)!==false && !str_ends_with((string)config('mail.from.address'),'@example.com');
+        }
+        foreach($checks as $name=>$ok) $this->line(($ok?'PASS':'FAIL').' '.$name);
+        $this->line('Configuration checks only; no external delivery, migration or load test performed.');
+        return in_array(false,$checks,true)?self::FAILURE:self::SUCCESS;
+    }
+}

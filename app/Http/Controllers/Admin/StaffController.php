@@ -67,6 +67,8 @@ class StaffController extends Controller
     {
         abort_unless($staff->role === 'admin', 404);
         abort_if($staff->is($request->user()), 422, 'Akun yang sedang digunakan tidak dapat dihapus.');
+        abort_if(in_array((string)$staff->id, config('pawcare_access.staff_manager_ids', []), true), 422, 'Akun pengelola utama harus dipindahkan hak aksesnya melalui konfigurasi terlebih dahulu.');
+        abort_if(\Illuminate\Support\Facades\DB::table('monitoring_updates')->where('user_id', $staff->id)->orWhere('resolved_by', $staff->id)->exists(), 422, 'Akun memiliki riwayat monitoring dan tidak dapat dihapus.');
 
         DB::transaction(function () use ($staff) {
             $admins = User::where('role', 'admin')->orderBy('id')->lockForUpdate()->get();

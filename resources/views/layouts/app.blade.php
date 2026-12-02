@@ -21,7 +21,7 @@
                 <a href="{{ route('admin.payments.index') }}" @if(request()->routeIs('admin.payments.*')) aria-current="page" @endif>Pembayaran</a>
                 <a href="{{ route('admin.health.index') }}" @if(request()->routeIs('admin.health.*')) aria-current="page" @endif>Health Alert</a>
                 <a href="{{ route('admin.customers.index') }}" @if(request()->routeIs('admin.customers.*')) aria-current="page" @endif>Pelanggan</a>
-                <a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>
+                @can('manage-staff')<a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>@endcan
             @else
                 <a href="{{ route('customer.dashboard') }}" @if(request()->routeIs('customer.dashboard')) aria-current="page" @endif>Dashboard</a>
                 <a href="{{ route('customer.pets.index') }}" @if(request()->routeIs('customer.pets.*')) aria-current="page" @endif>Data hewan</a>
