@@ -20,7 +20,9 @@ class HealthAlertController extends Controller {
             $locked=$booking->monitoringUpdates()->whereKey($update->id)->lockForUpdate()->firstOrFail();
             abort_unless(in_array($locked->severity,['attention','urgent'],true) && !$locked->resolved_at,422,'Peringatan tidak aktif.');
             $locked->update(['resolved_at'=>now(),'resolved_by'=>$request->user()->id,'resolution_note'=>$data['resolution_note']]);
-            $booking->customer->notify(new \App\Notifications\HealthObservation(['booking_id'=>$booking->id,'monitoring_id'=>$locked->id,'title'=>'Tindak lanjut kondisi hewan dicatat','message'=>'Petugas telah mencatat tindak lanjut. Buka detail booking untuk informasi terbaru.']));
+            $payload=['booking_id'=>$booking->id,'monitoring_id'=>$locked->id,'event'=>'health_resolved','title'=>'Tindak lanjut kondisi hewan dicatat','message'=>'Petugas telah mencatat tindak lanjut. Buka detail booking untuk informasi terbaru.'];
+            $booking->customer->notify(new \App\Notifications\HealthObservation($payload));
+            app(\App\Services\NotificationOutbox::class)->enqueue($booking,'health_resolved',$payload);
         });
         return back()->with('success','Tindak lanjut tersimpan.');
     }

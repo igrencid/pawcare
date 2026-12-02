@@ -149,6 +149,7 @@ class BookingController extends Controller
                     });
             }
 
+            if($payAtStore) \App\Notifications\ServiceUpdate::deliver($booking,'confirmed');
             \App\Models\User::whereKey($pet->user_id)->update(['phone' => $base['contact_phone']]);
             return $booking;
         }, 3);
@@ -214,6 +215,7 @@ class BookingController extends Controller
             );
 
             $locked->update(['status' => 'cancelled']);
+            \App\Notifications\ServiceUpdate::deliver($locked,'cancelled');
             if ($locked->payment_method === 'midtrans' && $locked->payment_order_id) {
                 $locked->update(['payment_review_required'=>true]);
             }

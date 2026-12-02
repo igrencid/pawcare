@@ -35,6 +35,7 @@ class PaymentStatusService {
    if (in_array($next,['refunded','partially_refunded'],true) || ($before==='paid'&&!$success)) $changes['payment_review_required']=true;
    $b->update($changes);
    if ($next==='paid'&&!$b->trashed()&&!in_array($b->status,['cancelled','rejected'],true)) {
+    if($before!=='paid') $b->customer->notify(new \App\Notifications\ServiceUpdate(['booking_id'=>$b->id,'event'=>'payment_paid','title'=>'Pembayaran berhasil','message'=>'Pembayaran booking telah dikonfirmasi. Invoice akan dikirim ke email akun Anda.']));
     if ($before!=='paid'&&$b->service?->type==='grooming') GroomingReminder::where('pet_id',$b->pet_id)->whereNull('sent_at')->whereNull('cancelled_at')->where('due_at','>=',now())->update(['cancelled_at'=>now()]);
     if (!in_array($b->invoice_email_status,['sent','sending'],true)) {
      app(NotificationOutbox::class)->enqueue($b,'invoice');

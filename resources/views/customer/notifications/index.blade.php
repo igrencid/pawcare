@@ -4,7 +4,7 @@
 <div class="page-heading"><div><span class="eyebrow">AKTIVITAS</span><h1>Notifikasi</h1><p>Pembaruan layanan dan informasi penjemputan hewan.</p></div></div>
 <div style="display:grid;gap:12px">
     @forelse($notifications as $notice)
-        <article class="panel" style="{{ $notice->read_at ? '' : 'border-left:4px solid #286d52' }}">
+        <article class="panel v8-notice {{ $notice->read_at ? '' : 'v8-unread' }}" data-severity="{{ $notice->data['severity'] ?? 'normal' }}">
             <span class="eyebrow">{{ $notice->created_at->format('d M Y, H:i') }} · {{ $notice->read_at ? 'Dibaca' : 'Baru' }}</span>
             <h2>{{ $notice->data['title'] ?? 'Pemberitahuan PawCare' }}</h2>
             <p>{{ $notice->data['message'] ?? '' }}</p>
@@ -13,6 +13,8 @@
                     <a class="button button-secondary" href="{{ route('customer.bookings.show', $notice->data['booking_id']) }}">Lihat booking</a>
                 @elseif(isset($notice->data['booking_id']))
                     <small>Booking tidak tersedia atau diarsipkan.</small>
+                @elseif(($notice->data['event'] ?? '') === 'personal_reminder')
+                    <a class="button button-secondary" href="{{ route('customer.reminders.index') }}">Lihat pengingat</a>
                 @elseif(isset($notice->data['booking_url']))
                     <a class="button button-secondary" href="{{ route('customer.bookings.create', ['pet'=>$notice->data['pet_id'] ?? null,'service'=>$notice->data['service_id'] ?? null]) }}">Buat booking</a>
                 @endif
@@ -20,7 +22,7 @@
                     <form method="post" action="{{ route('customer.notifications.read',$notice->id) }}">
                         @csrf
                         @method('PATCH')
-                        <button class="button button-secondary">Tandai dibaca</button>
+                        <button class="button button-quiet">Tandai dibaca</button>
                     </form>
                 @endif
             </div>

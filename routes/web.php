@@ -20,6 +20,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('/webhooks/resend', \App\Http\Controllers\ResendWebhookController::class)->name('webhooks.resend');
 Route::get('/internal/pawcare-reminders', \App\Http\Controllers\ReminderCronController::class)->name('internal.pawcare-reminders');
 Route::get('/internal/pawcare-notifications', [\App\Http\Controllers\ReminderCronController::class, 'deliver'])->name('internal.pawcare-notifications');
 
@@ -137,6 +138,9 @@ Route::prefix('pelanggan')
         Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications.index');
         Route::patch('/notifikasi/{notification}', [ActivityController::class, 'markRead'])->name('notifications.read');
 
+        Route::post('/pengingat/pribadi', [\App\Http\Controllers\Customer\PersonalReminderController::class,'store'])->middleware('throttle:20,1')->name('reminders.personal.store');
+        Route::patch('/pengingat/pribadi/{id}', [\App\Http\Controllers\Customer\PersonalReminderController::class,'update'])->middleware('throttle:20,1')->name('reminders.personal.update');
+        Route::delete('/pengingat/pribadi/{id}', [\App\Http\Controllers\Customer\PersonalReminderController::class,'cancel'])->name('reminders.personal.cancel');
         Route::patch('/pengingat/{reminder}/nonaktifkan', [GroomingReminderController::class, 'cancel'])->name('reminders.cancel');
         Route::patch('/pengingat/preferensi', [GroomingReminderController::class, 'preferences'])->name('reminders.preferences');
         Route::patch('/pengingat/{reminder}/jadwal', [GroomingReminderController::class, 'reschedule'])->name('reminders.reschedule');
@@ -172,6 +176,7 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('admin.dashboard'))
             ->name('home');
 
+        Route::get('/pengiriman-email', \App\Http\Controllers\Admin\EmailDeliveryController::class)->name('email-delivery.index');
         Route::get('/pembayaran', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'index'])->name('payments.index');
         Route::post('/pembayaran/{id}/periksa', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'reconcile'])->whereNumber('id')->middleware('throttle:10,1')->name('payments.reconcile');
         Route::get('/health-alert', [\App\Http\Controllers\Admin\HealthAlertController::class, 'index'])->name('health.index');

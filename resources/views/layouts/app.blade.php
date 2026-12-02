@@ -5,6 +5,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.4">
+    <link rel="stylesheet" href="{{ asset('css/v8.css') }}?v=8.0.0">
 </head>
 <body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
@@ -19,6 +20,7 @@
                 <a href="{{ route('admin.bookings.index') }}" @if(request()->routeIs('admin.bookings.*')) aria-current="page" @endif>Booking</a>
                 <a href="{{ route('admin.services.index') }}" @if(request()->routeIs('admin.services.*')) aria-current="page" @endif>Data layanan</a>
                 <a href="{{ route('admin.payments.index') }}" @if(request()->routeIs('admin.payments.*')) aria-current="page" @endif>Pembayaran</a>
+                <a href="{{ route('admin.email-delivery.index') }}" @if(request()->routeIs('admin.email-delivery.*')) aria-current="page" @endif>Pengiriman email</a>
                 <a href="{{ route('admin.health.index') }}" @if(request()->routeIs('admin.health.*')) aria-current="page" @endif>Health Alert</a>
                 <a href="{{ route('admin.customers.index') }}" @if(request()->routeIs('admin.customers.*')) aria-current="page" @endif>Pelanggan</a>
                 @can('manage-staff')<a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>@endcan

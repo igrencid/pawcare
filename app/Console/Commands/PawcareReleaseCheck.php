@@ -11,6 +11,8 @@ class PawcareReleaseCheck extends Command {
             $checks['Photo table']=Schema::hasTable('monitoring_photos');
             $checks['Notification outbox']=Schema::hasTable('notification_outbox');
             $checks['Payment events table']=Schema::hasTable('payment_events');
+            $checks['Personal reminders table']=Schema::hasTable('personal_reminders');
+            $checks['Email tracking tables']=Schema::hasTable('email_delivery_records') && Schema::hasTable('email_provider_events');
             $migrator = app('migrator');
             $files = $migrator->getMigrationFiles(database_path('migrations'));
             $checks['All application migrations applied']=Schema::hasTable('migrations') && count(array_diff(array_keys($files), DB::table('migrations')->pluck('migration')->all()))===0;

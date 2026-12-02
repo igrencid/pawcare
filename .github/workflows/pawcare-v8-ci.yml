@@ -1,0 +1,75 @@
+name: PawCare V8 CI
+on:
+  push:
+    branches: [main, 'v8-*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_only_password
+          MYSQL_DATABASE: pawcare_ci
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, pdo_sqlite, curl, zip, bcmath
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: find app config database routes bootstrap tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: vendor/bin/phpunit
+      - name: MySQL migration and Blade compilation
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pawcare_ci
+          DB_USERNAME: root
+          DB_PASSWORD: ci_only_password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+        run: |
+          php artisan migrate --force
+          php artisan migrate:status
+          php artisan view:cache
+          php artisan route:cache
+          php artisan pawcare:release-check
+      - name: Browser smoke and screenshots (synthetic records only)
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          APP_URL: http://127.0.0.1:8080
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pawcare_ci
+          DB_USERNAME: root
+          DB_PASSWORD: ci_only_password
+          CACHE_STORE: database
+          SESSION_DRIVER: database
+          SESSION_SECURE_COOKIE: false
+          MAIL_MAILER: array
+        run: |
+          php scripts/ci-browser-fixture.php
+          php artisan serve --host=127.0.0.1 --port=8080 > /tmp/pawcare-ci-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/up >/dev/null && break; sleep 1; done
+          npm install --prefix /tmp/pawcare-browser playwright
+          /tmp/pawcare-browser/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pawcare-browser-screenshots
+          path: artifacts/browser
+          if-no-files-found: ignore

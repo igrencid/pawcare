@@ -1,8 +1,8 @@
 {
-  "crons": [
-    {
-      "path": "/internal/pawcare-reminders",
-      "schedule": "0 2 * * *"
+  "crons": [],
+  "git": {
+    "deploymentEnabled": {
+      "v8-release": false
     }
-  ]
+  }
 }

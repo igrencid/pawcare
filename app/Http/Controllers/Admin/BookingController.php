@@ -142,9 +142,7 @@ class BookingController extends Controller
                 $locked->update(['payment_review_required'=>true]);
             }
 
-            if ($data['status'] === 'completed') {
-                \App\Notifications\ServiceUpdate::deliver($locked, 'completed');
-            }
+            \App\Notifications\ServiceUpdate::deliver($locked, $data['status']);
 
             if (
                 $data['status'] === 'completed'
@@ -221,6 +219,7 @@ class BookingController extends Controller
                 'payment_status' => 'paid',
                 'paid_at' => now(),
             ]);
+            \App\Notifications\ServiceUpdate::deliver($locked,'cash_paid');
         }, 3);
 
         return back()->with('success', 'Pembayaran tunai ditandai lunas.');
@@ -303,11 +302,14 @@ class BookingController extends Controller
                 ]));
                 if ($bytes !== null) app(\App\Services\MonitoringPhotoStore::class)->put($update, $bytes);
                 if ($update->severity !== 'normal') {
-                    $locked->customer->notify(new \App\Notifications\HealthObservation([
+                    $payload = [
                         'booking_id'=>$locked->id, 'monitoring_id'=>$update->id,
                         'title'=>'Pembaruan kondisi hewan: '.$update->severity_label,
                         'message'=>'Petugas mencatat kondisi yang membutuhkan perhatian. Buka detail booking untuk melihat pengamatan dan tindakan petugas.',
-                    ]));
+                        'event'=>'health', 'severity'=>$update->severity,
+                    ];
+                    $locked->customer->notify(new \App\Notifications\HealthObservation($payload));
+                    app(\App\Services\NotificationOutbox::class)->enqueue($locked,'health',$payload);
                 }
             });
         } catch (\Throwable $e) {

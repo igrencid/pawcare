@@ -126,12 +126,12 @@
 
             @if($isHotel)
                 <section class="admin-booking-card">
-                    <h2>Pembaruan monitoring</h2>
+                    <h2>Pembaruan monitoring</h2><p class="muted">Catat observasi, tingkat perhatian dan dokumentasi perawatan. Kondisi perhatian atau mendesak akan dikirim melalui email.</p>
                     @if($booking->status === 'checked_in')
                         <form method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
                             @csrf
                             <div class="v7-observations">
-                                @foreach(['appetite'=>'Nafsu makan','hydration'=>'Minum','energy'=>'Aktivitas'] as $field=>$label)
+                                @foreach(['appetite'=>'Nafsu makan','hydration'=>'Asupan minum','energy'=>'Aktivitas fisik'] as $field=>$label)
                                 <div><label for="obs-{{ $field }}">{{ $label }}</label><select id="obs-{{ $field }}" name="{{ $field }}" required>
                                     @foreach(($field === 'energy' ? ['normal'=>'Normal','reduced'=>'Berkurang','unknown'=>'Belum diamati'] : ['normal'=>'Normal','reduced'=>'Berkurang','none'=>'Tidak terlihat','unknown'=>'Belum diamati']) as $value=>$caption)
                                     <option value="{{ $value }}" @selected(old($field,'unknown') === $value)>{{ $caption }}</option>
@@ -139,13 +139,15 @@
                                 </select></div>
                                 @endforeach
                             </div>
-                            <label for="severity">Tingkat perhatian (penilaian petugas)</label>
-                            <select id="severity" name="severity" required><option value="">Pilih tingkat perhatian</option>@foreach(['normal'=>'Normal','attention'=>'Perlu perhatian','urgent'=>'Mendesak'] as $value=>$label)<option value="{{ $value }}" @selected(old('severity') === $value)>{{ $label }}</option>@endforeach</select>
-                            <label for="action_note">Tindakan petugas (wajib untuk perhatian / mendesak)</label><textarea id="action_note" name="action_note" maxlength="2000" rows="3">{{ old('action_note') }}</textarea>
+                            <fieldset class="v8-severity"><legend>Tingkat perhatian</legend><p class="v8-field-help">Pilih berdasarkan hasil observasi petugas.</p><div class="v8-severity-options">
+                            @foreach(['normal'=>['Normal','Kondisi stabil'],'attention'=>['Perlu perhatian','Pemantauan tambahan'],'urgent'=>['Mendesak','Tindakan segera']] as $value=>$label)
+                            <label class="v8-severity-choice" data-level="{{ $value }}"><input type="radio" name="severity" value="{{ $value }}" @checked(old('severity')===$value) required><span><strong>{{ $label[0] }}</strong><small>{{ $label[1] }}</small></span></label>
+                            @endforeach
+                            </div><div class="v8-action-note"><label for="action_note">Tindakan petugas</label><p class="v8-field-help">Wajib jika kondisi perlu perhatian atau mendesak.</p><textarea id="action_note" name="action_note" maxlength="2000" rows="3">{{ old('action_note') }}</textarea></div></fieldset>
                             <p class="muted">Bukan diagnosis medis. Jika mendesak, hubungi pemilik dan dokter hewan langsung.</p>
                             <label for="condition">Kondisi umum</label>
                             <input id="condition" name="condition" maxlength="180" value="{{ old('condition') }}" placeholder="Contoh: aktif dan nyaman" required>
-                            <label for="activity">Aktivitas <span>(opsional)</span></label>
+                            <label for="activity">Catatan aktivitas <span>(opsional)</span></label>
                             <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
                             <div class="admin-booking-monitor-row">
                                 <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
@@ -222,7 +224,7 @@
                 @foreach(['archive_confirm','delete_reason','booking','booking_ids'] as $field)
                     @error($field)<p class="flash flash-error" role="alert">{{ $message }}</p>@enderror
                 @endforeach
-                <button type="button" class="pc-action pc-action--danger" data-pc-open="pc-single-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Hapus booking</button>
+                <button type="button" class="pc-action pc-action--danger" data-pc-open="pc-single-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Arsipkan booking</button>
             </section>
         </aside>
     </div>

@@ -9,7 +9,9 @@ class GroomingReminderController extends Controller {
         $reminders = GroomingReminder::with(['pet','groomingHistory.service'])->whereHas('pet',fn($q)=>$q->where('user_id',$request->user()->id))->whereHas('groomingHistory.booking')->whereNull('cancelled_at')->orderBy('due_at')->paginate(10);
         $upcoming = $request->user()->bookings()->with(['pet','service'])->whereIn('status',['confirmed','checked_in','in_progress'])->orderByDesc('id')->paginate(10,['*'],'booking_page');
         $preferences = DB::table('reminder_preferences')->where('user_id',$request->user()->id)->first();
-        return view('customer.reminders.index',compact('reminders','upcoming','preferences'));
+        $personal = DB::table('personal_reminders')->where('user_id',$request->user()->id)->where('state','!=','cancelled')->orderBy('due_at')->paginate(10,['*'],'personal_page');
+        $pets = $request->user()->pets()->orderBy('name')->get(['id','name']);
+        return view('customer.reminders.index',compact('reminders','upcoming','preferences','personal','pets'));
     }
     public function preferences(Request $request) {
         $data=$request->validate(['email_enabled'=>['required','boolean'],'website_enabled'=>['required','boolean']]);

@@ -2,6 +2,7 @@
 @section('title','Pengingat layanan')
 @section('content')
 <div class="page-heading"><div><span class="eyebrow">PERAWATAN DAN RESERVASI</span><h1>Pengingat layanan</h1><p>Jadwal kedatangan, penjemputan dan perawatan berikutnya. Email dan notifikasi website tidak memerlukan Google Calendar.</p></div></div>
+@include('customer.reminders.personal')
 @if(session('success'))
 <p role="status">{{ session('success') }}</p>
 @endif
@@ -31,7 +32,7 @@ Check-in {{ $b->check_in?->format('d M Y') }} · Check-out {{ $b->check_out?->fo
 <tr><td colspan="5">Belum ada reservasi aktif.</td></tr>
 @endforelse
 </tbody></table></div>{{ $upcoming->links() }}</section>
-<section class="panel" style="margin-bottom:20px;padding:20px"><h2>Perawatan grooming berikutnya</h2><p>Rekomendasi perawatan, bukan jadwal booking yang sudah dipesan.</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+<section class="panel" style="margin-bottom:20px;padding:20px"><h2>Perawatan grooming berikutnya</h2><p>Rekomendasi otomatis berdasarkan riwayat, bukan reservasi. Gunakan pengingat pribadi di atas untuk memilih tanggal, jam, dan notifikasi satu jam sebelumnya.</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
 @forelse($reminders as $r)
 <article style="border:1px solid #dce6dd;border-radius:12px;padding:16px"><h3>{{ $r->pet?->name }}</h3><p>{{ $r->groomingHistory?->service?->name }}</p><strong>{{ $r->due_at?->format('d M Y') }}</strong><p>{{ $r->sent_at ? 'Pengingat terakhir dikirim' : ($r->due_at?->isPast() ? 'Jadwal rekomendasi telah lewat' : 'Pengingat terjadwal') }}</p><a class="button button-small" href="{{ route('customer.bookings.create',['pet'=>$r->pet_id,'service'=>$r->groomingHistory?->service_id]) }}">Booking kembali</a><form method="post" action="{{ route('customer.reminders.reschedule',$r->id) }}" style="margin-top:10px">
 @csrf
