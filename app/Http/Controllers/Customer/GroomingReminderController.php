@@ -8,14 +8,13 @@ class GroomingReminderController extends Controller {
     public function index(Request $request) {
         $reminders = GroomingReminder::with(['pet','groomingHistory.service'])->whereHas('pet',fn($q)=>$q->where('user_id',$request->user()->id))->whereHas('groomingHistory.booking')->whereNull('cancelled_at')->orderBy('due_at')->paginate(10);
         $upcoming = $request->user()->bookings()->with(['pet','service'])->whereIn('status',['confirmed','checked_in','in_progress'])->orderByDesc('id')->paginate(10,['*'],'booking_page');
-        $preferences = DB::table('reminder_preferences')->where('user_id',$request->user()->id)->first();
         $personal = DB::table('personal_reminders')->where('user_id',$request->user()->id)->where('state','!=','cancelled')->orderBy('due_at')->paginate(10,['*'],'personal_page');
         $pets = $request->user()->pets()->orderBy('name')->get(['id','name']);
-        return view('customer.reminders.index',compact('reminders','upcoming','preferences','personal','pets'));
+        return view('customer.reminders.index',compact('reminders','upcoming','personal','pets'));
     }
     public function preferences(Request $request) {
-        $data=$request->validate(['email_enabled'=>['required','boolean'],'website_enabled'=>['required','boolean']]);
-        DB::table('reminder_preferences')->upsert([['user_id'=>$request->user()->id,'email_enabled'=>(bool)$data['email_enabled'],'website_enabled'=>(bool)$data['website_enabled'],'created_at'=>now(),'updated_at'=>now()]],['user_id'],['email_enabled','website_enabled','updated_at']);
+        $request->validate(['email_enabled'=>['required','accepted'],'website_enabled'=>['required','accepted']]);
+        DB::table('reminder_preferences')->upsert([['user_id'=>$request->user()->id,'email_enabled'=>true,'website_enabled'=>true,'created_at'=>now(),'updated_at'=>now()]],['user_id'],['email_enabled','website_enabled','updated_at']);
         return back()->with('success','Preferensi pengingat disimpan.');
     }
     public function reschedule(Request $request, int $reminder) {

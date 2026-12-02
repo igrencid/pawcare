@@ -17,6 +17,6 @@ class PickupController extends Controller
             if (!$locked->ready_for_pickup_at) $locked->update(['ready_for_pickup_at'=>now()]);
             return ServiceUpdate::deliver($locked, 'pickup');
         }, 3);
-        return back()->with('success', $sent ? 'Notifikasi siap dijemput tercatat.' : 'Notifikasi siap dijemput sudah pernah dikirim.');
+        return back()->with('success', $sent ? 'Notifikasi siap dijemput tercatat. Periksa status email di Pengiriman email.' : 'Notifikasi siap dijemput sudah tercatat sebelumnya.');
     }
 }

@@ -108,17 +108,9 @@ class SmartReminderService
                 $url = route('customer.bookings.show',$booking);
                 $payload = ['title'=>$title,'message'=>$message,'booking_id'=>$booking->id,'event'=>$row->event];
             }
-            $pref = DB::table('reminder_preferences')->where('user_id',$booking->user_id)->first();
-            $website = !$pref || (bool)$pref->website_enabled;
-            $email = !$pref || (bool)$pref->email_enabled;
-            if ($website && !$row->website_sent_at) {
+            if (!$row->website_sent_at) {
                 $booking->customer->notify(new ScheduledServiceReminder($payload));
                 $q->update(['website_sent_at'=>now(),'state'=>'website_only','updated_at'=>now()]);
-            }
-            if (!$email) {
-                $q->update(['state'=>$website || $row->website_sent_at?'website_done':'disabled','updated_at'=>now()]);
-                if ($website && $r && $row->event === 'grooming_-3') $r->forceFill(['sent_at'=>now()])->save();
-                return $website ? 'website' : 'skipped';
             }
             // Resend HTTP call has bounded timeout and provider idempotency for immediate retries.
             $key = config('services.resend.key');

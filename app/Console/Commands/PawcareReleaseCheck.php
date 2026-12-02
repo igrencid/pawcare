@@ -38,6 +38,7 @@ class PawcareReleaseCheck extends Command {
                 'smtp'=>filled(config('mail.mailers.smtp.host'))&&filled(config('mail.mailers.smtp.username'))&&filled(config('mail.mailers.smtp.password')),
                 default=>false,
             };
+            $checks['Immediate operational notifications enabled']=config('services.resend.immediate')===true;
             $checks['Sender configured']=filter_var(config('mail.from.address'),FILTER_VALIDATE_EMAIL)!==false && !str_ends_with((string)config('mail.from.address'),'@example.com');
         }
         foreach($checks as $name=>$ok) $this->line(($ok?'PASS':'FAIL').' '.$name);

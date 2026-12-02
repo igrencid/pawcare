@@ -1,4 +1,4 @@
-<section class="panel v8-reminders"><h2>Pengingat pribadi</h2><p>Pilih jadwal perawatan dan terima email sebelum waktunya. Ini bukan reservasi.</p>
+<section id="pengingat-pribadi" class="panel v8-reminders"><h2>Pengingat pribadi</h2><p>Pilih tanggal dan jam perawatan. Pengingat otomatis dikirim ke email terdaftar dan notifikasi website, minimal satu jam sebelum jadwal jika dibuat cukup awal. Ini bukan reservasi.</p>
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 @php($entries=collect([null])->concat($personal->items()))
 @foreach($entries as $r)

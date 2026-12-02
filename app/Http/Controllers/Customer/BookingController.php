@@ -149,7 +149,7 @@ class BookingController extends Controller
                     });
             }
 
-            if($payAtStore) \App\Notifications\ServiceUpdate::deliver($booking,'confirmed');
+            \App\Notifications\ServiceUpdate::deliver($booking,$payAtStore?'confirmed':'created');
             \App\Models\User::whereKey($pet->user_id)->update(['phone' => $base['contact_phone']]);
             return $booking;
         }, 3);

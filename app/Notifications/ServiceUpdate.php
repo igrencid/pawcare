@@ -28,6 +28,13 @@ class ServiceUpdate extends Notification
         $name = $booking->pet?->name ?? 'Hewan Anda';
         $service = $booking->service?->name ?? 'PawCare';
         [$title,$message] = match($event) {
+            'created' => ["Booking $name dibuat", "Permintaan reservasi $service telah diterima. Periksa pembayaran dan status booking di PawCare."],
+            'payment_paid' => ["Pembayaran $name berhasil", "Pembayaran $service telah dikonfirmasi. Lihat status terbaru pada detail booking."],
+            'payment_review' => ["Pembayaran $name perlu verifikasi", "Pembayaran tercatat, tetapi reservasi memerlukan pemeriksaan petugas. Hubungi PawCare sebelum melakukan pembayaran lagi."],
+            'payment_failed' => ["Pembayaran $name gagal", "Pembayaran $service tidak berhasil. Lihat status booking sebelum mencoba kembali."],
+            'payment_expired' => ["Pembayaran $name kedaluwarsa", "Batas pembayaran $service telah berakhir. Lihat status booking di PawCare."],
+            'payment_refunded' => ["Pengembalian dana $name tercatat", "Provider pembayaran mencatat pengembalian dana. Lihat detail booking atau hubungi petugas."],
+            'payment_partial' => ["Pengembalian sebagian dana $name tercatat", "Provider pembayaran mencatat pengembalian sebagian dana. Hubungi petugas untuk detail."],
             'pickup' => ["$name siap dijemput", "$service: petugas telah menandai $name siap dijemput. Lihat status terbaru di PawCare."],
             'completed' => ["Layanan $name selesai", "$service telah selesai dicatat oleh petugas. Riwayat layanan tersedia di akun Anda."],
             'confirmed' => ["Booking $name dikonfirmasi", "Reservasi $service telah dikonfirmasi. Periksa jadwal dan instruksi pada detail booking."],

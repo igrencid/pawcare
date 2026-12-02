@@ -18,11 +18,11 @@ class PaymentOperationsTest extends TestCase {
  }
  private function data($status='settlement'){return ['order_id'=>'QA-ORDER','gross_amount'=>'100000.00','status_code'=>'200','signature_key'=>hash('sha512','QA-ORDER200100000.00qa-sign'),'transaction_status'=>$status];}
  public function test_webhook_uses_authoritative_state_and_deduplicates_invoice(){
-  [,, $b]=$this->fixture();Http::fake(['api.sandbox.midtrans.com/*'=>Http::response($this->data())]);Mail::fake();
+  [,, $b]=$this->fixture();config(['mail.default'=>'resend','services.resend.key'=>'fake-key']);Http::fake(['api.sandbox.midtrans.com/*'=>Http::response($this->data()),'https://api.resend.com/emails'=>Http::response(['id'=>'payment-qa'])]);Mail::fake();
   $this->postJson(route('payment.midtrans.notification'),$this->data('pending'))->assertOk();
   $this->postJson(route('payment.midtrans.notification'),$this->data())->assertOk();
-  $this->assertSame('paid',$b->fresh()->payment_status);$this->assertSame('confirmed',$b->fresh()->status);$this->assertDatabaseCount('notification_outbox',1);$this->assertDatabaseCount('payment_events',1);
-  $this->assertSame(1,app(NotificationOutbox::class)->run()['sent']);$this->assertSame(0,app(NotificationOutbox::class)->run()['sent']);Mail::assertSent(\App\Mail\BookingInvoiceMail::class,1);
+  $this->assertSame('paid',$b->fresh()->payment_status);$this->assertSame('confirmed',$b->fresh()->status);$this->assertDatabaseCount('notification_outbox',2);$this->assertDatabaseCount('payment_events',1);
+  $this->assertSame(2,app(NotificationOutbox::class)->run()['sent']);$this->assertSame(0,app(NotificationOutbox::class)->run()['sent']);Mail::assertSent(\App\Mail\BookingInvoiceMail::class,1);Http::assertSent(fn($r)=>$r->url()==='https://api.resend.com/emails' && $r['to']===['owner@example.test']);
  }
  public function test_invalid_provider_amount_and_signature_do_not_mutate(){
   [,, $b]=$this->fixture();Http::fake(['api.sandbox.midtrans.com/*'=>Http::response(array_replace($this->data(),['gross_amount'=>'1.00']))]);
@@ -33,7 +33,7 @@ class PaymentOperationsTest extends TestCase {
   [$u,$a,$b]=$this->fixture('cancelled','failed');Http::fake(['api.sandbox.midtrans.com/*'=>Http::response($this->data())]);
   $this->actingAs($u)->post(route('admin.payments.reconcile',$b->id))->assertRedirect();$this->assertSame('failed',$b->fresh()->payment_status);
   $this->actingAs($a)->post(route('admin.payments.reconcile',$b->id))->assertRedirect()->assertSessionHas('success');
-  $this->assertTrue($b->fresh()->payment_review_required);$this->assertSame('cancelled',$b->fresh()->status);$this->assertDatabaseCount('notification_outbox',0);$this->get(route('admin.payments.index'))->assertOk();
+  $this->assertTrue($b->fresh()->payment_review_required);$this->assertSame('cancelled',$b->fresh()->status);$this->assertDatabaseCount('notification_outbox',1);$this->assertDatabaseHas('notification_outbox',['kind'=>'payment_review']);$this->get(route('admin.payments.index'))->assertOk();
  }
  public function test_pickup_is_persistent_and_idempotent(){
   [$u,$a,$b]=$this->fixture('checked_in','paid');

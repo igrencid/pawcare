@@ -48,6 +48,7 @@ class HealthAlertTest extends TestCase {
         $this->actingAs($admin)->post(route('admin.bookings.monitoring.store',$booking),array_replace($this->payload(),['appetite'=>'normal','severity'=>'normal','action_note'=>null]))->assertRedirect()->assertSessionHas('success');
         $this->assertSame(1,MonitoringUpdate::count());
         $this->assertSame(0,MonitoringUpdate::openAlerts()->count());
-        $this->assertSame(0,$owner->notifications()->count());
+        $this->assertSame(1,$owner->notifications()->count());
+        $this->assertDatabaseHas('notification_outbox',['kind'=>'monitoring','state'=>'pending']);
     }
 }

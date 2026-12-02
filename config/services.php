@@ -4,6 +4,7 @@ return [
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),
+        'immediate' => env('PAWCARE_IMMEDIATE_NOTIFICATIONS', env('APP_ENV') !== 'testing'),
         'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
     ],
 

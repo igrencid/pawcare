@@ -9,16 +9,7 @@
 @if(session('error'))
 <p role="alert">{{ session('error') }}</p>
 @endif
-<section class="panel" style="margin-bottom:20px;padding:20px"><h2>Preferensi pengingat</h2><p>Pengaturan ini hanya untuk pengingat terjadwal. Notifikasi transaksi dan siap dijemput tetap terpisah.</p>
-@foreach($errors->all() as $error)
-<p role="alert">{{ $error }}</p>
-@endforeach
-<form method="post" action="{{ route('customer.reminders.preferences') }}">
-@csrf
-@method('PATCH')
-<input type="hidden" name="email_enabled" value="0"><label style="display:block"><input type="checkbox" name="email_enabled" value="1" @checked($preferences->email_enabled ?? true)> Pengingat email</label>
-<input type="hidden" name="website_enabled" value="0"><label style="display:block"><input type="checkbox" name="website_enabled" value="1" @checked($preferences->website_enabled ?? true)> Notifikasi website</label>
-<button class="button button-small" style="margin-top:10px">Simpan preferensi</button></form></section>
+<section class="panel v8-reminder-channels"><h2>Pengiriman pengingat</h2><p>Setiap pengingat aktif dikirim ke email terdaftar dan pusat notifikasi. Anda dapat mengubah jadwal atau membatalkan pengingat yang tidak diperlukan.</p><p><strong>Email tujuan:</strong> {{ auth()->user()->email }}</p></section>
 <section class="panel" style="margin-bottom:20px;padding:20px"><h2>Reservasi mendatang</h2><div class="table-wrap"><table><thead><tr><th>Hewan</th><th>Layanan</th><th>Jadwal</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
 @forelse($upcoming as $b)
 <tr><td>{{ $b->pet?->name }}</td><td>{{ $b->service?->name }}</td><td>

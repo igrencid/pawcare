@@ -11,7 +11,15 @@ const assert = require('node:assert/strict');
    const response=await page.goto(root+path);assert.equal(response.status(),200);await page.locator('input[name=email]').fill(email);await page.locator('input[name=password]').fill('QA-password-123');
    await Promise.all([page.waitForNavigation(),page.locator('form').filter({has:page.locator('input[name=password]')}).locator('button[type=submit],button:not([type])').first().click()]);
    for(const [name,url] of pages){const r=await page.goto(root+url);assert.equal(r.status(),200,`${role} ${url}`);assert.equal(new URL(page.url()).pathname,url,`unexpected redirect ${url}`);await page.locator('main').waitFor();await page.screenshot({path:`artifacts/browser/${label}-${name}.png`,fullPage:true});
-    if(name==='monitoring'){assert(await page.locator('input[name=severity]').count()===3);const field=page.locator('select[name=appetite]');assert((await field.boundingBox()).height>=40,'monitoring select too small');}
+    if(name==='monitoring'){
+     assert.equal(await page.locator('input[name=severity]').count(),3);
+     assert.equal(await page.locator('input[name=appetite]').count(),4);
+     const field=page.locator('.v8-observation-choice').first();assert((await field.boundingBox()).height>=44,'monitoring choice too small');
+     await page.locator('input[name=severity][value=attention]').check();assert(await page.locator('#action_note').isVisible());assert(await page.locator('#action_note').evaluate(el=>el.required));
+     await page.locator('input[name=severity][value=normal]').check();assert(!(await page.locator('#action_note').isVisible()));
+     const overflow=await page.locator('.admin-booking-monitor-form').evaluate(el=>el.scrollWidth-el.clientWidth);assert(overflow<=2,'monitoring form overflows');
+     await page.screenshot({path:`artifacts/browser/${label}-monitoring-selected.png`,fullPage:true});
+    }
    }
    await context.close();
   }

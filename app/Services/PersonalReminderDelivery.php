@@ -16,9 +16,7 @@ class PersonalReminderDelivery {
     $q=DB::table('personal_reminders')->where('id',$id); $u=User::find($r->user_id); $p=Pet::where('user_id',$r->user_id)->find($r->pet_id);
     if(!$u||!$p){$q->update(['state'=>'cancelled']);return null;}
     if(Carbon::parse($r->due_at)->lte(now())){$this->advance($r,'expired');return null;}
-    $pref=DB::table('reminder_preferences')->where('user_id',$u->id)->first();
-    if(!$r->website_sent_at&&(!$pref||$pref->website_enabled)){$u->notify(new ScheduledServiceReminder($this->payload($r,$p)));$q->update(['website_sent_at'=>now()]);}
-    if($pref&&!$pref->email_enabled){$this->advance($r,'website_done');return null;}
+    if(!$r->website_sent_at){$u->notify(new ScheduledServiceReminder($this->payload($r,$p)));$q->update(['website_sent_at'=>now()]);}
     $q->update(['state'=>'sending','attempts'=>$r->attempts+1,'claimed_at'=>now(),'updated_at'=>now()]); return $r;
    });
    if(!$r)continue;

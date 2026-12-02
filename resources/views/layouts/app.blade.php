@@ -5,7 +5,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.4">
-    <link rel="stylesheet" href="{{ asset('css/v8.css') }}?v=8.0.0">
+    <link rel="stylesheet" href="/css/v8.css?v={{ filemtime(public_path('css/v8.css')) }}">
 </head>
 <body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>

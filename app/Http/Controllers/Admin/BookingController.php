@@ -301,15 +301,16 @@ class BookingController extends Controller
                     'user_id'=>$request->user()->id, 'photo_path'=>$path, 'photo_disk'=>$path ? $disk : null, 'recorded_at'=>now(),
                 ]));
                 if ($bytes !== null) app(\App\Services\MonitoringPhotoStore::class)->put($update, $bytes);
-                if ($update->severity !== 'normal') {
+                {
+                    $event = $update->severity === 'normal' ? 'monitoring' : 'health';
                     $payload = [
                         'booking_id'=>$locked->id, 'monitoring_id'=>$update->id,
-                        'title'=>'Pembaruan kondisi hewan: '.$update->severity_label,
-                        'message'=>'Petugas mencatat kondisi yang membutuhkan perhatian. Buka detail booking untuk melihat pengamatan dan tindakan petugas.',
-                        'event'=>'health', 'severity'=>$update->severity,
+                        'title'=>$event === 'monitoring' ? 'Pembaruan monitoring hewan' : 'Pembaruan kondisi hewan: '.$update->severity_label,
+                        'message'=>$event === 'monitoring' ? 'Petugas telah mencatat observasi rutin. Buka detail booking untuk melihat perkembangan hewan.' : 'Petugas mencatat kondisi yang membutuhkan perhatian. Buka detail booking untuk melihat pengamatan dan tindakan petugas.',
+                        'event'=>$event, 'severity'=>$update->severity,
                     ];
                     $locked->customer->notify(new \App\Notifications\HealthObservation($payload));
-                    app(\App\Services\NotificationOutbox::class)->enqueue($locked,'health',$payload);
+                    app(\App\Services\NotificationOutbox::class)->enqueue($locked,$event,$payload);
                 }
             });
         } catch (\Throwable $e) {

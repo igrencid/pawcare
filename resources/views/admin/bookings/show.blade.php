@@ -125,18 +125,18 @@
             @endif
 
             @if($isHotel)
-                <section class="admin-booking-card">
-                    <h2>Pembaruan monitoring</h2><p class="muted">Catat observasi, tingkat perhatian dan dokumentasi perawatan. Kondisi perhatian atau mendesak akan dikirim melalui email.</p>
+                <section class="admin-booking-card v8-monitor-card">
+                    <div class="v8-monitor-heading"><h2>Pembaruan monitoring</h2><p>Catat kondisi dan aktivitas hewan selama perawatan.</p></div>
                     @if($booking->status === 'checked_in')
                         <form method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
                             @csrf
-                            <div class="v7-observations">
+                            <div class="v8-monitor-group"><h3>Observasi kondisi</h3><p class="v8-field-help">Pilih hasil pengamatan, bukan asumsi kondisi hewan.</p>
                                 @foreach(['appetite'=>'Nafsu makan','hydration'=>'Asupan minum','energy'=>'Aktivitas fisik'] as $field=>$label)
-                                <div><label for="obs-{{ $field }}">{{ $label }}</label><select id="obs-{{ $field }}" name="{{ $field }}" required>
+                                <fieldset class="v8-observation"><legend>{{ $label }}</legend><div class="v8-observation-options">
                                     @foreach(($field === 'energy' ? ['normal'=>'Normal','reduced'=>'Berkurang','unknown'=>'Belum diamati'] : ['normal'=>'Normal','reduced'=>'Berkurang','none'=>'Tidak terlihat','unknown'=>'Belum diamati']) as $value=>$caption)
-                                    <option value="{{ $value }}" @selected(old($field,'unknown') === $value)>{{ $caption }}</option>
+                                    <label class="v8-observation-choice" data-value="{{ $value }}"><input type="radio" name="{{ $field }}" value="{{ $value }}" @checked(old($field,'unknown') === $value) required><span>{{ $caption }}</span></label>
                                     @endforeach
-                                </select></div>
+                                </div></fieldset>
                                 @endforeach
                             </div>
                             <fieldset class="v8-severity"><legend>Tingkat perhatian</legend><p class="v8-field-help">Pilih berdasarkan hasil observasi petugas.</p><div class="v8-severity-options">
@@ -145,15 +145,17 @@
                             @endforeach
                             </div><div class="v8-action-note"><label for="action_note">Tindakan petugas</label><p class="v8-field-help">Wajib jika kondisi perlu perhatian atau mendesak.</p><textarea id="action_note" name="action_note" maxlength="2000" rows="3">{{ old('action_note') }}</textarea></div></fieldset>
                             <p class="muted">Bukan diagnosis medis. Jika mendesak, hubungi pemilik dan dokter hewan langsung.</p>
-                            <label for="condition">Kondisi umum</label>
+                            <div class="v8-monitor-group v8-monitor-notes"><h3>Catatan perawatan</h3><label for="condition">Kondisi umum</label>
                             <input id="condition" name="condition" maxlength="180" value="{{ old('condition') }}" placeholder="Contoh: aktif dan nyaman" required>
                             <label for="activity">Catatan aktivitas <span>(opsional)</span></label>
                             <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
                             <div class="admin-booking-monitor-row">
                                 <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
-                                <div><label for="monitor-photo">Foto <span>(opsional, maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB)</span></label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div>
+                                <div><label for="monitor-photo">Dokumentasi foto <span>(opsional)</span></label><div class="v8-photo-upload"><span class="v8-photo-label">Pilih foto</span><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="monitor-photo-help"><small id="monitor-photo-help">JPG, PNG, WebP · Maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB</small><img id="monitor-preview" alt="Pratinjau foto monitoring" hidden></div></div>
                             </div>
-                            <button class="button">Kirim pembaruan</button>
+                            </div>
+                            <div class="v8-delivery-note"><strong>Notifikasi pelanggan</strong><p>Pembaruan dikirim ke email akun pelanggan dan pusat notifikasi website.</p></div>
+                            <button class="button v8-monitor-submit" type="submit">Kirim pembaruan</button>
                         </form>
                     @else
                         <p class="admin-booking-hint">Pembaruan dapat dikirim setelah status booking menjadi Sedang Menginap.</p>
@@ -236,6 +238,33 @@
 @push('scripts')
 <script>
 (() => {
+    const form = document.querySelector('.admin-booking-monitor-form');
+    if (form) {
+        const action = form.querySelector('#action_note');
+        const note = form.querySelector('.v8-action-note');
+        const syncSeverity = () => {
+            const level = form.querySelector('input[name=severity]:checked')?.value;
+            note.hidden = !level || level === 'normal';
+            action.required = level === 'attention' || level === 'urgent';
+        };
+        form.querySelectorAll('input[name=severity]').forEach(r => r.addEventListener('change', syncSeverity));
+        syncSeverity();
+        const photo = form.querySelector('#monitor-photo');
+        const preview = form.querySelector('#monitor-preview');
+        let objectUrl;
+        photo.addEventListener('change', () => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            const file = photo.files[0];
+            if (file && ['image/jpeg','image/png','image/webp'].includes(file.type)) {
+                objectUrl = URL.createObjectURL(file); preview.src = objectUrl; preview.hidden = false;
+            }
+        });
+        const submit = form.querySelector('.v8-monitor-submit');
+        form.addEventListener('submit', () => { submit.disabled = true; submit.textContent = 'Mengirim pembaruan…'; });
+        window.addEventListener('pageshow', () => { submit.disabled = false; submit.textContent = 'Kirim pembaruan'; });
+    }
     const statusSelect = document.getElementById('status-next');
     const groomingFields = document.getElementById('groom-fields');
     if (!statusSelect || !groomingFields) return;
