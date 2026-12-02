@@ -17,6 +17,20 @@ class PickupController extends Controller
             if (!$locked->ready_for_pickup_at) $locked->update(['ready_for_pickup_at'=>now()]);
             return ServiceUpdate::deliver($locked, 'pickup');
         }, 3);
-        return back()->with('success', $sent ? 'Notifikasi siap dijemput tercatat. Periksa status email di Pengiriman email.' : 'Notifikasi siap dijemput sudah tercatat sebelumnya.');
+        // The after-commit callback has finished before this response. Never claim
+        // email delivery if only the website notification was saved.
+        $key = 'booking:'.$booking->id.':pickup';
+        $row = DB::table('notification_outbox')->where('event_key',$key)->first();
+        if (!$sent && $row && in_array($row->state,['pending','failed'],true) && $row->attempts < 3) {
+            app(\App\Services\NotificationOutbox::class)->attemptEvent($key);
+            $row = DB::table('notification_outbox')->where('event_key',$key)->first();
+        }
+        if ($row?->state === 'sent') {
+            return back()->with('success','Hewan siap dijemput. Email pelanggan telah diterima layanan pengiriman.');
+        }
+        if (!$sent && !$row) {
+            return back()->with('success','Status siap dijemput sudah tercatat sebelumnya. Riwayat email lama belum dapat dipastikan.');
+        }
+        return back()->with('error','Status siap dijemput tersimpan. Email belum terkonfirmasi; jangan mengulang pengiriman jika hasilnya belum pasti.');
     }
 }

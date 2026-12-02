@@ -69,6 +69,17 @@ class V8NotificationTest extends TestCase {
   $this->travel(6)->minutes();$this->assertSame(1,app(NotificationOutbox::class)->run()['sent']);
   $this->assertDatabaseHas('notification_outbox',['kind'=>'pickup','state'=>'sent','attempts'=>2]);Http::assertSentCount(2);
  }
+ public function test_operational_pickup_does_not_require_optional_tracking_table():void{
+  $u=$this->customer();$p=$this->pet($u);$a=User::create(['name'=>'Staff','email'=>'staff@example.test','password'=>'QA-password-123','role'=>'admin']);$s=Service::create(['name'=>'Hotel','type'=>'pet_hotel','price'=>100000,'capacity'=>1,'is_active'=>true]);$b=Booking::create(['user_id'=>$u->id,'pet_id'=>$p->id,'service_id'=>$s->id,'total_price'=>100000,'status'=>'checked_in','payment_method'=>'pay_at_store','payment_status'=>'paid']);
+  \Illuminate\Support\Facades\Schema::drop('email_delivery_records');
+  config(['services.resend.key'=>'fake-key','services.resend.immediate'=>true,'mail.default'=>'resend','mail.from.address'=>'qa@example.test']);
+  Http::fake(['https://api.resend.com/emails'=>Http::response(['id'=>'pickup-legacy-schema'],200)]);
+  $this->actingAs($a)->post(route('admin.bookings.pickup',$b))->assertRedirect()->assertSessionHas('success');
+  $this->post(route('admin.bookings.pickup',$b))->assertRedirect();
+  Http::assertSentCount(1);Http::assertSent(fn($request)=>$request['to']===[$u->email]);
+  $this->assertDatabaseHas('notification_outbox',['kind'=>'pickup','state'=>'sent']);
+  $this->assertSame(1,$u->notifications()->count());
+ }
  public function test_resend_webhook_rejects_invalid_signature_and_deduplicates():void{
   $key=str_repeat('a',32);config(['services.resend.webhook_secret'=>'whsec_'.base64_encode($key)]);
   $body=json_encode(['type'=>'email.delivered','created_at'=>'2027-01-10T06:00:00Z','data'=>['email_id'=>'provider-qa']]);$ts=(string)time();$id='msg_qa';$sig=base64_encode(hash_hmac('sha256',$id.'.'.$ts.'.'.$body,$key,true));

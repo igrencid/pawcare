@@ -10,15 +10,19 @@ class NotificationOutbox {
   $inserted=DB::table('notification_outbox')->insertOrIgnore(['booking_id'=>$b->id,'event_key'=>$key,'kind'=>$kind,'payload'=>$payload?json_encode($payload,JSON_THROW_ON_ERROR):null,'state'=>'pending','available_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
   // Attempt only this newly committed event, never send uncommitted changes or drain unrelated mail during a web request.
   if ($inserted && $kind!=='invoice' && config('services.resend.immediate', !app()->environment('testing')) && in_array(config('mail.default'),['resend','smtp'],true)) {
-   DB::afterCommit(function() use ($key) {
-    try { app(self::class)->run(1,$key); }
-    catch (\Throwable $e) { \Illuminate\Support\Facades\Log::warning('Immediate notification attempt unavailable',['event_key'=>$key,'exception'=>get_class($e)]); }
-   });
+   DB::afterCommit(fn()=>app(self::class)->attemptEvent($key));
   }
+ }
+ public function attemptEvent(string $key): void {
+  try { $this->run(1,$key); }
+  catch (\Throwable $e) { \Illuminate\Support\Facades\Log::warning('Immediate notification attempt unavailable',['event_key'=>$key,'exception'=>get_class($e)]); }
  }
  public function run(int $limit=5,?string $eventKey=null): array {
   $stats=['sent'=>0,'failed'=>0,'skipped'=>0];
-  if (!in_array(config('mail.default'),['smtp','resend'],true)&&!app()->environment('testing')) return $stats;
+  if (!in_array(config('mail.default'),['smtp','resend'],true)&&!app()->environment('testing')) {
+   if($eventKey!==null) \Illuminate\Support\Facades\Log::warning('Operational email transport not configured',['event_key'=>$eventKey]);
+   return $stats;
+  }
   // A crash after provider acceptance is ambiguous: require manual review, never silently resend.
   if ($eventKey===null) DB::table('notification_outbox')->where('state','sending')->where('claimed_at','<',now()->subMinutes(15))->update(['state'=>'review','last_error'=>'Uncertain delivery outcome','updated_at'=>now()]);
   $ids=DB::table('notification_outbox')->whereIn('state',['pending','failed'])->where('attempts','<',3)->where('available_at','<=',now())->when($eventKey!==null,fn($q)=>$q->where('event_key',$eventKey))->orderByRaw("CASE WHEN kind = 'health' THEN 0 ELSE 1 END")->orderBy('id')->limit(max(1,min(20,$limit)))->pluck('id');
