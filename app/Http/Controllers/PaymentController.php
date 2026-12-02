@@ -24,7 +24,7 @@ class PaymentController extends Controller
         if (
             in_array($booking->status, ['cancelled','rejected'], true)
             || $booking->payment_method === 'pay_at_store'
-            || $booking->payment_status === 'paid'
+            || in_array($booking->payment_status, ['paid','refunded','partially_refunded'], true)
             || in_array($booking->payment_status, ['failed', 'expired'], true)
         ) {
             return view('customer.bookings.payment', [
@@ -34,23 +34,24 @@ class PaymentController extends Controller
         }
 
         if (! $booking->payment_snap_token) {
-            try {
-                $this->createSnapToken($booking);
-            } catch (\Throwable $exception) {
-                Log::error('Gagal membuat transaksi Midtrans.', [
-                    'booking_id' => $booking->id,
-                    'message' => $exception->getMessage(),
-                ]);
-
-                $booking->update([
-                    'payment_status' => 'failed',
-                    'status' => 'cancelled',
-                ]);
-
-                return view('customer.bookings.payment', [
-                    'booking' => $booking->fresh()->load(['service', 'pet']),
-                    'paymentError' => 'Pembayaran gagal dibuat. Silakan buat booking baru.',
-                ]);
+            // Persist a single order reference before contacting the provider.
+            $claimed = DB::transaction(function () use ($booking) {
+                $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                if ($locked->payment_order_id || $locked->payment_snap_token || $locked->status !== 'pending' || $locked->payment_status !== 'pending') return false;
+                $locked->update(['payment_order_id'=>'PC-'.$locked->id.'-'.Str::upper(Str::random(8))]);
+                return true;
+            }, 3);
+            if ($claimed) {
+                try {
+                    $this->createSnapToken($booking->fresh()->load(['service','customer']));
+                } catch (\Throwable $exception) {
+                    // Uncertain provider outcome: keep the reference for reconciliation.
+                    Log::error('Midtrans order requires reconciliation.', ['booking_id'=>$booking->id,'exception_class'=>get_class($exception)]);
+                }
+            }
+            $booking->refresh();
+            if (!$booking->payment_snap_token && $booking->payment_status === 'pending' && $booking->status === 'pending') {
+                return view('customer.bookings.payment', ['booking'=>$booking->load(['service','pet']), 'paymentError'=>'Pembayaran sedang disiapkan atau perlu pemeriksaan petugas. Muat ulang halaman atau hubungi PawCare. Jangan membuat pembayaran kedua.']);
             }
         }
 
@@ -79,11 +80,8 @@ class PaymentController extends Controller
         );
         Config::$isSanitized = true;
 
-        $orderId = 'PC-' . $booking->id . '-' . Str::upper(Str::random(8));
-
-        $booking->update([
-            'payment_order_id' => $orderId,
-        ]);
+        $orderId = $booking->payment_order_id;
+        if (!$orderId) throw new \RuntimeException('Order reference not reserved.');
 
         $amount = (int) round((float) $booking->total_price);
 
@@ -189,11 +187,18 @@ class PaymentController extends Controller
             $paymentSucceeded = $transactionStatus === 'settlement'
                 || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
 
+            if (in_array($transactionStatus, ['refund','partial_refund'], true)) {
+                if ($locked->payment_status !== 'refunded') {
+                    $locked->update(['payment_status'=>$transactionStatus === 'refund' ? 'refunded' : 'partially_refunded']);
+                }
+                return $locked->id;
+            }
+            // Never regress a refund to paid on a delayed settlement notification.
+            if (in_array($locked->payment_status, ['refunded','partially_refunded'], true)) return $locked->id;
+
             if ($locked->trashed()) {
                 // Preserve the financial outcome; never reopen an archived reservation.
-                if (in_array($transactionStatus,['refund','partial_refund'],true)) {
-                    $locked->update(['payment_status'=>'refunded']);
-                } elseif ($paymentSucceeded && $locked->payment_status !== 'refunded') {
+                if ($paymentSucceeded) {
                     $locked->update(['payment_status'=>'paid','paid_at'=>$locked->paid_at ?? now()]);
                 } elseif (!in_array($locked->payment_status,['paid','refunded'],true)) {
                     if ($transactionStatus === 'pending') $locked->update(['payment_status'=>'pending']);
@@ -259,12 +264,6 @@ class PaymentController extends Controller
                     'status' => $locked->status === 'pending'
                         ? 'cancelled'
                         : $locked->status,
-                ]);
-            }
-
-            if (in_array($transactionStatus, ['refund', 'partial_refund'], true)) {
-                $locked->update([
-                    'payment_status' => 'refunded',
                 ]);
             }
 

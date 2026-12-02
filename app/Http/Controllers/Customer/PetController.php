@@ -53,7 +53,13 @@ class PetController extends Controller
     public function destroy(Request $request, Pet $pet)
     {
         $this->authorizeOwner($request, $pet);
-        $pet->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($pet) {
+            $locked = Pet::whereKey($pet->id)->lockForUpdate()->firstOrFail();
+            if (\App\Models\Booking::where('pet_id',$locked->id)->whereIn('status',['pending','confirmed','checked_in','in_progress'])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['pet'=>'Hewan masih memiliki booking aktif. Selesaikan atau batalkan booking terlebih dahulu.']);
+            }
+            $locked->delete();
+        }, 3);
 
         return redirect()
             ->route('customer.pets.index')

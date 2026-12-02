@@ -22,10 +22,15 @@ class BookingArchiveController extends Controller {
             $booking = Booking::onlyTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
             if (in_array($booking->status,['checked_in','in_progress'],true)) throw ValidationException::withMessages(['booking'=>'Booking yang diarsipkan saat layanan berlangsung tidak dapat dipulihkan otomatis. Buat reservasi baru jika diperlukan.']);
             if (in_array($booking->status,['pending','confirmed'],true)) {
-                if (!$pet || !$booking->service || in_array($booking->payment_status,['refunded','failed','expired'],true)) throw ValidationException::withMessages(['booking'=>'Hewan, paket atau pembayaran tidak memenuhi syarat pemulihan.']);
+                if (!$pet || !$booking->service || in_array($booking->payment_status,['refunded','partially_refunded','failed','expired'],true)) throw ValidationException::withMessages(['booking'=>'Hewan, paket atau pembayaran tidak memenuhi syarat pemulihan.']);
                 if ($booking->status==='confirmed' && $booking->payment_method!=='pay_at_store' && $booking->payment_status!=='paid') throw ValidationException::withMessages(['booking'=>'Pembayaran booking online belum lunas.']);
                 $service=$booking->service;
-                if ($service->type==='grooming') {
+                if ($booking->isDayCare()) {
+                    if (!$service->isDayCare() || !$booking->reserved_until) throw ValidationException::withMessages(['booking'=>'Paket Day Care berubah atau jadwal tidak lengkap.']);
+                    $availability->assertAvailable($service,['daycare_date'=>$booking->scheduled_at->toDateString(),'daycare_start'=>$booking->scheduled_at->format('H:i'),'daycare_end'=>$booking->reserved_until->format('H:i')],$pet);
+                } elseif ($service->isDayCare()) {
+                    throw ValidationException::withMessages(['booking'=>'Reservasi Day Care lama menggunakan tarif menginap. Buat booking baru.']);
+                } elseif ($service->type==='grooming') {
                     if (!$booking->scheduled_at || $booking->scheduled_at->isPast()) throw ValidationException::withMessages(['booking'=>'Jadwal grooming sudah lewat.']);
                     $timing=$availability->assertAvailable($service,['grooming_date'=>$booking->scheduled_at->format('Y-m-d'),'grooming_time'=>$booking->scheduled_at->format('H:i')],$pet);
                     $booking->forceFill($timing)->save();

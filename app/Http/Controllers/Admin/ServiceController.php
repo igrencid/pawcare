@@ -81,6 +81,9 @@ class ServiceController extends Controller
 
         if ($used) {
             $data['type'] = $service->type;
+            if ((new Service($data))->isDayCare() !== $service->isDayCare()) {
+                return back()->withErrors(['nama'=>'Jenis reservasi paket yang sudah digunakan tidak boleh berubah. Buat paket baru.'])->withInput();
+            }
         }
 
         $service->update($data);

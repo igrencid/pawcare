@@ -26,7 +26,7 @@
         ? [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi'],
             ['key' => 'confirmed', 'title' => 'Dikonfirmasi otomatis'],
-            ['key' => 'checked_in', 'title' => 'Sedang menginap'],
+            ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap'],
             ['key' => 'completed', 'title' => 'Selesai'],
         ]
         : [
@@ -40,10 +40,10 @@
     $nights = $isHotel && $booking->check_in && $booking->check_out
         ? max(1, $booking->check_in->diffInDays($booking->check_out))
         : 1;
-    $unitLabel = $isHotel ? $nights . ' malam' : '1 layanan';
-    $scheduleLabel = $isHotel
+    $unitLabel = $booking->isDayCare() ? '1 sesi' : ($isHotel ? $nights . ' malam' : '1 layanan');
+    $scheduleLabel = $booking->isDayCare() ? ($booking->scheduled_at->format('d M Y, H:i').' – '.$booking->reserved_until?->format('H:i').' WIB') : ($isHotel
         ? ($booking->check_in?->format('d M Y') ?? '—') . ' sampai ' . ($booking->check_out?->format('d M Y') ?? '—')
-        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—');
+        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—'));
     $phone = preg_replace('/\D/', '', $booking->customer->phone ?? '');
     if (str_starts_with($phone, '0')) {
         $phone = '62' . substr($phone, 1);

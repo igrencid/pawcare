@@ -27,6 +27,7 @@ class Booking extends Model
         'customer_note',
         'admin_note',
         'completed_at',
+        'invoice_email_status', 'invoice_email_sent_at',
     ];
 
     protected function casts(): array
@@ -70,6 +71,18 @@ class Booking extends Model
     public function groomingHistory()
     {
         return $this->hasOne(GroomingHistory::class);
+    }
+
+    public function isDayCare(): bool
+    {
+        return $this->check_in && $this->check_out && $this->scheduled_at && $this->check_in->equalTo($this->check_out);
+    }
+
+    public function getScheduleLabelAttribute(): string
+    {
+        if ($this->isDayCare()) return $this->scheduled_at->format('d M Y H:i').' – '.$this->reserved_until?->format('H:i').' WIB';
+        if ($this->check_in && $this->check_out) return $this->check_in->format('d M Y').' – '.$this->check_out->format('d M Y');
+        return $this->scheduled_at?->format('d M Y H:i').' WIB';
     }
 
     public function activeForCapacity(): bool

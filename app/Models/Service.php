@@ -58,9 +58,14 @@ class Service extends Model
         return $this->type === 'pet_hotel' ? 'Pet Hotel' : 'Grooming';
     }
 
+    public function isDayCare(): bool
+    {
+        return $this->type === 'pet_hotel' && Str::contains(Str::lower($this->name), ['daycare', 'day care', 'penitipan harian']);
+    }
+
     public function getUnitLabelAttribute(): string
     {
-        return $this->type === 'pet_hotel' ? 'per malam' : 'per layanan';
+        return $this->isDayCare() ? 'per sesi' : ($this->type === 'pet_hotel' ? 'per malam' : 'per layanan');
     }
 
     /** URL aset SVG yang ikut ter-deploy bersama aplikasi. */

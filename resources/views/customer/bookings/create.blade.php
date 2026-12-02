@@ -17,10 +17,10 @@
 </ol>
 <div class="pc-layout"><div class="pc-panel">
 <section data-step="0"><span class="pc-kicker">LANGKAH 01 / 04</span><h2 tabindex="-1">Pilih layanan</h2><p>Pilih kategori, lalu bandingkan paket yang tersedia.</p>
-<div class="pc-types"><button type="button" data-type="pet_hotel" aria-pressed="false"><strong>Pet Hotel</strong><small>Penitipan per malam</small></button><button type="button" data-type="grooming" aria-pressed="false"><strong>Grooming</strong><small>Perawatan per kunjungan</small></button></div>
+<div class="pc-types"><button type="button" data-type="pet_hotel" aria-pressed="false"><strong>Pet Hotel</strong><small>Penitipan malam atau harian</small></button><button type="button" data-type="grooming" aria-pressed="false"><strong>Grooming</strong><small>Perawatan per kunjungan</small></button></div>
 <div class="pc-choices" id="pc-services">
 @foreach($services as $service)
-<label class="pc-choice" data-category="{{ $service->type }}"><input type="radio" name="service_id" value="{{ $service->id }}" data-type="{{ $service->type }}" data-name="{{ $service->name }}" data-price="{{ $service->price }}" data-duration="{{ $service->duration_minutes ?: 60 }}" @checked((string)old('service_id',$selectedService)===(string)$service->id) required><img src="{{ $service->image_url }}" alt="" width="88" height="76"><span class="pc-choice-body"><strong>{{ $service->name }}</strong><small>{{ $service->description }}</small><span class="pc-price">Rp{{ number_format($service->price,0,',','.') }} <small>{{ $service->unit_label }}</small></span>@if($service->type==='grooming')<small>Durasi dasar {{ $service->duration_minutes ?: 60 }} menit</small>@endif</span></label>
+<label class="pc-choice" data-category="{{ $service->type }}"><input type="radio" name="service_id" value="{{ $service->id }}" data-type="{{ $service->type }}" data-daycare="{{ $service->isDayCare() ? 1 : 0 }}" data-name="{{ $service->name }}" data-price="{{ $service->price }}" data-duration="{{ $service->duration_minutes ?: 60 }}" @checked((string)old('service_id',$selectedService)===(string)$service->id) required><img src="{{ $service->image_url }}" alt="" width="88" height="76"><span class="pc-choice-body"><strong>{{ $service->name }}</strong><small>{{ $service->description }}</small><span class="pc-price">Rp{{ number_format($service->price,0,',','.') }} <small>{{ $service->unit_label }}</small></span>@if($service->type==='grooming')<small>Durasi dasar {{ $service->duration_minutes ?: 60 }} menit</small>@endif</span></label>
 @endforeach
 </div><p id="pc-empty" hidden>Belum ada paket aktif dalam kategori ini.</p></section>
 <section data-step="1" hidden><span class="pc-kicker">LANGKAH 02 / 04</span><h2 tabindex="-1">Pilih profil hewan</h2><p>Pilih hewan yang akan menerima layanan.</p><div class="pc-choices">
@@ -30,6 +30,7 @@
 </div><p id="pc-pet-warning" hidden>Lengkapi profil terlebih dahulu. <a id="pc-edit">Edit profil</a></p><a class="pc-add" href="{{ route('customer.pets.create') }}">+ Tambah profil hewan</a></section>
 <section data-step="2" hidden><span class="pc-kicker">LANGKAH 03 / 04</span><h2 tabindex="-1">Pilih jadwal</h2><p>Periksa ketersediaan sebelum melanjutkan.</p>
 <div id="pc-hotel" hidden><div class="pc-dates"><label>Check-in<input type="date" name="check_in" id="pc-in" min="{{ today()->toDateString() }}" max="{{ today()->addDays(config('booking.window_days'))->toDateString() }}" value="{{ old('check_in') }}"><small>{{ config('booking.check_in_time') }} WIB</small></label><label>Check-out<input type="date" name="check_out" id="pc-out" value="{{ old('check_out') }}"><small>{{ config('booking.check_out_time') }} WIB</small></label></div></div>
+<div id="pc-daycare" hidden><div class="pc-dates"><label>Tanggal penitipan<input type="date" name="daycare_date" id="pc-day-date" min="{{ today()->toDateString() }}" value="{{ old('daycare_date') }}"></label><label>Jam masuk<input type="time" name="daycare_start" id="pc-day-start" value="{{ old('daycare_start') }}"></label><label>Jam jemput<input type="time" name="daycare_end" id="pc-day-end" value="{{ old('daycare_end') }}"></label></div><small>Jam operasional {{ config('booking.opening') }}–{{ config('booking.closing') }} WIB. Maksimal 10 jam tanpa menginap.</small></div>
 <div id="pc-groom" hidden><label class="pc-field">Tanggal grooming<input type="date" name="grooming_date" id="pc-date" min="{{ today()->toDateString() }}" max="{{ today()->addDays(config('booking.window_days'))->toDateString() }}" value="{{ old('grooming_date') }}"></label><h3>Jam kedatangan</h3><div id="pc-slots" class="pc-slots"></div><input type="hidden" name="grooming_time" id="pc-time"></div>
 <div class="pc-notice" id="pc-availability" role="status" aria-live="polite">Pilih tanggal terlebih dahulu.</div><button type="button" class="pc-add" id="pc-retry">Periksa ulang ketersediaan</button></section>
 <section data-step="3" hidden><span class="pc-kicker">LANGKAH 04 / 04</span><h2 tabindex="-1">Konfirmasi reservasi</h2><p>Periksa ringkasan di samping atau di bawah formulir sebelum membuat booking.</p><label class="pc-field">Catatan untuk petugas (opsional)<textarea name="customer_note" maxlength="1500" rows="3" placeholder="Contoh: kondisi khusus atau kebutuhan perawatan">{{ old('customer_note') }}</textarea></label><fieldset class="pc-payment"><legend>Metode pembayaran</legend><label class="pc-choice"><input type="radio" name="payment_method" value="midtrans" @checked(old('payment_method','midtrans')==='midtrans') required><span><strong>Bayar online</strong><small>Melalui Midtrans</small></span></label><label class="pc-choice"><input type="radio" name="payment_method" value="pay_at_store" @checked(old('payment_method')==='pay_at_store')><span><strong>Bayar di toko</strong><small>Bayar langsung kepada petugas</small></span></label></fieldset><p class="pc-notice">Harga dan ketersediaan diperiksa ulang oleh sistem saat konfirmasi. Waktu selesai adalah estimasi.</p></section>
@@ -44,13 +45,13 @@
         'scheduleError' => $errors->has('check_in')
             || $errors->has('check_out')
             || $errors->has('grooming_time')
-            || $errors->has('grooming_date'),
+            || $errors->has('grooming_date') || $errors->has('daycare_date') || $errors->has('daycare_start') || $errors->has('daycare_end'),
         'petError' => $errors->has('pet_id'),
     ];
 @endphp
 
 <script type="application/json" id="pc-settings">@json($bookingSettings)</script>
-@push('scripts')<script src="/js/booking-v3.js?v=3.1" defer></script>@endpush
+@push('scripts')<script src="/js/booking-v3.js?v=5.1" defer></script>@endpush
 @endif
 </div>
 @endsection

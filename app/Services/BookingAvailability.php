@@ -15,9 +15,44 @@ class BookingAvailability
     private function active(string $type)
     {
         return Booking::whereHas('service', fn($q) => $q->where('type',$type))
-            ->whereIn('status',['pending','confirmed','checked_in','in_progress'])
-            ->when(\Illuminate\Support\Facades\Schema::hasColumn('bookings', 'deleted_at'), fn($q) => $q->whereNull('bookings.deleted_at'));
+            ->whereIn('status',['pending','confirmed','checked_in','in_progress']);
     }
+    // All booking writers must acquire the shared service locks before validation.
+    public function conflicts(Pet $pet, Carbon $start, Carbon $end, $existing = null): bool
+    {
+        return ($existing ?? Booking::where('pet_id', $pet->id)
+            ->whereIn('status', ['pending','confirmed','checked_in','in_progress'])
+            ->with(['service','schedule'])->get())->contains(function ($booking) use ($start,$end) {
+                if ($booking->scheduled_at) {
+                    $from = $booking->scheduled_at;
+                    $until = $booking->reserved_until ?? $booking->schedule?->ends_at ?? $from->copy()->addMinutes(($booking->service?->duration_minutes ?: 60) + config('booking.buffer'));
+                } elseif ($booking->check_in && $booking->check_out) {
+                    $from = Carbon::parse($booking->check_in->toDateString().' '.config('booking.check_in_time'));
+                    $until = Carbon::parse($booking->check_out->toDateString().' '.config('booking.check_out_time'));
+                } else return true; // Invalid legacy active reservation: fail closed.
+                return $from->lt($end) && $until->gt($start);
+            });
+    }
+
+    public function dayCareAvailability(Service $service, Pet $pet, array $data): array
+    {
+        $date = $data['daycare_date'];
+        $start = Carbon::parse($date.' '.$data['daycare_start']);
+        $end = Carbon::parse($date.' '.$data['daycare_end']);
+        $valid = $start->gt(now()) && $start->lte(today()->addDays(config('booking.window_days'))->endOfDay())
+            && $end->gt($start) && $start->diffInMinutes($end) <= 600
+            && $start->gte(Carbon::parse($date.' '.config('booking.opening')))
+            && $end->lte(Carbon::parse($date.' '.config('booking.closing')))
+            && in_array($start->dayOfWeekIso, config('booking.working_days')) && !in_array($date, config('booking.closed_dates'));
+        if (!$valid) return ['available'=>false,'message'=>'Pilih sesi pada jam operasional, maksimal 10 jam tanpa menginap.'];
+        if ($this->conflicts($pet,$start,$end)) return ['available'=>false,'message'=>'Hewan sudah memiliki reservasi yang bertabrakan.'];
+        $busy = $this->active('pet_hotel')->where('service_id',$service->id)->where(function ($q) use ($start,$end,$date) {
+            $q->where(fn($q) => $q->whereNotNull('scheduled_at')->where('scheduled_at','<',$end)->where('reserved_until','>',$start))
+              ->orWhere(fn($q) => $q->whereNull('scheduled_at')->where('check_in','<=',$date)->where('check_out','>=',$date));
+        })->count();
+        return ['available'=>$busy < $service->capacity,'message'=>$busy < $service->capacity ? 'Sesi tersedia.' : 'Kapasitas Day Care penuh.'];
+    }
+
     public function slots(Service $service, Pet $pet, string $date): array
     {
         $day = Carbon::parse($date)->startOfDay();
@@ -27,6 +62,7 @@ class BookingAvailability
         $duration = $this->duration($service,$pet);
         $buffer = config('booking.buffer');
         $busy = $this->active('grooming')->whereDate('scheduled_at',$date)->with(['service','schedule','pet'])->get();
+        $existing = Booking::where('pet_id',$pet->id)->whereIn('status',['pending','confirmed','checked_in','in_progress'])->with(['service','schedule'])->get();
         $slots = [];
         for ($t=$start->copy(); $t->copy()->addMinutes($duration+$buffer)->lte($close); $t->addMinutes(max(1,config('booking.interval')))) {
             if ($t->lte(now())) continue;
@@ -36,7 +72,7 @@ class BookingAvailability
                 return $b->scheduled_at->lt($end) && $finish->gt($t);
             });
             // Conservative capacity check across all grooming packages; one pet cannot overlap.
-            if ($overlaps->count() >= config('booking.groomers') || $overlaps->contains('pet_id',$pet->id)) continue;
+            if ($overlaps->count() >= config('booking.groomers') || $this->conflicts($pet,$t,$end,$existing)) continue;
             $slots[]=['start'=>$t->format('H:i'),'finish'=>$t->copy()->addMinutes($duration)->format('H:i')];
         }
         return $slots;
@@ -44,6 +80,13 @@ class BookingAvailability
     public function assertAvailable(Service $service, array $data, Pet $pet): array
     {
         if (!$service->is_active) throw ValidationException::withMessages(['service_id'=>'Paket tidak tersedia.']);
+        if ($service->isDayCare()) {
+            $result = $this->dayCareAvailability($service,$pet,$data);
+            if (!$result['available']) throw ValidationException::withMessages(['daycare_date'=>$result['message']]);
+            $start = Carbon::parse($data['daycare_date'].' '.$data['daycare_start']);
+            $end = Carbon::parse($data['daycare_date'].' '.$data['daycare_end']);
+            return ['check_in'=>$data['daycare_date'],'check_out'=>$data['daycare_date'],'scheduled_at'=>$start,'estimated_finish_at'=>$end,'reserved_until'=>$end];
+        }
         if ($service->type==='grooming') {
             $slot=collect($this->slots($service,$pet,$data['grooming_date']))->firstWhere('start',$data['grooming_time']);
             if (!$slot) throw ValidationException::withMessages(['grooming_time'=>'Slot sudah tidak tersedia. Pilih waktu lain.']);
@@ -63,10 +106,11 @@ class BookingAvailability
         if ($in->lt(today()) || $out->lte($in) || $in->gt(today()->addDays(config('booking.window_days'))) || $in->diffInDays($out)>config('booking.hotel_max_nights')) {
             return ['available'=>false,'message'=>'Tanggal di luar batas reservasi.'];
         }
+        if ($this->conflicts($pet, Carbon::parse($checkIn.' '.config('booking.check_in_time')), Carbon::parse($checkOut.' '.config('booking.check_out_time')))) return ['available'=>false,'message'=>'Hewan sudah memiliki reservasi yang bertabrakan.'];
         $remaining = (int) config('booking.hotel_capacity');
         for ($d=$in->copy(); $d->lt($out); $d->addDay()) {
             $label = $d->format('d/m/Y');
-            $q = $this->active('pet_hotel')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
+            $q = $this->active('pet_hotel')->whereNull('scheduled_at')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
             if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
             if ((clone $q)->where('pet_id',$pet->id)->exists()) return ['available'=>false,'message'=>'Hewan ini sudah memiliki reservasi pada '.$label.'.'];
             $remaining = min($remaining, (int) config('booking.hotel_capacity') - $q->count());

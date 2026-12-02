@@ -17,6 +17,8 @@
         <p role="alert">{{ $paymentError }}</p>
     @elseif(in_array($booking->status, ['cancelled','rejected'], true))
         <p>Booking tidak aktif. @if($booking->payment_status === 'paid')Hubungi pengelola untuk pengembalian dana.@endif</p>
+    @elseif(in_array($booking->payment_status,['refunded','partially_refunded'],true))
+        <p>Pengembalian dana tercatat. Hubungi petugas untuk rincian.</p>
     @elseif($booking->payment_status === 'paid')
         <p>Pembayaran berhasil. Booking sudah dikonfirmasi.</p>
     @elseif($booking->payment_method === 'pay_at_store')
@@ -26,6 +28,8 @@
         </p>
     @elseif(in_array($booking->payment_status, ['failed', 'expired'], true))
         <p>Pembayaran gagal atau kedaluwarsa. Silakan buat booking baru.</p>
+    @elseif(!$booking->payment_snap_token)
+        <p>Pembayaran belum tersedia. Hubungi petugas.</p>
     @else
         <p>Lanjutkan pembayaran melalui Midtrans.</p>
 
@@ -63,5 +67,5 @@
             Kembali ke booking saya
         </a>
     </p>
-</section><aside class="pc-panel pc-summary"><span class="pc-kicker">RINGKASAN RESERVASI</span><h2>Rincian pembayaran</h2><dl><div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div><div><dt>Hewan</dt><dd>{{ $booking->pet->name }}</dd></div><div><dt>Jadwal</dt><dd>{{ $booking->service->type === 'pet_hotel' ? ($booking->check_in?->format('d/m/Y').' – '.$booking->check_out?->format('d/m/Y')) : $booking->scheduled_at?->format('d/m/Y H:i') }}</dd></div>@if($booking->estimated_finish_at)<div><dt>Estimasi selesai</dt><dd>{{ $booking->estimated_finish_at->format('H:i') }} WIB</dd></div>@endif<div><dt>Status pembayaran</dt><dd>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa'][$booking->payment_status] ?? $booking->payment_status }}</dd></div></dl><div class="pc-total"><small>Total booking</small><strong>Rp{{ number_format((float)$booking->total_price,0,',','.') }}</strong></div><a class="text-link" href="{{ route('customer.bookings.show',$booking) }}">Lihat detail booking</a></aside></div></div>
+</section><aside class="pc-panel pc-summary"><span class="pc-kicker">RINGKASAN RESERVASI</span><h2>Rincian pembayaran</h2><dl><div><dt>Layanan</dt><dd>{{ $booking->service->name }}</dd></div><div><dt>Hewan</dt><dd>{{ $booking->pet->name }}</dd></div><div><dt>Jadwal</dt><dd>{{ $booking->schedule_label }}</dd></div>@if($booking->estimated_finish_at)<div><dt>Estimasi selesai</dt><dd>{{ $booking->estimated_finish_at->format('H:i') }} WIB</dd></div>@endif<div><dt>Status pembayaran</dt><dd>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa','refunded'=>'Dikembalikan','partially_refunded'=>'Dikembalikan sebagian'][$booking->payment_status] ?? $booking->payment_status }}</dd></div></dl><div class="pc-total"><small>Total booking</small><strong>Rp{{ number_format((float)$booking->total_price,0,',','.') }}</strong></div><a class="text-link" href="{{ route('customer.bookings.show',$booking) }}">Lihat detail booking</a></aside></div></div>
 @endsection

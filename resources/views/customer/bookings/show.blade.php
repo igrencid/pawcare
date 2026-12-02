@@ -22,7 +22,7 @@
         ? [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi', 'description' => 'Booking sedang menunggu pemeriksaan.'],
             ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Slot tersedia dan jadwal sudah diamankan otomatis.'],
-            ['key' => 'checked_in', 'title' => 'Sedang menginap', 'description' => 'Hewan sudah diterima di pet hotel.'],
+            ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap', 'description' => 'Hewan sudah diterima di pet hotel.'],
             ['key' => 'completed', 'title' => 'Selesai', 'description' => 'Masa penitipan sudah selesai.'],
         ]
         : [
@@ -36,11 +36,11 @@
     $nights = $isHotel && $booking->check_in && $booking->check_out
         ? max(1, $booking->check_in->diffInDays($booking->check_out))
         : 1;
-    $unitLabel = $isHotel ? $nights . ' malam' : '1 layanan';
+    $unitLabel = $booking->isDayCare() ? '1 sesi' : ($isHotel ? $nights . ' malam' : '1 layanan');
     $totalPrice = (float) $booking->total_price;
-    $scheduleLabel = $isHotel
+    $scheduleLabel = $booking->isDayCare() ? ($booking->scheduled_at->format('d M Y, H:i').' – '.$booking->reserved_until?->format('H:i').' WIB') : ($isHotel
         ? ($booking->check_in?->format('d M Y') ?? '—') . ' sampai ' . ($booking->check_out?->format('d M Y') ?? '—')
-        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—');
+        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—'));
 @endphp
 
 <div class="booking-detail">
@@ -165,7 +165,7 @@
                 <div class="booking-detail-price-row"><span>{{ $booking->service->name }}</span><span>{{ $unitLabel }}</span></div>
                 <div class="booking-detail-total"><span>Total booking</span><strong>Rp {{ number_format($totalPrice, 0, ',', '.') }}</strong></div>
                 <p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : 'Midtrans' }}</p>
-                <p>Status pembayaran: <strong>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa'][$booking->payment_status] ?? $booking->payment_status }}</strong></p>
+                <p>Status pembayaran: <strong>{{ ['paid'=>'Lunas','unpaid'=>'Belum dibayar','pending'=>'Menunggu pembayaran','failed'=>'Gagal','expired'=>'Kedaluwarsa','refunded'=>'Dikembalikan','partially_refunded'=>'Dikembalikan sebagian'][$booking->payment_status] ?? $booking->payment_status }}</strong></p>
 
 @if(!in_array($booking->status,['cancelled','rejected'],true) && $booking->payment_method === 'midtrans' && $booking->payment_status === 'pending')
                     <a class="button" href="{{ route('customer.bookings.payment',$booking) }}">Lanjutkan pembayaran</a>
@@ -175,7 +175,7 @@
             </section>
 
 
-@if($booking->payment_status !== 'paid' && $booking->canBeCancelledByCustomer())
+@if(!in_array($booking->payment_status,['paid','partially_refunded'],true) && $booking->canBeCancelledByCustomer())
                 <section class="booking-detail-card">
                     <h2>Aksi</h2>
                     <form method="post" action="{{ route('customer.bookings.cancel', $booking) }}" onsubmit="return confirm('Batalkan booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}?')">

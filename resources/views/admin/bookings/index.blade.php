@@ -230,9 +230,7 @@
                             <td>{{ $booking->pet->name }}</td>
                             <td>{{ $booking->service->name }}</td>
                             <td>
-                                {{ $booking->service->type === 'pet_hotel'
-                                    ? $booking->check_in?->format('d M') . '–' . $booking->check_out?->format('d M Y')
-                                    : $booking->scheduled_at?->format('d M Y H:i') }}
+                                {{ $booking->schedule_label }}
                             </td>
                             <td>Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</td>
                             <td>

@@ -57,7 +57,13 @@ class BookingController extends Controller
         $service = Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
             ->findOrFail($base['service_id']);
 
-        if ($service->type === 'grooming') {
+        if ($service->isDayCare()) {
+            $data = $request->validate([
+                'daycare_date'=>'required|date_format:Y-m-d|after_or_equal:today',
+                'daycare_start'=>'required|date_format:H:i',
+                'daycare_end'=>'required|date_format:H:i',
+            ]);
+        } elseif ($service->type === 'grooming') {
             $data = $request->validate([
                 'grooming_date' => ['required','date_format:Y-m-d','after_or_equal:today'],
                 'grooming_time' => ['required','date_format:H:i'],
@@ -83,7 +89,7 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedService->type !== $service->type) {
+            if ($lockedService->type !== $service->type || $lockedService->isDayCare() !== $service->isDayCare()) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['service_id'=>'Paket telah berubah. Pilih ulang layanan.']);
             }
             if ($pet->species === 'Kucing' && (!$pet->cat_class || !$pet->coat_type)) {
@@ -91,7 +97,7 @@ class BookingController extends Controller
             }
             $timing = $availability->assertAvailable($lockedService, $data, $pet);
 
-            $nights = $lockedService->type === 'pet_hotel'
+            $nights = $lockedService->type === 'pet_hotel' && !$lockedService->isDayCare()
                 ? max(
                     1,
                     \Illuminate\Support\Carbon::parse($data['check_in'])
@@ -144,6 +150,10 @@ class BookingController extends Controller
         $data = $request->validate(['service_id'=>'required|integer','pet_id'=>'required|integer']);
         $service = Service::whereIn('type',['grooming','pet_hotel'])->where('is_active',true)->findOrFail($data['service_id']);
         $pet = $request->user()->pets()->findOrFail($data['pet_id']);
+        if ($service->isDayCare()) {
+            $dates = $request->validate(['daycare_date'=>'required|date_format:Y-m-d','daycare_start'=>'required|date_format:H:i','daycare_end'=>'required|date_format:H:i']);
+            return response()->json($availability->dayCareAvailability($service,$pet,$dates));
+        }
         if ($service->type === 'pet_hotel') {
             $dates = $request->validate(['check_in'=>'required|date_format:Y-m-d','check_out'=>'required|date_format:Y-m-d|after:check_in']);
             return response()->json($availability->hotelAvailability($pet,$dates['check_in'],$dates['check_out']));
@@ -179,7 +189,7 @@ class BookingController extends Controller
             abort_unless($locked->user_id === $request->user()->id, 404);
 
             abort_if(
-                $locked->payment_status === 'paid',
+                in_array($locked->payment_status, ['paid','partially_refunded'], true),
                 422,
                 'Booking sudah dibayar. Hubungi pengelola untuk pembatalan dan pengembalian dana.'
             );

@@ -96,14 +96,14 @@ class SmartReminderService
                 if ($today->gt(Carbon::parse($date,'Asia/Jakarta'))) return $skip();
                 $hotel = $booking->service->type === 'pet_hotel';
                 if ($row->event === 'checkout') {
-                    if (!$hotel || $booking->status !== 'checked_in' || $booking->check_out?->toDateString() !== $date) return $skip();
+                    if (!$hotel || $booking->isDayCare() || $booking->status !== 'checked_in' || $booking->check_out?->toDateString() !== $date) return $skip();
                     $title = 'Pengingat check-out '.$pet;
                     $message = "Jadwal check-out $pet: ".Carbon::parse($date)->format('d/m/Y').' pukul '.config('booking.check_out_time','12:00').' WIB.';
                 } else {
                     $scheduled = $hotel ? $booking->check_in : $booking->scheduled_at;
                     if ($booking->status !== 'confirmed' || $scheduled?->toDateString() !== $date) return $skip();
                     $title = ($hotel ? 'Pengingat check-in ' : 'Pengingat kedatangan ').$pet;
-                    $message = "Jadwal $label untuk $pet: ".$scheduled->format('d/m/Y').' pukul '.($hotel ? config('booking.check_in_time','14:00') : $scheduled->format('H:i')).' WIB.';
+                    $message = "Jadwal $label untuk $pet: ".$scheduled->format('d/m/Y').' pukul '.($booking->isDayCare() ? $booking->scheduled_at->format('H:i') : ($hotel ? config('booking.check_in_time','14:00') : $scheduled->format('H:i'))).' WIB.';
                 }
                 $url = route('customer.bookings.show',$booking);
                 $payload = ['title'=>$title,'message'=>$message,'booking_id'=>$booking->id,'event'=>$row->event];
