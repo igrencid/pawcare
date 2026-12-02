@@ -82,8 +82,7 @@
                 </section>
             @endif
 
-            @if(in_array($booking->status, ['completed', 'cancelled', 'rejected'], true))
-                <section class="admin-booking-card">
+            <section class="admin-booking-card">
                     <h2>Arsipkan booking</h2>
                     <p>Booking hilang dari daftar aktif, tetapi datanya tetap tersimpan.</p>
                     <form method="POST"
@@ -92,6 +91,11 @@
                         @csrf
                         @method('DELETE')
 
+                        <p>Arsip melepas kapasitas reservasi. Tidak ada refund otomatis.</p>
+                        <label><input type="checkbox" name="archive_confirm" value="1" required> Saya memastikan hewan sudah diserahkan dan pembayaran sudah ditangani.</label>
+                        @error('archive_confirm')
+                            <p role="alert">{{ $message }}</p>
+                        @enderror
                         <label for="delete-reason">Alasan mengarsipkan</label>
                         <textarea id="delete-reason" name="delete_reason" rows="3" maxlength="255" required>{{ old('delete_reason') }}</textarea>
 
@@ -107,7 +111,6 @@
                         </button>
                     </form>
                 </section>
-            @endif
 
             @if(in_array($booking->status, ['checked_in', 'in_progress'], true))
                 <section class="admin-booking-card">

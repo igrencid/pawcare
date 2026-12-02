@@ -177,20 +177,26 @@
         <a class="text-link filter-reset" href="{{ route('admin.bookings.index') }}">Reset</a>
     </form>
 
+    <p><a class="text-link" href="{{ route('admin.bookings.archive') }}">Lihat arsip booking</a></p>
+    @foreach($errors->all() as $error)
+        <p role="alert">{{ $error }}</p>
+    @endforeach
     <div class="booking-bulk-toolbar">
         <label>
             <input type="checkbox" id="select-all-bookings">
-            Pilih semua yang bisa dihapus di halaman ini
+            Pilih semua pada halaman ini
         </label>
 
         <form id="bulk-delete-form" method="POST" action="{{ route('admin.bookings.bulk-destroy') }}">
             @csrf
             @method('DELETE')
+            <label>Alasan penghapusan<input name="delete_reason" required maxlength="255" value="{{ old('delete_reason') }}"></label>
+            <label><input type="checkbox" name="archive_confirm" value="1" required> Saya memastikan tidak ada hewan yang masih dititipkan atau dirawat, dan pembayaran sudah ditangani.</label>
 
             <button
                 class="button button-small"
                 type="submit"
-                onclick="return confirm('Hapus booking terpilih secara permanen?')"
+                onclick="return confirm('Arsipkan booking terpilih? Tidak ada refund otomatis.')"
             >
                 Hapus terpilih (<span id="selected-booking-count">0</span>)
             </button>
@@ -222,11 +228,6 @@
 
                 <tbody>
                     @forelse ($bookings as $booking)
-                        @php
-                            $canDelete = in_array($booking->status, ['completed', 'cancelled', 'rejected'], true)
-                                && $booking->monitoring_updates_count === 0
-                                && $booking->grooming_history_count === 0;
-                        @endphp
 
                         <tr>
                             <td>
@@ -236,8 +237,6 @@
                                     name="booking_ids[]"
                                     value="{{ $booking->id }}"
                                     form="bulk-delete-form"
-                                    @disabled(! $canDelete)
-                                    @if (! $canDelete) title="Booking aktif atau memiliki riwayat" @endif
                                 >
                             </td>
                             <td>PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</td>

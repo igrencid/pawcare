@@ -227,85 +227,38 @@ class BookingController extends Controller
         return back()->with('success', 'Pembayaran tunai ditandai lunas.');
     }
 
-    public function destroy(Booking $booking)
+    public function destroy(Request $request, Booking $booking)
     {
-        if (! in_array($booking->status, ['completed', 'cancelled', 'rejected'], true)) {
-            return back()->withErrors([
-                'booking' => 'Booking aktif tidak bisa dihapus.',
-            ]);
-        }
-
-        if (
-            $booking->monitoringUpdates()->exists()
-            || $booking->groomingHistory()->exists()
-        ) {
-            return back()->withErrors([
-                'booking' => 'Booking yang memiliki riwayat monitoring atau grooming tidak bisa dihapus.',
-            ]);
-        }
-
-        try {
-            $booking->delete();
-        } catch (\Illuminate\Database\QueryException $exception) {
-            return back()->withErrors([
-                'booking' => 'Booking masih terhubung dengan data lain sehingga tidak bisa dihapus.',
-            ]);
-        }
-
-        return redirect()
-            ->route('admin.bookings.index')
-            ->with('success', 'Booking berhasil dihapus permanen.');
+        $data = $request->validate(['delete_reason'=>['required','string','max:255'], 'archive_confirm'=>['accepted']]);
+        $this->archiveBookings([$booking->id], $request->user()->id, $data['delete_reason']);
+        return redirect()->route('admin.bookings.index')->with('success','Booking berhasil diarsipkan. Tidak ada refund otomatis.');
     }
 
     public function bulkDestroy(Request $request)
     {
         $data = $request->validate([
-            'booking_ids' => ['required', 'array', 'min:1', 'max:100'],
-            'booking_ids.*' => [
-                'required',
-                'integer',
-                'distinct',
-                'exists:bookings,id',
-            ],
+            'booking_ids'=>['required','array','min:1','max:100'],
+            'booking_ids.*'=>['required','integer','distinct','exists:bookings,id'],
+            'delete_reason'=>['required','string','max:255'], 'archive_confirm'=>['accepted'],
         ]);
+        $count = $this->archiveBookings(array_map('intval',$data['booking_ids']), $request->user()->id, $data['delete_reason']);
+        return redirect()->route('admin.bookings.index')->with('success',"$count booking berhasil diarsipkan. Tidak ada refund otomatis.");
+    }
 
-        $ids = array_map('intval', $data['booking_ids']);
-
-        $deleted = DB::transaction(function () use ($ids) {
-            $bookings = Booking::whereIn('id', $ids)
-                ->lockForUpdate()
-                ->get();
-
-            if ($bookings->count() !== count($ids)) {
-                throw ValidationException::withMessages([
-                    'booking_ids' => 'Ada booking yang sudah tidak ditemukan. Muat ulang halaman.',
-                ]);
-            }
-
+    private function archiveBookings(array $ids, int $admin, string $reason): int
+    {
+        return DB::transaction(function () use ($ids,$admin,$reason) {
+            $bookings = Booking::whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get();
+            if ($bookings->count() !== count($ids)) throw ValidationException::withMessages(['booking_ids'=>'Ada booking yang sudah diarsipkan. Muat ulang halaman.']);
             foreach ($bookings as $booking) {
-                $terminal = in_array(
-                    $booking->status,
-                    ['completed', 'cancelled', 'rejected'],
-                    true
-                );
-
-                $hasHistory = $booking->monitoringUpdates()->exists()
-                    || $booking->groomingHistory()->exists();
-
-                if (! $terminal || $hasHistory) {
-                    throw ValidationException::withMessages([
-                        'booking_ids' => 'Semua booking terpilih harus sudah selesai, dibatalkan, atau ditolak dan tidak memiliki riwayat.',
-                    ]);
-                }
+                $history = $booking->groomingHistory()->first();
+                if ($history) GroomingReminder::where('grooming_history_id',$history->id)->whereNull('cancelled_at')->get()->each(fn ($r)=>$r->update(['cancelled_at'=>now()]));
+                DB::table('reminder_deliveries')->where('booking_id',$booking->id)->whereIn('state',['pending','failed','website_only'])->update(['state'=>'cancelled','updated_at'=>now()]);
+                $booking->forceFill(['deleted_by'=>$admin,'delete_reason'=>$reason])->save();
+                $booking->delete();
             }
-
-            return Booking::whereIn('id', $ids)->delete();
-        }, 3);
-
-        return back()->with(
-            'success',
-            "{$deleted} booking berhasil dihapus permanen."
-        );
+            return $bookings->count();
+        },3);
     }
 
     public function storeMonitoring(Request $request, Booking $booking)

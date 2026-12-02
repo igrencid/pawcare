@@ -9,10 +9,12 @@
             <h2>{{ $notice->data['title'] ?? 'Pemberitahuan PawCare' }}</h2>
             <p>{{ $notice->data['message'] ?? '' }}</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px">
-                @if(isset($notice->data['booking_id']))
+                @if(isset($notice->data['booking_id']) && auth()->user()->bookings()->whereKey($notice->data['booking_id'])->exists())
                     <a class="button button-secondary" href="{{ route('customer.bookings.show', $notice->data['booking_id']) }}">Lihat booking</a>
+                @elseif(isset($notice->data['booking_id']))
+                    <small>Booking tidak tersedia atau diarsipkan.</small>
                 @elseif(isset($notice->data['booking_url']))
-                    <a class="button button-secondary" href="{{ route('customer.bookings.create') }}">Buat booking</a>
+                    <a class="button button-secondary" href="{{ route('customer.bookings.create', ['pet'=>$notice->data['pet_id'] ?? null,'service'=>$notice->data['service_id'] ?? null]) }}">Buat booking</a>
                 @endif
                 @if(!$notice->read_at)
                     <form method="post" action="{{ route('customer.notifications.read',$notice->id) }}">

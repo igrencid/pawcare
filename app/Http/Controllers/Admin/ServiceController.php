@@ -76,7 +76,7 @@ class ServiceController extends Controller
                 ->storePublicly('services', $disk);
         }
 
-        $used = Booking::where('service_id', $service->id)->exists()
+        $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
             || ServiceSchedule::where('service_id', $service->id)->exists();
 
         if ($used) {
@@ -96,7 +96,7 @@ class ServiceController extends Controller
 
     public function destroy(Service $service)
     {
-        $used = Booking::where('service_id', $service->id)->exists()
+        $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
             || ServiceSchedule::where('service_id', $service->id)->exists();
 
         if ($used) {

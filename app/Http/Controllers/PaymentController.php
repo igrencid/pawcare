@@ -153,7 +153,7 @@ class PaymentController extends Controller
             return response('Invalid signature', 403);
         }
 
-        $booking = Booking::where('payment_order_id', $data['order_id'])->first();
+        $booking = Booking::withTrashed()->where('payment_order_id', $data['order_id'])->first();
 
         if (! $booking) {
             Log::warning('Booking untuk notifikasi Midtrans tidak ditemukan.', [
@@ -179,7 +179,7 @@ class PaymentController extends Controller
             $data,
             &$shouldSendInvoice
         ) {
-            $locked = Booking::whereKey($booking->id)
+            $locked = Booking::withTrashed()->whereKey($booking->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -188,6 +188,20 @@ class PaymentController extends Controller
 
             $paymentSucceeded = $transactionStatus === 'settlement'
                 || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
+
+            if ($locked->trashed()) {
+                // Preserve the financial outcome; never reopen an archived reservation.
+                if (in_array($transactionStatus,['refund','partial_refund'],true)) {
+                    $locked->update(['payment_status'=>'refunded']);
+                } elseif ($paymentSucceeded && $locked->payment_status !== 'refunded') {
+                    $locked->update(['payment_status'=>'paid','paid_at'=>$locked->paid_at ?? now()]);
+                } elseif (!in_array($locked->payment_status,['paid','refunded'],true)) {
+                    if ($transactionStatus === 'pending') $locked->update(['payment_status'=>'pending']);
+                    elseif (in_array($transactionStatus,['deny','cancel','expire','failure'],true) || ($transactionStatus === 'capture' && $fraudStatus === 'deny')) $locked->update(['payment_status'=>$transactionStatus === 'expire' ? 'expired' : 'failed']);
+                }
+                Log::warning('Payment update for archived booking; review refund/settlement manually.', ['booking_id'=>$locked->id]);
+                return $locked->id;
+            }
 
             if ($paymentSucceeded) {
                 $locked->update([

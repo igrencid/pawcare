@@ -20,6 +20,8 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/internal/pawcare-reminders', \App\Http\Controllers\ReminderCronController::class)->name('internal.pawcare-reminders');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/layanan', [HomeController::class, 'services'])->name('services.index');
 
@@ -133,6 +135,10 @@ Route::prefix('pelanggan')
         Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications.index');
         Route::patch('/notifikasi/{notification}', [ActivityController::class, 'markRead'])->name('notifications.read');
 
+        Route::patch('/pengingat/{reminder}/nonaktifkan', [GroomingReminderController::class, 'cancel'])->name('reminders.cancel');
+        Route::patch('/pengingat/preferensi', [GroomingReminderController::class, 'preferences'])->name('reminders.preferences');
+        Route::patch('/pengingat/{reminder}/jadwal', [GroomingReminderController::class, 'reschedule'])->name('reminders.reschedule');
+
         Route::get('/pengingat', [GroomingReminderController::class, 'index'])
             ->name('reminders.index');
 
@@ -179,6 +185,9 @@ Route::prefix('admin')
             AdminBookingController::class,
             'markCashPaid',
         ])->name('bookings.payment.cash');
+
+        Route::get('/booking/arsip', [\App\Http\Controllers\Admin\BookingArchiveController::class, 'index'])->name('bookings.archive');
+        Route::patch('/booking/arsip/{id}/restore', [\App\Http\Controllers\Admin\BookingArchiveController::class, 'restore'])->whereNumber('id')->name('bookings.restore');
 
         Route::get('/booking/{booking}', [AdminBookingController::class, 'show'])
             ->name('bookings.show');
