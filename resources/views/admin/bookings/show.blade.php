@@ -3,6 +3,7 @@
 @section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
+@include('admin.bookings.action-styles')
 @php
     $statusStyles = [
         'pending' => 'admin-booking-status-pending',
@@ -81,36 +82,6 @@
                     </ol>
                 </section>
             @endif
-
-            <section class="admin-booking-card">
-                    <h2>Arsipkan booking</h2>
-                    <p>Booking hilang dari daftar aktif, tetapi datanya tetap tersimpan.</p>
-                    <form method="POST"
-                          action="{{ route('admin.bookings.destroy', $booking) }}"
-                          onsubmit="return confirm('Yakin ingin mengarsipkan booking ini?')">
-                        @csrf
-                        @method('DELETE')
-
-                        <p>Arsip melepas kapasitas reservasi. Tidak ada refund otomatis.</p>
-                        <label><input type="checkbox" name="archive_confirm" value="1" required> Saya memastikan hewan sudah diserahkan dan pembayaran sudah ditangani.</label>
-                        @error('archive_confirm')
-                            <p role="alert">{{ $message }}</p>
-                        @enderror
-                        <label for="delete-reason">Alasan mengarsipkan</label>
-                        <textarea id="delete-reason" name="delete_reason" rows="3" maxlength="255" required>{{ old('delete_reason') }}</textarea>
-
-                        @error('delete_reason')
-                            <p role="alert">{{ $message }}</p>
-                        @enderror
-                        @error('booking')
-                            <p role="alert">{{ $message }}</p>
-                        @enderror
-
-                        <button class="button" type="submit" style="background:#a3423a;border-color:#a3423a;color:#fff;margin-top:12px">
-                            Arsipkan booking
-                        </button>
-                    </form>
-                </section>
 
             @if(in_array($booking->status, ['checked_in', 'in_progress'], true))
                 <section class="admin-booking-card">
@@ -228,9 +199,20 @@
                 <div class="admin-booking-total"><span>Total booking</span><strong>Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</strong></div>
                 <p>Pembayaran mengikuti kebijakan pengelola dan dikonfirmasi di luar aplikasi.</p>
             </section>
+            <section class="admin-booking-card pc-booking-detail-archive">
+                <h2>Arsipkan booking</h2>
+                <p>Pindahkan booking ini dari daftar aktif. Data transaksi tetap tersimpan.</p>
+                @foreach(['archive_confirm','delete_reason','booking','booking_ids'] as $field)
+                    @error($field)<p class="flash flash-error" role="alert">{{ $message }}</p>@enderror
+                @endforeach
+                <button type="button" class="pc-action pc-action--danger" data-pc-open="pc-single-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Hapus booking</button>
+            </section>
         </aside>
     </div>
 </div>
+
+@include('admin.bookings.archive-dialog', ['dialogId'=>'pc-single-dialog','formId'=>'pc-single-form','action'=>route('admin.bookings.destroy',$booking),'heading'=>'Arsipkan booking ini?'])
+@include('admin.bookings.action-scripts')
 
 @push('scripts')
 <script>

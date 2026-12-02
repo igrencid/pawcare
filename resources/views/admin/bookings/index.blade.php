@@ -3,6 +3,7 @@
 @section('title', 'Kelola booking')
 
 @section('content')
+@include('admin.bookings.action-styles')
 <style>
     .booking-admin-page .filter-bar {
         display: grid;
@@ -131,6 +132,7 @@
             <h1>Booking pelanggan</h1>
             <p>Kelola status booking dan pembaruan monitoring.</p>
         </div>
+        <a class="pc-action" href="{{ route('admin.bookings.archive') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8m-10 4h6"/></svg> Arsip booking</a>
     </div>
 
     <form class="filter-bar" method="get">
@@ -177,37 +179,17 @@
         <a class="text-link filter-reset" href="{{ route('admin.bookings.index') }}">Reset</a>
     </form>
 
-    <p><a class="text-link" href="{{ route('admin.bookings.archive') }}">Lihat arsip booking</a></p>
     @foreach($errors->all() as $error)
-        <p role="alert">{{ $error }}</p>
+        <p class="flash flash-error" role="alert">{{ $error }}</p>
     @endforeach
-    <div class="booking-bulk-toolbar">
-        <label>
-            <input type="checkbox" id="select-all-bookings">
-            Pilih semua pada halaman ini
-        </label>
-
-        <form id="bulk-delete-form" method="POST" action="{{ route('admin.bookings.bulk-destroy') }}">
-            @csrf
-            @method('DELETE')
-            <label>Alasan penghapusan<input name="delete_reason" required maxlength="255" value="{{ old('delete_reason') }}"></label>
-            <label><input type="checkbox" name="archive_confirm" value="1" required> Saya memastikan tidak ada hewan yang masih dititipkan atau dirawat, dan pembayaran sudah ditangani.</label>
-
-            <button
-                class="button button-small"
-                type="submit"
-                onclick="return confirm('Arsipkan booking terpilih? Tidak ada refund otomatis.')"
-            >
-                Hapus terpilih (<span id="selected-booking-count">0</span>)
-            </button>
-        </form>
-    </div>
-
-    @if ($errors->has('booking_ids'))
-        <div role="alert" style="margin-bottom:16px;color:#a3423a">
-            {{ $errors->first('booking_ids') }}
+    <div class="booking-bulk-toolbar pc-booking-actions">
+        <div class="pc-booking-actions__group">
+            <label class="pc-select-label"><input type="checkbox" id="select-all-bookings"> Pilih semua pada halaman ini</label>
+            <span class="pc-booking-actions__count" aria-live="polite"><strong id="selected-booking-count">0</strong> booking dipilih</span>
         </div>
-    @endif
+        <button type="button" id="pc-bulk-open" class="pc-action pc-action--danger" data-pc-open="pc-bulk-dialog" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Hapus terpilih</button>
+    </div>
+    @include('admin.bookings.archive-dialog', ['dialogId'=>'pc-bulk-dialog','formId'=>'bulk-delete-form','action'=>route('admin.bookings.bulk-destroy'),'heading'=>'Arsipkan booking terpilih?'])
 
     <section class="panel">
         <div class="table-wrap">
@@ -237,6 +219,7 @@
                                     name="booking_ids[]"
                                     value="{{ $booking->id }}"
                                     form="bulk-delete-form"
+                                    aria-label="Pilih booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}"
                                 >
                             </td>
                             <td>PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</td>
@@ -278,35 +261,5 @@
     </section>
 </div>
 
-@push('scripts')
-<script>
-(() => {
-    const selectAll = document.getElementById('select-all-bookings');
-    const boxes = [...document.querySelectorAll('.booking-select:not(:disabled)')];
-    const count = document.getElementById('selected-booking-count');
-
-    const updateCount = () => {
-        count.textContent = boxes.filter((box) => box.checked).length;
-    };
-
-    selectAll?.addEventListener('change', () => {
-        boxes.forEach((box) => {
-            box.checked = selectAll.checked;
-        });
-        updateCount();
-    });
-
-    boxes.forEach((box) => {
-        box.addEventListener('change', updateCount);
-    });
-
-    document.getElementById('bulk-delete-form')?.addEventListener('submit', (event) => {
-        if (!boxes.some((box) => box.checked)) {
-            event.preventDefault();
-            alert('Pilih minimal satu booking yang bisa dihapus.');
-        }
-    });
-})();
-</script>
-@endpush
+@include('admin.bookings.action-scripts')
 @endsection
