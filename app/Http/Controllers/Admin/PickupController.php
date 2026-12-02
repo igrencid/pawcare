@@ -14,6 +14,7 @@ class PickupController extends Controller
             $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
             abort_unless(in_array($locked->status, ['checked_in', 'in_progress'], true), 422);
             abort_if($locked->getAttribute('deleted_at'), 404);
+            if (!$locked->ready_for_pickup_at) $locked->update(['ready_for_pickup_at'=>now()]);
             return ServiceUpdate::deliver($locked, 'pickup');
         }, 3);
         return back()->with('success', $sent ? 'Notifikasi siap dijemput tercatat.' : 'Notifikasi siap dijemput sudah pernah dikirim.');

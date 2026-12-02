@@ -171,6 +171,8 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('admin.dashboard'))
             ->name('home');
 
+        Route::get('/pembayaran', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'index'])->name('payments.index');
+        Route::post('/pembayaran/{id}/periksa', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'reconcile'])->whereNumber('id')->middleware('throttle:10,1')->name('payments.reconcile');
         Route::get('/health-alert', [\App\Http\Controllers\Admin\HealthAlertController::class, 'index'])->name('health.index');
         Route::patch('/health-alert/{update}/resolve', [\App\Http\Controllers\Admin\HealthAlertController::class, 'resolve'])->name('health.resolve');
 

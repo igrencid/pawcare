@@ -7,6 +7,6 @@ class ReminderCronController extends Controller {
         $secret = config('pawcare_reminders.cron_secret');
         abort_unless(is_string($secret) && strlen($secret)>=32 && hash_equals($secret,(string)$request->bearerToken()),401);
         abort_unless(config('pawcare_reminders.enabled'),503);
-        return response()->json($service->run())->header('Cache-Control','no-store');
+        return response()->json($service->run()+['outbox'=>app(\App\Services\NotificationOutbox::class)->run(3)])->header('Cache-Control','no-store');
     }
 }

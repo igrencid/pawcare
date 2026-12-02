@@ -81,16 +81,18 @@
                 <section class="admin-booking-card">
                     <h2>Penjemputan hewan</h2>
                     <p>Kirim pemberitahuan saat hewan benar-benar siap dijemput. Booking tetap aktif sampai serah terima selesai.</p>
+                    @if($booking->ready_for_pickup_at)<p>Siap dijemput sejak {{ $booking->ready_for_pickup_at->format('d/m/Y H:i') }} WIB.</p>@else
                     <form method="post" action="{{ route('admin.bookings.pickup', $booking) }}">
                         @csrf
-                        <button class="button" type="submit">Kirim notifikasi siap dijemput</button>
-                    </form>
+                        <button class="button" type="submit">Tandai siap dijemput</button>
+                    </form>@endif
                 </section>
             @endif
 
             <section class="admin-booking-card">
                 <h2>Pembayaran</h2><p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : ($booking->payment_method === 'midtrans' ? 'Midtrans' : 'Belum tercatat') }} · Status: {{ $booking->payment_status }}</p>
-                @if($booking->payment_method === 'pay_at_store' && $booking->payment_status === 'unpaid' && !in_array($booking->status,['cancelled','rejected'],true))
+                @if($booking->payment_method === 'midtrans')<p><a href="{{ route('admin.payments.index') }}">Periksa transaksi Midtrans</a></p>@if($booking->payment_review_required)<p role="alert">Pembayaran memerlukan pemeriksaan petugas.</p>@endif @endif
+                @if($booking->payment_method === 'pay_at_store'  && $booking->payment_status === 'unpaid' && !in_array($booking->status,['cancelled','rejected'],true))
                     <form method="post" action="{{ route('admin.bookings.payment.cash',$booking) }}" onsubmit="return confirm('Pastikan uang sudah diterima sebelum menandai lunas.')">@csrf @method('PATCH')<button class="button" type="submit">Catat pembayaran diterima</button></form>
                 @endif
                 @if(in_array($booking->status,['checked_in','in_progress'],true) && $booking->payment_status !== 'paid')<p>Selesaikan pembayaran sebelum menutup layanan. Jika transaksi bermasalah, periksa dengan pengelola.</p>@endif

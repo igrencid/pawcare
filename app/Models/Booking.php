@@ -28,6 +28,7 @@ class Booking extends Model
         'admin_note',
         'completed_at',
         'invoice_email_status', 'invoice_email_sent_at',
+        'ready_for_pickup_at','payment_checked_at','provider_status','payment_review_required',
     ];
 
     protected function casts(): array
@@ -39,6 +40,7 @@ class Booking extends Model
             'estimated_finish_at' => 'datetime', 'reserved_until' => 'datetime',
             'completed_at' => 'datetime',
             'paid_at' => 'datetime',
+            'ready_for_pickup_at'=>'datetime','payment_checked_at'=>'datetime','payment_review_required'=>'boolean',
             'total_price' => 'decimal:2',
         ];
     }
@@ -109,6 +111,7 @@ class Booking extends Model
 
     public function getStatusLabelAttribute(): string
     {
+        if ($this->ready_for_pickup_at && in_array($this->status,['checked_in','in_progress'],true)) return 'Siap dijemput';
         return [
             'pending' => 'Menunggu Konfirmasi',
             'confirmed' => 'Dikonfirmasi',

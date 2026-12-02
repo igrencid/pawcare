@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\BookingInvoiceMail;
 use App\Models\Booking;
-use App\Models\GroomingReminder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -115,7 +112,7 @@ class PaymentController extends Controller
         $data = $request->all();
 
         foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $field) {
-            if (empty($data[$field])) {
+            if (!isset($data[$field]) || !is_scalar($data[$field]) || (string)$data[$field] === '') {
                 return response('Invalid notification', 400);
             }
         }
@@ -161,7 +158,7 @@ class PaymentController extends Controller
             return response('Booking not found', 404);
         }
 
-        if (abs((float) $booking->total_price - (float) $data['gross_amount']) > 0.01) {
+        if (!is_numeric($data['gross_amount']) || abs((float) $booking->total_price - (float) $data['gross_amount']) > 0.01) {
             Log::warning('Jumlah pembayaran Midtrans tidak sesuai booking.', [
                 'booking_id' => $booking->id,
                 'gross_amount' => $data['gross_amount'],
@@ -170,133 +167,12 @@ class PaymentController extends Controller
             return response('Amount mismatch', 422);
         }
 
-        $shouldSendInvoice = false;
-
-        $bookingId = DB::transaction(function () use (
-            $booking,
-            $data,
-            &$shouldSendInvoice
-        ) {
-            $locked = Booking::withTrashed()->whereKey($booking->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $transactionStatus = (string) ($data['transaction_status'] ?? '');
-            $fraudStatus = strtolower((string) ($data['fraud_status'] ?? ''));
-
-            $paymentSucceeded = $transactionStatus === 'settlement'
-                || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
-
-            if (in_array($transactionStatus, ['refund','partial_refund'], true)) {
-                if ($locked->payment_status !== 'refunded') {
-                    $locked->update(['payment_status'=>$transactionStatus === 'refund' ? 'refunded' : 'partially_refunded']);
-                }
-                return $locked->id;
-            }
-            // Never regress a refund to paid on a delayed settlement notification.
-            if (in_array($locked->payment_status, ['refunded','partially_refunded'], true)) return $locked->id;
-
-            if ($locked->trashed()) {
-                // Preserve the financial outcome; never reopen an archived reservation.
-                if ($paymentSucceeded) {
-                    $locked->update(['payment_status'=>'paid','paid_at'=>$locked->paid_at ?? now()]);
-                } elseif (!in_array($locked->payment_status,['paid','refunded'],true)) {
-                    if ($transactionStatus === 'pending') $locked->update(['payment_status'=>'pending']);
-                    elseif (in_array($transactionStatus,['deny','cancel','expire','failure'],true) || ($transactionStatus === 'capture' && $fraudStatus === 'deny')) $locked->update(['payment_status'=>$transactionStatus === 'expire' ? 'expired' : 'failed']);
-                }
-                Log::warning('Payment update for archived booking; review refund/settlement manually.', ['booking_id'=>$locked->id]);
-                return $locked->id;
-            }
-
-            if ($paymentSucceeded) {
-                $locked->update([
-                    'payment_status' => 'paid',
-                    'paid_at' => $locked->paid_at ?? now(),
-                    'status' => $locked->status === 'pending'
-                        ? 'confirmed'
-                        : $locked->status,
-                ]);
-
-                $locked->loadMissing('service');
-
-                if ($locked->service?->type === 'grooming') {
-                    GroomingReminder::where('pet_id', $locked->pet_id)
-                        ->whereNull('sent_at')
-                        ->whereNull('cancelled_at')
-                        ->where('due_at', '>=', now())
-                        ->update([
-                            'cancelled_at' => now(),
-                        ]);
-                }
-
-                if (! in_array($locked->invoice_email_status, ['sending', 'sent'], true)) {
-                    $locked->update([
-                        'invoice_email_status' => 'sending',
-                    ]);
-
-                    $shouldSendInvoice = true;
-                }
-
-                return $locked->id;
-            }
-
-            // Abaikan notifikasi lama yang datang setelah pembayaran lunas.
-            if ($locked->payment_status === 'paid') {
-                return $locked->id;
-            }
-
-            if ($transactionStatus === 'pending') {
-                $locked->update([
-                    'payment_status' => 'pending',
-                ]);
-
-                return $locked->id;
-            }
-
-            if (
-                in_array($transactionStatus, ['deny', 'cancel', 'expire', 'failure'], true)
-                || ($transactionStatus === 'capture' && $fraudStatus === 'deny')
-            ) {
-                $locked->update([
-                    'payment_status' => $transactionStatus === 'expire'
-                        ? 'expired'
-                        : 'failed',
-                    'status' => $locked->status === 'pending'
-                        ? 'cancelled'
-                        : $locked->status,
-                ]);
-            }
-
-            return $locked->id;
-        }, 3);
-
-        if ($shouldSendInvoice) {
-            try {
-                $invoiceBooking = Booking::with([
-                    'customer',
-                    'pet',
-                    'service',
-                ])->findOrFail($bookingId);
-
-                Mail::to($invoiceBooking->customer->email)
-                    ->send(new BookingInvoiceMail($invoiceBooking));
-
-                Booking::whereKey($bookingId)->update([
-                    'invoice_email_status' => 'sent',
-                    'invoice_email_sent_at' => now(),
-                ]);
-            } catch (\Throwable $exception) {
-                Booking::whereKey($bookingId)->update([
-                    'invoice_email_status' => 'failed',
-                ]);
-
-                Log::error('Pembayaran berhasil, tetapi email invoice gagal dikirim.', [
-                    'booking_id' => $bookingId,
-                    'message' => $exception->getMessage(),
-                ]);
-            }
+        try {
+            app(\App\Services\PaymentStatusService::class)->reconcile($booking,'webhook');
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans status verification unavailable', ['booking_id'=>$booking->id,'exception_class'=>get_class($e)]);
+            return response('Verification unavailable',503);
         }
-
-        return response('OK', 200);
+        return response('OK',200);
     }
 }

@@ -53,9 +53,10 @@ class CoreStabilityTest extends TestCase {
     public function test_refund_state_does_not_regress(): void {
         [$u,$pet,$day]=$this->fixtures();
         $booking=Booking::create(['user_id'=>$u->id,'pet_id'=>$pet->id,'service_id'=>$day->id,'total_price'=>60000,'status'=>'confirmed','payment_method'=>'midtrans','payment_status'=>'paid','payment_order_id'=>'QA-REFUND']);
-        config(['midtrans.signature_key'=>'qa-only']);
+        config(['midtrans.signature_key'=>'qa-only','midtrans.server_key'=>'qa-api']);
         $data=['order_id'=>'QA-REFUND','gross_amount'=>'60000.00','status_code'=>'200'];
         $data['signature_key']=hash('sha512','QA-REFUND20060000.00qa-only');
+        \Illuminate\Support\Facades\Http::fake(['api.sandbox.midtrans.com/*'=>\Illuminate\Support\Facades\Http::sequence()->push($data+['transaction_status'=>'partial_refund'])->push($data+['transaction_status'=>'refund'])->push($data+['transaction_status'=>'settlement'])]);
         foreach (['partial_refund'=>'partially_refunded','refund'=>'refunded','settlement'=>'refunded'] as $event=>$expected) {
             $this->postJson(route('payment.midtrans.notification'),$data+['transaction_status'=>$event])->assertOk();
             $this->assertSame($expected,$booking->fresh()->payment_status);

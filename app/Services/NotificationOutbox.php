@@ -1,0 +1,39 @@
+<?php
+namespace App\Services;
+use App\Models\Booking;
+use App\Mail\BookingInvoiceMail;
+use App\Notifications\ServiceUpdate;
+use Illuminate\Support\Facades\{DB,Mail,Notification};
+class NotificationOutbox {
+ public function enqueue(Booking $b,string $kind,?array $payload=null): void {
+  DB::table('notification_outbox')->insertOrIgnore(['booking_id'=>$b->id,'event_key'=>'booking:'.$b->id.':'.$kind,'kind'=>$kind,'payload'=>$payload?json_encode($payload,JSON_THROW_ON_ERROR):null,'state'=>'pending','available_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
+ }
+ public function run(int $limit=5): array {
+  $stats=['sent'=>0,'failed'=>0,'skipped'=>0];
+  if (!in_array(config('mail.default'),['smtp','resend'],true)&&!app()->environment('testing')) return $stats;
+  // A crash after provider acceptance is ambiguous: require manual review, never silently resend.
+  DB::table('notification_outbox')->where('state','sending')->where('claimed_at','<',now()->subMinutes(15))->update(['state'=>'review','last_error'=>'Uncertain delivery outcome','updated_at'=>now()]);
+  $ids=DB::table('notification_outbox')->whereIn('state',['pending','failed'])->where('attempts','<',3)->where('available_at','<=',now())->orderBy('id')->limit(max(1,min(20,$limit)))->pluck('id');
+  $start=microtime(true);
+  foreach($ids as $id){if(microtime(true)-$start>20)break;
+   $row=DB::transaction(function()use($id){$r=DB::table('notification_outbox')->where('id',$id)->lockForUpdate()->first();if(!$r||!in_array($r->state,['pending','failed'],true)||$r->attempts>=3||\Illuminate\Support\Carbon::parse($r->available_at)->isFuture())return null;DB::table('notification_outbox')->where('id',$id)->update(['state'=>'sending','attempts'=>$r->attempts+1,'claimed_at'=>now(),'updated_at'=>now()]);return $r;});
+   if(!$row){$stats['skipped']++;continue;}
+   try {
+    $b=Booking::with(['customer','pet','service'])->find($row->booking_id);
+    if(!$b||!$b->customer||($row->kind==='invoice'&&($b->payment_status!=='paid'||in_array($b->status,['cancelled','rejected'],true)))||($row->kind==='pickup'&&!in_array($b->status,['checked_in','in_progress'],true))){$this->finish($row,'cancelled');$stats['skipped']++;continue;}
+    if($row->kind==='invoice') Mail::to($b->customer->email)->send(new BookingInvoiceMail($b));
+    else Notification::sendNow($b->customer,new ServiceUpdate(json_decode($row->payload,true,512,JSON_THROW_ON_ERROR)),['mail']);
+    $this->finish($row,'sent');$stats['sent']++;
+   } catch(\Throwable $e){$this->finish($row,'failed',get_class($e));$stats['failed']++;}
+  }
+  return $stats;
+ }
+ private function finish(object $row,string $state,?string $error=null):void {
+  DB::transaction(function()use($row,$state,$error){
+   // Match the booking-first lock order used by event producers.
+   $b=Booking::withTrashed()->whereKey($row->booking_id)->lockForUpdate()->first();
+   $updated=DB::table('notification_outbox')->where('id',$row->id)->where('state','sending')->where('attempts',$row->attempts+1)->update(['state'=>$state,'last_error'=>$error,'available_at'=>now()->addMinutes(5*($row->attempts+1)),'sent_at'=>$state==='sent'?now():null,'updated_at'=>now()]);
+   if($updated&&$b&&$row->kind==='invoice')$b->update(['invoice_email_status'=>$state==='sent'?'sent':'failed','invoice_email_sent_at'=>$state==='sent'?now():$b->invoice_email_sent_at]);
+  });
+ }
+}

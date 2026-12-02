@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title','Operasional pembayaran')
+@section('content')
+<div class="container"><header class="pc-heading"><h1>Operasional pembayaran</h1><p>Periksa status dari Midtrans. Pemeriksaan tidak membuat transaksi atau refund baru.</p></header>
+<section class="pc-panel"><h2>Transaksi online</h2><div style="overflow-x:auto"><table><thead><tr><th>Booking</th><th>Status lokal</th><th>Provider</th><th>Pemeriksaan</th><th>Tindakan</th></tr></thead><tbody>
+@forelse($bookings as $b)<tr><td>#{{ $b->id }} · {{ $b->customer?->name }} @if($b->trashed()) (arsip) @endif</td><td>{{ $b->payment_status }} @if($b->payment_review_required)<strong>Perlu review</strong>@endif</td><td>{{ $b->provider_status ?? 'Belum diperiksa' }}</td><td>{{ $b->payment_checked_at?->format('d/m/Y H:i') ?? '—' }}</td><td>@if($b->payment_order_id)<form method="post" action="{{ route('admin.payments.reconcile',$b->id) }}">@csrf<button class="button" type="submit">Periksa Midtrans</button></form>@else Referensi belum tersedia @endif @unless($b->trashed())<a href="{{ route('admin.bookings.show',$b) }}">Detail</a>@endunless</td></tr>@empty<tr><td colspan="5">Belum ada transaksi online.</td></tr>@endforelse
+</tbody></table></div>{{ $bookings->links() }}</section>
+<section class="pc-panel"><h2>Antrean email</h2><p>Pengiriman gagal dicoba ulang maksimal tiga kali. Status review berarti hasil pengiriman belum pasti; periksa dashboard email sebelum mengirim ulang.</p><div style="overflow-x:auto"><table><thead><tr><th>Booking</th><th>Jenis</th><th>Status</th><th>Percobaan</th></tr></thead><tbody>@forelse($deliveries as $d)<tr><td>#{{ $d->booking_id }}</td><td>{{ $d->kind }}</td><td>{{ $d->state }}</td><td>{{ $d->attempts }}/3</td></tr>@empty<tr><td colspan="4">Tidak ada antrean aktif.</td></tr>@endforelse</tbody></table></div>{{ $deliveries->links() }}</section></div>
+@endsection

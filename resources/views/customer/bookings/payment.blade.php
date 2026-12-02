@@ -20,14 +20,14 @@
     @elseif(in_array($booking->payment_status,['refunded','partially_refunded'],true))
         <p>Pengembalian dana tercatat. Hubungi petugas untuk rincian.</p>
     @elseif($booking->payment_status === 'paid')
-        <p>Pembayaran berhasil. Booking sudah dikonfirmasi.</p>
+        <p>Pembayaran terverifikasi. Status booking: {{ $booking->status_label }}.</p>
     @elseif($booking->payment_method === 'pay_at_store')
         <p>
             Booking tercatat. Silakan bayar langsung di toko PawCare.
             Pengelola akan menandai pembayaran setelah menerima uang.
         </p>
     @elseif(in_array($booking->payment_status, ['failed', 'expired'], true))
-        <p>Pembayaran gagal atau kedaluwarsa. Silakan buat booking baru.</p>
+        <p>Pembayaran gagal atau kedaluwarsa. Hubungi petugas jika dana sudah terpotong.</p>
     @elseif(!$booking->payment_snap_token)
         <p>Pembayaran belum tersedia. Hubungi petugas.</p>
     @else
