@@ -35,7 +35,7 @@ class ServiceUpdate extends Notification
             'message' => $ready ? "$service: $name sudah siap dijemput di PawCare. Silakan hubungi petugas jika perlu." : "$service telah selesai dicatat oleh petugas. Riwayat layanan tersedia di akun Anda.",
         ]);
         $customer->notify($notice);
-        if (config('mail.default') === 'smtp') {
+        if (in_array(config('mail.default'), ['smtp', 'resend'], true)) {
             DB::afterCommit(function () use ($customer, $notice) {
                 try { NotificationFacade::sendNow($customer, $notice, ['mail']); }
                 catch (\Throwable $e) { report($e); }
