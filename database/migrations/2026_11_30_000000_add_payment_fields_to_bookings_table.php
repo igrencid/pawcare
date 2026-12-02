@@ -8,13 +8,28 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('bookings', function (Blueprint $table) {
-            $table->string('payment_method', 30)->nullable()->after('total_price');
-            $table->string('payment_status', 30)->default('unpaid')->index()->after('payment_method');
-            $table->string('payment_order_id', 64)->nullable()->unique()->after('payment_status');
-            $table->text('payment_snap_token')->nullable()->after('payment_order_id');
-            $table->timestamp('paid_at')->nullable()->after('payment_snap_token');
-        });
+
+        $columns = [
+            'payment_method' => fn (Blueprint $table) => $table->string('payment_method', 30)->nullable(),
+            'payment_status' => fn (Blueprint $table) => $table->string('payment_status', 30)->default('unpaid'),
+            'payment_order_id' => fn (Blueprint $table) => $table->string('payment_order_id', 64)->nullable(),
+            'payment_snap_token' => fn (Blueprint $table) => $table->text('payment_snap_token')->nullable(),
+            'paid_at' => fn (Blueprint $table) => $table->timestamp('paid_at')->nullable(),
+        ];
+
+        foreach ($columns as $column => $definition) {
+            if (! Schema::hasColumn('bookings', $column)) {
+                Schema::table('bookings', $definition);
+            }
+        }
+
+        if (! Schema::hasIndex('bookings', ['payment_status'])) {
+            Schema::table('bookings', fn (Blueprint $table) => $table->index('payment_status'));
+        }
+
+        if (! Schema::hasIndex('bookings', ['payment_order_id'], 'unique')) {
+            Schema::table('bookings', fn (Blueprint $table) => $table->unique('payment_order_id'));
+        }
     }
 
     public function down(): void

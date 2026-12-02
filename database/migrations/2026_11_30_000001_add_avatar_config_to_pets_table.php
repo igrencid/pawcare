@@ -8,9 +8,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('pets', function (Blueprint $table) {
-            $table->json('avatar_config')->nullable();
-        });
+
+        if (! Schema::hasColumn('pets', 'avatar_config')) {
+            Schema::table('pets', function (Blueprint $table) {
+                $table->json('avatar_config')->nullable();
+            });
+        }
     }
 
     public function down(): void
