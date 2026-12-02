@@ -26,6 +26,7 @@ class Service extends Model
         'description',
         'price',
         'capacity',
+        'allowed_species',
         'duration_minutes',
         'default_reminder_interval_days',
         'is_active',

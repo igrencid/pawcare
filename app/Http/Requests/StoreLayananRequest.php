@@ -59,6 +59,8 @@ class StoreLayananRequest extends FormRequest
 
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'aktif' => ['sometimes', 'boolean'],
+            'allowed_species' => ['nullable', Rule::in(['Kucing','Anjing','Lainnya'])],
+            'kapasitas' => $jenis === 'pet_hotel' ? ['required','integer','min:1','max:1000'] : ['nullable','integer','min:1','max:1000'],
             'gambar' => ['required', 'string', Rule::in(array_keys(Service::STATIC_IMAGES))],
         ];
 
@@ -78,7 +80,8 @@ class StoreLayananRequest extends FormRequest
             'name' => $this->input('nama'),
             'type' => $this->input('jenis'),
             'price' => (int) $this->input('tarif'),
-            'capacity' => $grooming ? config('booking.groomers') : config('booking.hotel_capacity'),
+            'capacity' => $grooming ? config('booking.groomers') : (int) $this->input('kapasitas'),
+            'allowed_species' => $this->input('allowed_species') ?: null,
             'duration_minutes' => $grooming ? (int) $this->input('durasi') : null,
             'default_reminder_interval_days' => $grooming && $this->filled('interval_pengingat')
                 ? (int) $this->input('interval_pengingat')

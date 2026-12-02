@@ -156,7 +156,7 @@ class BookingController extends Controller
         }
         if ($service->type === 'pet_hotel') {
             $dates = $request->validate(['check_in'=>'required|date_format:Y-m-d','check_out'=>'required|date_format:Y-m-d|after:check_in']);
-            return response()->json($availability->hotelAvailability($pet,$dates['check_in'],$dates['check_out']));
+            return response()->json($availability->hotelAvailability($pet,$dates['check_in'],$dates['check_out'],$service));
         }
         $date = $request->validate(['date'=>'required|date_format:Y-m-d']);
         return response()->json(['slots'=>$availability->slots($service,$pet,$date['date'])]);

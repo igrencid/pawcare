@@ -79,7 +79,7 @@
                                 </td>
                                 <td>{{ $service->type === 'grooming' ? 'Grooming' : 'Pet hotel' }}</td>
                                 <td>Rp{{ number_format($service->price, 0, ',', '.') }}</td>
-                                <td>{{ $service->type === 'grooming' ? config('booking.groomers') : config('booking.hotel_capacity') }}</td>
+                                <td>{{ $service->type === 'grooming' ? config('booking.groomers') : $service->capacity }}<br><small>{{ $service->allowed_species ?? 'Semua jenis' }}</small></td>
                                 <td>
                                     {{ $service->bookings_count }} booking<br>
                                     <span class="services-muted">{{ $service->schedules_count }} jadwal lama</span>

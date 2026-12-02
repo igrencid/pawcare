@@ -76,6 +76,21 @@
                 </div>
 
 
+                <div class="service-field">
+                    <label for="allowed_species">Jenis hewan yang diterima</label>
+                    <select id="allowed_species" name="allowed_species">
+                        <option value="">Semua jenis</option>
+                        @foreach(['Kucing','Anjing','Lainnya'] as $species)
+                            <option value="{{ $species }}" @selected(old('allowed_species', $service->allowed_species) === $species)>{{ $species }}</option>
+                        @endforeach
+                    </select>
+                    <small>Aturan berlaku untuk reservasi baru dan pemulihan arsip aktif.</small>
+                </div>
+                <div class="service-field" id="capacity-field">
+                    <label for="kapasitas">Kapasitas paket hotel / Day Care</label>
+                    <input id="kapasitas" name="kapasitas" type="number" min="1" max="1000" value="{{ old('kapasitas', $service->capacity ?? config('booking.hotel_capacity')) }}">
+                    <small>Hotel juga dibatasi kapasitas total {{ config('booking.hotel_capacity') }} tempat. Grooming menggunakan kapasitas petugas bersama.</small>
+                </div>
                 <div class="service-field grooming-field">
                     <label for="durasi">Durasi grooming (menit)</label>
                     <input id="durasi" name="durasi" type="number" min="15" max="480" value="{{ old('durasi', $service->duration_minutes) }}">
@@ -129,6 +144,9 @@
     const fields = document.querySelectorAll('.grooming-field');
     function updateGroomingFields() {
         const grooming = type.value === 'grooming';
+        document.getElementById('capacity-field').hidden = grooming;
+        document.getElementById('kapasitas').required = !grooming;
+        document.getElementById('kapasitas').disabled = grooming;
         fields.forEach((field) => {
             field.hidden = !grooming;
             const duration = field.querySelector('#durasi');

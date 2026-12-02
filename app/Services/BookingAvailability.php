@@ -8,6 +8,11 @@ use Illuminate\Validation\ValidationException;
 
 class BookingAvailability
 {
+    public function eligible(Service $service, Pet $pet): bool
+    {
+        return $service->allowed_species === null || $service->allowed_species === $pet->species;
+    }
+
     public function duration(Service $service, Pet $pet): int
     {
         return max(15, $service->duration_minutes ?: 60) + ($pet->coat_type === 'long' ? config('booking.long_coat_extra') : 0);
@@ -36,6 +41,7 @@ class BookingAvailability
 
     public function dayCareAvailability(Service $service, Pet $pet, array $data): array
     {
+        if (!$this->eligible($service, $pet)) return ['available'=>false,'message'=>'Jenis hewan tidak sesuai dengan layanan.'];
         $date = $data['daycare_date'];
         $start = Carbon::parse($date.' '.$data['daycare_start']);
         $end = Carbon::parse($date.' '.$data['daycare_end']);
@@ -55,6 +61,7 @@ class BookingAvailability
 
     public function slots(Service $service, Pet $pet, string $date): array
     {
+        if (!$this->eligible($service, $pet)) return [];
         $day = Carbon::parse($date)->startOfDay();
         if ($day->lt(today()) || $day->gt(today()->addDays(config('booking.window_days'))) || !in_array($day->dayOfWeekIso,config('booking.working_days')) || in_array($date,config('booking.closed_dates'))) return [];
         $start = Carbon::parse($date.' '.config('booking.opening'));
@@ -80,6 +87,7 @@ class BookingAvailability
     public function assertAvailable(Service $service, array $data, Pet $pet): array
     {
         if (!$service->is_active) throw ValidationException::withMessages(['service_id'=>'Paket tidak tersedia.']);
+        if (!$this->eligible($service, $pet)) throw ValidationException::withMessages(['pet_id'=>'Jenis hewan tidak sesuai dengan layanan.']);
         if ($service->isDayCare()) {
             $result = $this->dayCareAvailability($service,$pet,$data);
             if (!$result['available']) throw ValidationException::withMessages(['daycare_date'=>$result['message']]);
@@ -94,13 +102,14 @@ class BookingAvailability
             $finish=$start->copy()->addMinutes($this->duration($service,$pet));
             return ['scheduled_at'=>$start,'estimated_finish_at'=>$finish,'reserved_until'=>$finish->copy()->addMinutes(config('booking.buffer'))];
         }
-        $result = $this->hotelAvailability($pet, $data['check_in'], $data['check_out']);
+        $result = $this->hotelAvailability($pet, $data['check_in'], $data['check_out'], $service);
         if (!$result['available']) throw ValidationException::withMessages(['check_in'=>$result['message']]);
         return [];
     }
 
-    public function hotelAvailability(Pet $pet, string $checkIn, string $checkOut): array
+    public function hotelAvailability(Pet $pet, string $checkIn, string $checkOut, ?Service $service = null): array
     {
+        if ($service && (!$this->eligible($service, $pet) || !$service->is_active || $service->isDayCare() || $service->type !== 'pet_hotel')) return ['available'=>false,'message'=>'Paket hotel tidak sesuai atau tidak tersedia.'];
         $in = Carbon::parse($checkIn)->startOfDay();
         $out = Carbon::parse($checkOut)->startOfDay();
         if ($in->lt(today()) || $out->lte($in) || $in->gt(today()->addDays(config('booking.window_days'))) || $in->diffInDays($out)>config('booking.hotel_max_nights')) {
@@ -114,6 +123,7 @@ class BookingAvailability
             if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
             if ((clone $q)->where('pet_id',$pet->id)->exists()) return ['available'=>false,'message'=>'Hewan ini sudah memiliki reservasi pada '.$label.'.'];
             $remaining = min($remaining, (int) config('booking.hotel_capacity') - $q->count());
+            if ($service) $remaining = min($remaining, $service->capacity - (clone $q)->where('service_id', $service->id)->count());
             if ($remaining <= 0) return ['available'=>false,'message'=>'Kandang penuh pada '.$label.'. Silakan pilih tanggal lain.'];
         }
         return ['available'=>true,'remaining'=>$remaining,'message'=>'Kandang tersedia untuk seluruh periode menginap.'];

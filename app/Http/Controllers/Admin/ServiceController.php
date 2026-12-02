@@ -76,17 +76,23 @@ class ServiceController extends Controller
                 ->storePublicly('services', $disk);
         }
 
-        $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
-            || ServiceSchedule::where('service_id', $service->id)->exists();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($service, $data) {
+            Service::orderBy('id')->lockForUpdate()->get(['id']);
+            $service->refresh();
+            $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
+                || ServiceSchedule::where('service_id', $service->id)->exists();
 
-        if ($used) {
-            $data['type'] = $service->type;
-            if ((new Service($data))->isDayCare() !== $service->isDayCare()) {
-                return back()->withErrors(['nama'=>'Jenis reservasi paket yang sudah digunakan tidak boleh berubah. Buat paket baru.'])->withInput();
+            if ($used) {
+                if ($data['type'] !== $service->type) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['jenis'=>'Jenis paket telah berubah. Muat ulang halaman.']);
+                }
+                if ((new Service($data))->isDayCare() !== $service->isDayCare()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['nama'=>'Jenis reservasi paket yang sudah digunakan tidak boleh berubah. Buat paket baru.']);
+                }
             }
-        }
 
-        $service->update($data);
+            $service->update($data);
+        }, 3);
 
         if ($request->hasFile('gambar') && $oldImage) {
             Storage::disk($disk)->delete($oldImage);
