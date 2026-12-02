@@ -12,15 +12,17 @@ class DashboardController extends Controller
 {
     public function __invoke()
     {
-        $actionableBookings = Booking::where('status', 'confirmed')->with(['pet', 'customer', 'service'])->oldest()->take(8)->get();
+        $actionableBookings = Booking::where('status', 'confirmed')->with(['pet', 'customer', 'service'])->orderBy('scheduled_at')->orderBy('check_in')->orderBy('id')->take(8)->get();
+        $active = Booking::whereIn('status', ['checked_in','in_progress']);
 
         return view('admin.dashboard', [
             'openAlerts' => \App\Models\MonitoringUpdate::openAlerts()->whereHas('booking')->count(),
             'awaitingPayment' => Booking::where('status', 'pending')->count(),
-            'inService' => Booking::whereIn('status', ['checked_in','in_progress'])->with(['pet','customer','service'])->orderBy('updated_at')->get(),
+            'inServiceCount' => (clone $active)->count(),
+            'pickupCount' => (clone $active)->whereNotNull('ready_for_pickup_at')->count(),
+            'paymentReviewCount' => Booking::withTrashed()->where('payment_method','midtrans')->where('payment_review_required',true)->count(),
+            'inService' => (clone $active)->with(['pet','customer','service'])->orderByRaw('CASE WHEN ready_for_pickup_at IS NULL THEN 1 ELSE 0 END')->orderBy('updated_at')->limit(12)->get(),
             'todayBookings' => Booking::whereDate('created_at', today())->count(),
-            'stayingPets' => Booking::where('status', 'checked_in')->with(['pet', 'customer', 'service'])->latest()->get(),
-            'pendingBookings' => $actionableBookings,
             'actionableBookings' => $actionableBookings,
             'activeCustomers' => User::where('role', 'customer')->count(),
             'petCount' => Pet::count(),

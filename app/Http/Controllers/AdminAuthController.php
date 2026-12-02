@@ -32,7 +32,7 @@ class AdminAuthController extends Controller
                 ->onlyInput('email');
         }
 
-        if (! Auth::attempt($data, $request->boolean('remember'))) {
+        if (! Auth::attempt([...$data, 'role' => 'admin'], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
 
             return back()

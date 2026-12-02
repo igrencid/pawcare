@@ -8,27 +8,26 @@ use App\Models\Booking;
 use App\Models\Service;
 use App\Models\ServiceSchedule;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Storage;
 
 class ServiceController extends Controller
 {
-    private function imageDisk(): string
+    public function index(\Illuminate\Http\Request $request)
     {
-        return config('services.service_images_disk', 'public');
-    }
-
-    public function index()
-    {
+        $filters = $request->validate(['q'=>['nullable','string','max:120'],'type'=>['nullable','in:pet_hotel,grooming'],'state'=>['nullable','in:active,inactive']]);
+        $search = trim($filters['q'] ?? '');
         $services = Service::query()
+            ->when($search !== '', fn($q)=>$q->where('name','like',"%{$search}%"))
+            ->when(!empty($filters['type']), fn($q)=>$q->where('type',$filters['type']))
+            ->when(!empty($filters['state']), fn($q)=>$q->where('is_active',$filters['state']==='active'))
             ->addSelect([
-                'bookings_count' => Booking::selectRaw('COUNT(*)')
+                'bookings_count' => Booking::withTrashed()->selectRaw('COUNT(*)')
                     ->whereColumn('bookings.service_id', 'services.id'),
                 'schedules_count' => ServiceSchedule::selectRaw('COUNT(*)')
                     ->whereColumn('service_schedules.service_id', 'services.id'),
             ])
             ->orderBy('type')
             ->orderBy('name')
-            ->paginate(20);
+            ->orderBy('id')->paginate(20)->withQueryString();
 
         return view('admin.services.index', compact('services'));
     }
@@ -45,11 +44,6 @@ class ServiceController extends Controller
     {
         $data = $request->payload();
 
-        if ($request->hasFile('gambar')) {
-            $data['image_path'] = $request->file('gambar')
-                ->storePublicly('services', $this->imageDisk());
-        }
-
         Service::create($data);
 
         return redirect()
@@ -59,7 +53,7 @@ class ServiceController extends Controller
 
     public function edit(Service $service)
     {
-        $lockJenis = Booking::where('service_id', $service->id)->exists()
+        $lockJenis = Booking::withTrashed()->where('service_id', $service->id)->exists()
             || ServiceSchedule::where('service_id', $service->id)->exists();
 
         return view('admin.services.form', compact('service', 'lockJenis'));
@@ -68,14 +62,6 @@ class ServiceController extends Controller
     public function update(StoreLayananRequest $request, Service $service)
     {
         $data = $request->payload();
-        $oldImage = $service->image_path;
-        $disk = $this->imageDisk();
-
-        if ($request->hasFile('gambar')) {
-            $data['image_path'] = $request->file('gambar')
-                ->storePublicly('services', $disk);
-        }
-
         \Illuminate\Support\Facades\DB::transaction(function () use ($service, $data) {
             Service::orderBy('id')->lockForUpdate()->get(['id']);
             $service->refresh();
@@ -94,9 +80,6 @@ class ServiceController extends Controller
             $service->update($data);
         }, 3);
 
-        if ($request->hasFile('gambar') && $oldImage) {
-            Storage::disk($disk)->delete($oldImage);
-        }
 
         return redirect()
             ->route('admin.services.index')
@@ -105,22 +88,15 @@ class ServiceController extends Controller
 
     public function destroy(Service $service)
     {
-        $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
-            || ServiceSchedule::where('service_id', $service->id)->exists();
-
-        if ($used) {
-            return back()->withErrors([
-                'service' => 'Layanan sudah punya booking atau jadwal. Nonaktifkan layanan jika tidak digunakan lagi.',
-            ]);
-        }
-
         try {
-            $imagePath = $service->image_path;
-            $service->delete();
-
-            if ($imagePath) {
-                Storage::disk($this->imageDisk())->delete($imagePath);
-            }
+            \Illuminate\Support\Facades\DB::transaction(function () use ($service) {
+                Service::orderBy('id')->lockForUpdate()->get(['id']);
+                $locked = Service::findOrFail($service->id);
+                if (Booking::withTrashed()->where('service_id', $locked->id)->exists() || ServiceSchedule::where('service_id', $locked->id)->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['service'=>'Layanan sudah punya booking atau jadwal. Nonaktifkan layanan jika tidak digunakan lagi.']);
+                }
+                $locked->delete();
+            }, 3);
         } catch (QueryException $exception) {
             return back()->withErrors([
                 'service' => 'Layanan tidak bisa dihapus karena masih terhubung dengan data lain.',

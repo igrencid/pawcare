@@ -21,7 +21,7 @@
     $steps = $isHotel
         ? [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi', 'description' => 'Booking sedang menunggu pemeriksaan.'],
-            ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Slot tersedia dan jadwal sudah diamankan otomatis.'],
+            ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Reservasi telah dikonfirmasi.'],
             ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap', 'description' => 'Hewan sudah diterima di pet hotel.'],
             ['key' => 'completed', 'title' => 'Selesai', 'description' => 'Masa penitipan sudah selesai.'],
         ]
@@ -38,9 +38,7 @@
         : 1;
     $unitLabel = $booking->isDayCare() ? '1 sesi' : ($isHotel ? $nights . ' malam' : '1 layanan');
     $totalPrice = (float) $booking->total_price;
-    $scheduleLabel = $booking->isDayCare() ? ($booking->scheduled_at->format('d M Y, H:i').' – '.$booking->reserved_until?->format('H:i').' WIB') : ($isHotel
-        ? ($booking->check_in?->format('d M Y') ?? '—') . ' sampai ' . ($booking->check_out?->format('d M Y') ?? '—')
-        : ($booking->scheduled_at?->format('d M Y, H:i') ?? '—'));
+    $scheduleLabel = $booking->schedule_label;
 @endphp
 
 <div class="booking-detail">
@@ -63,7 +61,10 @@
 @endif
 
 
-    <div class="booking-detail-grid">
+    @if($booking->ready_for_pickup_at && in_array($booking->status,['checked_in','in_progress'],true))
+<section class="panel v7-next v7-pickup" role="status"><h2>Hewan siap dijemput</h2><p>Petugas menandai siap dijemput pada {{ $booking->ready_for_pickup_at->format('d M Y, H:i') }} WIB. Layanan masih aktif sampai serah terima selesai.</p>@if($booking->payment_status !== 'paid')<p><strong>Pembayaran belum lunas.</strong> Selesaikan pembayaran sesuai metode yang dipilih.</p>@endif</section>
+@endif
+<div class="booking-detail-grid">
         <div class="booking-detail-main">
 
 @if($booking->status !== 'cancelled' && $booking->status !== 'rejected')

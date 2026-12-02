@@ -25,5 +25,12 @@ class CustomerController extends Controller
 
         return view('admin.customers.index', ['customers' => $query->paginate(25)->withQueryString()]);
     }
-    public function show(User $customer) { abort_unless($customer->role === 'customer', 404); return view('admin.customers.show', ['customer' => $customer->load(['pets', 'bookings' => fn ($q) => $q->with('service', 'pet')->latest()])]); }
+    public function show(User $customer) {
+        abort_unless($customer->role === 'customer', 404);
+        return view('admin.customers.show', [
+            'customer' => $customer->loadCount('pets'),
+            'pets' => $customer->pets()->orderBy('name')->orderBy('id')->paginate(15, ['*'], 'pet_page')->withQueryString(),
+            'bookings' => $customer->bookings()->with(['service','pet'])->latest('id')->paginate(15, ['*'], 'booking_page')->withQueryString(),
+        ]);
+    }
 }

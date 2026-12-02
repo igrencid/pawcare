@@ -130,7 +130,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="table-empty">
-                                Belum ada pelanggan terdaftar.
+                                {{ request()->filled('q') ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'Belum ada pelanggan terdaftar.' }}
                             </td>
                         </tr>
                     @endforelse

@@ -61,7 +61,7 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        if (! Auth::attempt($data, $request->boolean('remember'))) {
+        if (! Auth::attempt([...$data, 'role' => 'customer'], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
 
             return back()

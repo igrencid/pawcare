@@ -58,7 +58,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.reset');
 
     Route::post('/atur-kata-sandi', [PasswordController::class, 'reset'])
-        ->name('password.update');
+        ->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::middleware('guest')
@@ -208,11 +208,11 @@ Route::prefix('admin')
             'update',
         ])->name('bookings.update');
 
-        Route::post('/booking/{booking}/siap-dijemput', [\App\Http\Controllers\Admin\PickupController::class, 'store'])->name('bookings.pickup');
+        Route::post('/booking/{booking}/siap-dijemput', [\App\Http\Controllers\Admin\PickupController::class, 'store'])->middleware('throttle:30,1')->name('bookings.pickup');
         Route::post('/booking/{booking}/monitoring', [
             AdminBookingController::class,
             'storeMonitoring',
-        ])->name('bookings.monitoring.store');
+        ])->middleware('throttle:30,1')->name('bookings.monitoring.store');
 
         Route::resource('layanan', ServiceController::class)
             ->except(['show'])

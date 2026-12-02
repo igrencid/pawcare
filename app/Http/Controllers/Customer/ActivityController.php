@@ -30,7 +30,13 @@ class ActivityController extends Controller
         $petIds = $request->user()->pets()->select('id');
         return view('customer.reminders.index', ['reminders' => GroomingReminder::with(['pet', 'history.service'])->whereIn('pet_id', $petIds)->latest('due_at')->paginate(20)]);
     }
-    public function notifications(Request $request) { return view('customer.notifications.index', ['notifications' => $request->user()->notifications()->paginate(20)]); }
+    public function notifications(Request $request) {
+        $notifications = $request->user()->notifications()->paginate(20);
+        $ids = $notifications->getCollection()->map(fn($notice)=>$notice->data['booking_id'] ?? null)
+            ->filter(fn($id)=>is_int($id) || (is_string($id) && ctype_digit($id)))->unique()->values();
+        $visibleBookingIds = $request->user()->bookings()->whereIn('id',$ids)->pluck('id')->map(fn($id)=>(string)$id)->all();
+        return view('customer.notifications.index',compact('notifications','visibleBookingIds'));
+    }
     public function markRead(Request $request, string $notification)
     {
         $request->user()->notifications()->whereKey($notification)->firstOrFail()->markAsRead();

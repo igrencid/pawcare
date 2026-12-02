@@ -3,7 +3,15 @@
 return [
     'default' => env('FILESYSTEM_DISK', 'public'),
 
+    'monitoring_disk' => env('PAWCARE_MONITORING_DISK', 'local'),
+
     'disks' => [
+        'monitoring_private' => [
+            'driver' => 'local',
+            'root' => env('PAWCARE_MONITORING_ROOT', storage_path('app/monitoring-private')),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

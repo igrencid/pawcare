@@ -38,7 +38,7 @@
     </div>
 
     <div class="service-grid service-grid-static">
-        @foreach(['pet_hotel'=>['Pet Hotel','Penitipan hewan sesuai paket, jenis hewan dan jadwal.','hotel-standard.svg'],'grooming'=>['Grooming','Perawatan hewan sesuai persyaratan paket dan jadwal.','grooming-bath.svg']] as $type=>$info)
+        @foreach(['pet_hotel'=>['Pet Hotel & Day Care','Penitipan menginap atau harian sesuai paket, jenis hewan dan jadwal.','hotel-standard.svg'],'grooming'=>['Grooming','Perawatan hewan sesuai persyaratan paket dan jadwal.','grooming-bath.svg']] as $type=>$info)
         <article class="service-card service-card-static"><img class="service-card-image" src="{{ asset('images/services/'.$info[2]) }}" alt="" loading="lazy"><div class="service-card-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p><a class="button" href="{{ route('services.index',['type'=>$type]) }}">Lihat paket</a></div></article>
         @endforeach
     </div>

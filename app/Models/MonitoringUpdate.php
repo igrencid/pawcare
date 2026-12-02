@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MonitoringUpdate extends Model
 {
-    protected $fillable = ['booking_id', 'user_id', 'condition', 'activity', 'meal_time', 'photo_path', 'recorded_at', 'appetite', 'hydration', 'energy', 'severity', 'action_note', 'resolved_at', 'resolved_by', 'resolution_note'];
+    protected $fillable = ['booking_id', 'user_id', 'condition', 'activity', 'meal_time', 'photo_path', 'photo_disk', 'recorded_at', 'appetite', 'hydration', 'energy', 'severity', 'action_note', 'resolved_at', 'resolved_by', 'resolution_note'];
     protected function casts(): array { return ['meal_time' => 'datetime:H:i', 'recorded_at' => 'datetime', 'resolved_at' => 'datetime']; }
     public function scopeOpenAlerts($query) {
         return $query->whereIn('severity', ['attention','urgent'])->whereNull('resolved_at');

@@ -4,7 +4,7 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.2">
+    <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.4">
 </head>
 <body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
@@ -36,7 +36,7 @@
         @endauth
     </nav>
 </div></header>
-<main id="main-content" class="container page-content">
+<main id="main-content" class="container page-content" tabindex="-1">
     @php
         $breadcrumbs = match (true) {
             request()->routeIs('services.index') => [['Beranda', route('home')], ['Layanan', null]],
@@ -63,6 +63,11 @@
             request()->routeIs('admin.customers.show') => [['Dashboard admin', route('admin.dashboard')], ['Pelanggan', route('admin.customers.index')], ['Detail pelanggan', null]],
             request()->routeIs('admin.customers.index') => [['Dashboard admin', route('admin.dashboard')], ['Pelanggan', null]],
             request()->routeIs('admin.staff.index') => [['Dashboard admin', route('admin.dashboard')], ['Pengelola', null]],
+            request()->routeIs('admin.health.index') => [['Dashboard admin', route('admin.dashboard')], ['Health Alert', null]],
+            request()->routeIs('admin.payments.index') => [['Dashboard admin', route('admin.dashboard')], ['Pembayaran', null]],
+            request()->routeIs('admin.bookings.archive') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Arsip', null]],
+            request()->routeIs('customer.notifications.index') => [['Dashboard', route('customer.dashboard')], ['Notifikasi', null]],
+            request()->routeIs('customer.bookings.payment') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Pembayaran', null]],
             default => [],
         };
     @endphp
@@ -80,5 +85,6 @@
     @yield('content')
 </main>
 <footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><nav aria-label="Informasi PawCare" class="v7-footer-links"><a href="{{ route('info.show', 'faq') }}">FAQ</a><a href="{{ route('info.show', 'kontak') }}">Kontak</a><a href="{{ route('info.show', 'privasi') }}">Privasi</a><a href="{{ route('info.show', 'ketentuan') }}">Ketentuan</a></nav></div></footer>
+<script src="{{ asset('js/v7-accessibility.js') }}?v=7.0.4" defer></script>
 @stack('scripts')
 </body></html>

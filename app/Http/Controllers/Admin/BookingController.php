@@ -274,16 +274,18 @@ class BookingController extends Controller
             throw ValidationException::withMessages(['severity'=>'Pengamatan tidak normal membutuhkan penilaian perhatian atau mendesak.']);
         }
         $path = null;
+        $disk = config('filesystems.monitoring_disk', 'local');
         try {
             if (isset($data['photo'])) {
-                $path = $data['photo']->store('monitoring', 'local');
+                abort_unless(in_array($disk, ['local','monitoring_private'], true), 503, 'Penyimpanan monitoring belum dikonfigurasi.');
+                $path = $data['photo']->store('monitoring', $disk);
                 if (!$path) throw ValidationException::withMessages(['photo'=>'Foto gagal disimpan. Coba lagi.']);
             }
-            DB::transaction(function () use ($booking, $request, $data, $path) {
+            DB::transaction(function () use ($booking, $request, $data, $path, $disk) {
                 $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->service->type === 'pet_hotel' && $locked->status === 'checked_in', 422, 'Monitoring hanya tersedia selama penitipan aktif.');
                 $update = $locked->monitoringUpdates()->create(array_merge(collect($data)->except('photo')->all(), [
-                    'user_id'=>$request->user()->id, 'photo_path'=>$path, 'recorded_at'=>now(),
+                    'user_id'=>$request->user()->id, 'photo_path'=>$path, 'photo_disk'=>$path ? $disk : null, 'recorded_at'=>now(),
                 ]));
                 if ($update->severity !== 'normal') {
                     $locked->customer->notify(new \App\Notifications\HealthObservation([
@@ -294,7 +296,7 @@ class BookingController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            if ($path) Storage::disk('local')->delete($path);
+            if ($path) Storage::disk($disk)->delete($path);
             throw $e;
         }
         return back()->with('success','Pembaruan monitoring tersimpan. Untuk kondisi mendesak, hubungi pemilik dan dokter hewan secara langsung.');
@@ -310,16 +312,20 @@ class BookingController extends Controller
             404
         );
 
+        $disk = $update->photo_disk ?? 'local';
+        abort_unless(in_array($disk, ['local','monitoring_private'], true), 404);
         abort_unless(
-            $update->photo_path
-            && Storage::disk('local')->exists($update->photo_path),
+            $update->photo_path && preg_match('~^monitoring/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$~iD', $update->photo_path)
+            && Storage::disk($disk)->exists($update->photo_path),
             404
         );
 
-        return Storage::disk('local')->response(
+        $mime = ['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'][strtolower(pathinfo($update->photo_path, PATHINFO_EXTENSION))] ?? null;
+        abort_unless($mime, 404);
+        return Storage::disk($disk)->response(
             $update->photo_path,
             null,
-            ['Cache-Control' => 'private, no-store']
+            ['Cache-Control' => 'private, no-store', 'Content-Type'=>$mime, 'X-Content-Type-Options'=>'nosniff']
         );
     }
 }

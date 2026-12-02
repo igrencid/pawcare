@@ -16,7 +16,7 @@ class StoreLayananRequest extends FormRequest
         $jenis = $this->input('jenis');
 
         if ($service instanceof Service) {
-            $used = Booking::where('service_id', $service->id)->exists()
+            $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
                 || ServiceSchedule::where('service_id', $service->id)->exists();
             if ($used) $jenis = $service->type;
         }

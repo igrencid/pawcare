@@ -9,7 +9,7 @@
             <h2>{{ $notice->data['title'] ?? 'Pemberitahuan PawCare' }}</h2>
             <p>{{ $notice->data['message'] ?? '' }}</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px">
-                @if(isset($notice->data['booking_id']) && auth()->user()->bookings()->whereKey($notice->data['booking_id'])->exists())
+                @if(isset($notice->data['booking_id']) && (is_int($notice->data['booking_id']) || is_string($notice->data['booking_id'])) && in_array((string)$notice->data['booking_id'],$visibleBookingIds,true))
                     <a class="button button-secondary" href="{{ route('customer.bookings.show', $notice->data['booking_id']) }}">Lihat booking</a>
                 @elseif(isset($notice->data['booking_id']))
                     <small>Booking tidak tersedia atau diarsipkan.</small>

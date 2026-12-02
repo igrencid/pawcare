@@ -64,7 +64,7 @@
     </a>
 </div>
 
-<nav class="hero-actions" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}">Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}">Pet Hotel</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}">Grooming</a></nav>
+<nav class="hero-actions" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" @if(request('type')==='pet_hotel') aria-current="page" @endif>Pet Hotel & Day Care</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
 <div class="service-grid service-catalog-grid">
     @forelse ($services as $service)
         <article class="service-card service-catalog-card">

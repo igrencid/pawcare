@@ -28,13 +28,9 @@ class GoogleAuthController extends Controller
 
         $email = $googleUser->getEmail();
         $googleData = $googleUser->user ?? [];
-        $emailVerified = (bool) (
-            $googleData['email_verified']
-            ?? $googleData['verified_email']
-            ?? false
-        );
+        $emailVerified = filter_var($googleData['email_verified'] ?? $googleData['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if (! $email || ! $emailVerified) {
+        if (! $email || ! $emailVerified || ! $googleUser->getId()) {
             return redirect()
                 ->route('login')
                 ->withErrors(['email' => 'Email Google belum terverifikasi.']);

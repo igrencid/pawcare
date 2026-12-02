@@ -34,23 +34,17 @@
     <header class="services-head">
         <div>
             <h1>Kelola layanan</h1>
-            <p>Atur paket, fasilitas, tarif dan status katalog. Kapasitas dikelola melalui konfigurasi sistem.</p>
+            <p>Atur paket, fasilitas, tarif dan status katalog. Kapasitas paket penitipan dan batas operasional bersama berlaku saat booking.</p>
         </div>
         <a class="services-button" href="{{ route('admin.services.create') }}">＋ Tambah paket</a>
     </header>
 
-    @if (session('success'))
-        <div class="services-alert success">{{ session('success') }}</div>
-    @endif
-
-    @if ($errors->any())
-        <div class="services-alert error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-
+    <form method="get" class="panel v7-filter" aria-label="Filter layanan">
+        <label>Cari paket<input type="search" name="q" maxlength="120" value="{{ request('q') }}" placeholder="Nama paket"></label>
+        <label>Jenis<select name="type"><option value="">Semua jenis</option><option value="pet_hotel" @selected(request('type')==='pet_hotel')>Pet Hotel / Day Care</option><option value="grooming" @selected(request('type')==='grooming')>Grooming</option></select></label>
+        <label>Status<select name="state"><option value="">Semua status</option><option value="active" @selected(request('state')==='active')>Aktif</option><option value="inactive" @selected(request('state')==='inactive')>Nonaktif</option></select></label>
+        <button class="button" type="submit">Terapkan</button><a class="text-link" href="{{ route('admin.services.index') }}">Reset</a>
+    </form>
     <section class="services-panel">
         @if ($services->isEmpty())
             <div class="services-empty">Belum ada layanan.</div>
@@ -77,8 +71,8 @@
                                         <div class="services-muted">{{ $service->description }}</div>
                                     @endif
                                 </td>
-                                <td>{{ $service->type === 'grooming' ? 'Grooming' : 'Pet hotel' }}</td>
-                                <td>Rp{{ number_format($service->price, 0, ',', '.') }}</td>
+                                <td>{{ $service->type_label }}</td>
+                                <td>Rp{{ number_format($service->price, 0, ',', '.') }}<br><small>{{ $service->unit_label }}</small></td>
                                 <td>{{ $service->type === 'grooming' ? config('booking.groomers') : $service->capacity }}<br><small>{{ $service->allowed_species ?? 'Semua jenis' }}</small></td>
                                 <td>
                                     {{ $service->bookings_count }} booking<br>

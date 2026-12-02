@@ -87,7 +87,7 @@ class PetController extends Controller
                 'between:1,365',
             ],
 
-            'avatar_config' => ['nullable', 'array'],
+            'avatar_config' => ['nullable', 'array:color,animation,outfit'],
             'avatar_config.color' => [
                 'nullable',
                 'regex:/^#[0-9A-Fa-f]{6}$/',
@@ -96,7 +96,7 @@ class PetController extends Controller
                 'nullable',
                 'in:idle,happy,sleep,dance,eat',
             ],
-            'avatar_config.outfit' => ['nullable', 'array'],
+            'avatar_config.outfit' => ['nullable', 'array:head,eyes,neck,body'],
             'avatar_config.outfit.head' => [
                 'nullable',
                 'in:none,party_hat,crown,santa,bow',

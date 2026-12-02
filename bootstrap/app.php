@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(
-            fn () => route('login')
+            fn (\Illuminate\Http\Request $request) => $request->is('admin', 'admin/*') ? route('admin.masuk') : route('login')
         );
 
         $middleware->validateCsrfTokens(except: [
@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Error detail tetap disembunyikan di production.
+        $exceptions->respond(fn (\Symfony\Component\HttpFoundation\Response $response) =>
+            \App\Http\Middleware\PrivateWebResponse::protect($response));
     })
     ->create();

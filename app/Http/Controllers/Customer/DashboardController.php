@@ -10,11 +10,18 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $user = $request->user();
+        $upcoming = \App\Models\GroomingReminder::whereHas('pet',fn($q)=>$q->where('user_id',$user->id))
+            ->whereHas('groomingHistory.booking')->whereNull('cancelled_at')->whereNull('sent_at')->where('due_at','>=',now());
+        $active = $user->bookings()->whereIn('status',['confirmed','checked_in','in_progress']);
         return view('customer.dashboard', [
             'openAlerts' => \App\Models\MonitoringUpdate::openAlerts()->whereHas('booking', fn($q)=>$q->where('user_id',$user->id))->count(),
-            'pets' => $user->pets()->withCount('bookings')->latest()->get(),
+            'petCount' => $user->pets()->count(),
+            'bookingCount' => $user->bookings()->count(),
+            'reminderCount' => (clone $upcoming)->count(),
+            'pickupBookings' => (clone $active)->whereNotNull('ready_for_pickup_at')->with(['pet','service'])->latest('ready_for_pickup_at')->limit(5)->get(),
+            'pets' => $user->pets()->withCount('bookings')->latest()->limit(6)->get(),
             'bookings' => $user->bookings()->with(['pet', 'service'])->latest()->take(5)->get(),
-            'reminders' => $user->pets()->with(['reminders' => fn ($q) => $q->whereNull('cancelled_at')->whereNull('sent_at')->where('due_at', '>=', now())->orderBy('due_at')->limit(2)])->get()->flatMap->reminders->sortBy('due_at')->take(3),
+            'reminders' => (clone $upcoming)->with(['pet','groomingHistory'])->orderBy('due_at')->limit(3)->get(),
         ]);
     }
 }

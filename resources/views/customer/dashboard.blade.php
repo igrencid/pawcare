@@ -23,22 +23,27 @@
 @if($openAlerts > 0)
 <section class="panel v7-next v7-alert-summary"><div><h2>Pembaruan kondisi hewan</h2><p>{{ $openAlerts }} laporan perhatian masih ditindaklanjuti petugas.</p></div><a class="button" href="{{ route('customer.notifications.index') }}">Lihat notifikasi</a></section>
 @endif
+@if($pickupBookings->isNotEmpty())
+<section class="panel v7-next"><span class="eyebrow">Penjemputan</span><h2>Hewan siap dijemput</h2><p>Hubungi petugas untuk serah terima dan selesaikan pembayaran jika belum lunas.</p>
+@foreach($pickupBookings as $booking)<a class="list-row list-link" href="{{ route('customer.bookings.show',$booking) }}"><div class="grow"><strong>{{ $booking->pet->name }} · {{ $booking->service->name }}</strong><span>{{ $booking->ready_for_pickup_at->format('d M Y H:i') }} WIB</span></div><span class="text-link">Detail</span></a>@endforeach
+</section>
+@endif
 <div class="stats-grid">
     <article class="stat-card">
         <span>Hewan terdaftar</span>
-        <strong>{{ $pets->count() }}</strong>
+        <strong>{{ $petCount }}</strong>
         <a href="{{ route('customer.pets.index') }}">Kelola hewan →</a>
     </article>
 
     <article class="stat-card">
         <span>Booking tercatat</span>
-        <strong>{{ auth()->user()->bookings()->count() }}</strong>
+        <strong>{{ $bookingCount }}</strong>
         <a href="{{ route('customer.bookings.index') }}">Lihat booking →</a>
     </article>
 
     <article class="stat-card">
         <span>Pengingat grooming</span>
-        <strong>{{ $reminders->count() }}</strong>
+        <strong>{{ $reminderCount }}</strong>
         <a href="{{ route('customer.reminders.index') }}">Lihat pengingat →</a>
     </article>
 </div>

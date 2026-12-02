@@ -14,12 +14,17 @@ class BookingController extends Controller
 {
     public function index(Request $request)
     {
+        $state = $request->validate(['state'=>['nullable','in:active,pickup,completed,cancelled']])['state'] ?? null;
         return view('customer.bookings.index', [
             'bookings' => $request->user()
                 ->bookings()
                 ->with(['pet', 'service', 'schedule'])
-                ->latest()
-                ->paginate(10),
+                ->when($state==='active',fn($q)=>$q->whereIn('status',['pending','confirmed','checked_in','in_progress']))
+                ->when($state==='pickup',fn($q)=>$q->whereIn('status',['checked_in','in_progress'])->whereNotNull('ready_for_pickup_at'))
+                ->when($state==='completed',fn($q)=>$q->where('status','completed'))
+                ->when($state==='cancelled',fn($q)=>$q->whereIn('status',['cancelled','rejected']))
+                ->latest()->orderByDesc('id')
+                ->paginate(10)->withQueryString(),
         ]);
     }
 
