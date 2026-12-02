@@ -56,7 +56,7 @@ class Service extends Model
 
     public function getTypeLabelAttribute(): string
     {
-        return $this->type === 'pet_hotel' ? 'Pet Hotel' : 'Grooming';
+        return $this->isDayCare() ? 'Day Care' : ($this->type === 'pet_hotel' ? 'Pet Hotel' : 'Grooming');
     }
 
     public function isDayCare(): bool

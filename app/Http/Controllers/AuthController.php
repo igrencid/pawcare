@@ -78,7 +78,7 @@ class AuthController extends Controller
 
             return redirect()
                 ->route('login')
-                ->withErrors(['email' => 'Akun admin harus masuk melalui halaman login admin.'])
+                ->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])
                 ->onlyInput('email');
         }
 

@@ -25,6 +25,11 @@ class BookingController extends Controller
 
     public function create(Request $request)
     {
+        if ($request->has('service')) {
+            $id = $request->query('service');
+            abort_unless(is_string($id) && ctype_digit($id), 404);
+            Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])->findOrFail($id);
+        }
         $request->session()->put('booking_return', route('customer.bookings.create', ['service' => $request->query('service')]));
         return view('customer.bookings.create', [
             'services' => Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
@@ -43,7 +48,9 @@ class BookingController extends Controller
 
     public function store(Request $request, BookingAvailability $availability)
     {
+        $request->merge(['contact_phone' => $request->input('contact_phone', $request->user()->phone)]);
         $base = $request->validate([
+            'contact_phone' => ['required', 'string', 'regex:/^\+?[0-9][0-9 ()-]{7,24}$/', function ($attribute, $value, $fail) { if (strlen(preg_replace('/\D/', '', $value)) < 8 || strlen(preg_replace('/\D/', '', $value)) > 15) $fail('Masukkan nomor telepon yang valid.'); }],
             'pet_id' => ['required', 'integer'],
             'service_id' => ['required', 'integer'],
             'customer_note' => ['nullable', 'string', 'max:1500'],
@@ -137,6 +144,7 @@ class BookingController extends Controller
                     });
             }
 
+            \App\Models\User::whereKey($pet->user_id)->update(['phone' => $base['contact_phone']]);
             return $booking;
         }, 3);
 

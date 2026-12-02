@@ -106,14 +106,7 @@ class BookingController extends Controller
             'interval_days' => ['nullable', 'integer', 'between:1,365'],
         ]);
 
-        $allowed = [
-            'pending' => ['confirmed', 'cancelled', 'rejected'],
-            'confirmed' => ['checked_in', 'in_progress', 'completed', 'cancelled'],
-            'checked_in' => ['completed', 'cancelled'],
-            'in_progress' => ['completed', 'cancelled'],
-        ];
-
-        DB::transaction(function () use ($booking, $data, $allowed) {
+        DB::transaction(function () use ($booking, $data) {
             $locked = Booking::whereKey($booking->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -130,7 +123,7 @@ class BookingController extends Controller
             }
 
             abort_unless(
-                in_array($data['status'], $allowed[$locked->status] ?? [], true),
+                array_key_exists($data['status'], app(\App\Services\BookingWorkflow::class)->actions($locked)),
                 422,
                 'Perubahan status booking tidak valid. Muat ulang detail booking dan coba lagi.'
             );
@@ -213,7 +206,7 @@ class BookingController extends Controller
             );
 
             abort_unless(
-                $locked->payment_status !== 'paid',
+                $locked->payment_status === 'unpaid',
                 422,
                 'Booking ini sudah lunas.'
             );
@@ -250,6 +243,9 @@ class BookingController extends Controller
         return DB::transaction(function () use ($ids,$admin,$reason) {
             $bookings = Booking::whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get();
             if ($bookings->count() !== count($ids)) throw ValidationException::withMessages(['booking_ids'=>'Ada booking yang sudah diarsipkan. Muat ulang halaman.']);
+            if ($bookings->contains(fn ($booking) => in_array($booking->status, ['checked_in','in_progress'], true))) {
+                throw ValidationException::withMessages(['booking_ids'=>'Selesaikan serah terima hewan sebelum mengarsipkan layanan aktif.']);
+            }
             foreach ($bookings as $booking) {
                 $history = $booking->groomingHistory()->first();
                 if ($history) GroomingReminder::where('grooming_history_id',$history->id)->whereNull('cancelled_at')->get()->each(fn ($r)=>$r->update(['cancelled_at'=>now()]));

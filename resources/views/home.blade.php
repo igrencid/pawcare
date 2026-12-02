@@ -7,10 +7,10 @@
     <div class="hero-copy">
         <span class="eyebrow">PawCare · Smart Pet Care Management</span>
         <h1>Rawat dan titipkan hewan dengan lebih tenang.</h1>
-        <p>Pesan pet hotel atau grooming, simpan profil hewan, pantau pembaruan selama penitipan, lalu lihat riwayat dan jadwal perawatan berikutnya.</p>
+        <p>Pesan pet hotel, Day Care atau grooming, simpan profil hewan, pantau pembaruan selama penitipan, lalu lihat riwayat dan jadwal perawatan berikutnya.</p>
         <div class="hero-actions">
             <a class="button" href="{{ route('services.index') }}">Pilih layanan</a>
-            <a class="button button-quiet" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.bookings.index')) : route('login') }}">Booking saya</a>
+            <a class="button button-quiet" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.bookings.index')) : route('login') }}">{{ auth()->guest() ? 'Masuk untuk booking' : (auth()->user()->isAdmin() ? 'Panel pengelola' : 'Booking saya') }}</a>
         </div>
         <div class="hero-note"><span class="dot"></span> Data dan jadwal tersimpan dalam satu akun.</div>
     </div>
@@ -25,9 +25,9 @@
         <p>PawCare menghubungkan kebutuhan pelanggan dengan pekerjaan harian pengelola.</p>
     </div>
     <div class="feature-grid">
-        <article class="feature-card"><div class="feature-icon">⌂</div><h3>Booking terpusat</h3><p>Pilih layanan dan jadwal yang tersedia. Status booking bisa dipantau tanpa mencari percakapan lama.</p></article>
-        <article class="feature-card"><div class="feature-icon">◉</div><h3>Monitoring penitipan</h3><p>Lihat pembaruan kondisi, aktivitas, waktu makan, dan foto yang dicatat petugas.</p></article>
-        <article class="feature-card"><div class="feature-icon">↻</div><h3>Riwayat & pengingat</h3><p>Riwayat grooming tersimpan per hewan. Pengingat berikutnya dihitung dari layanan yang selesai.</p></article>
+        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="home"/></div><h3>Booking terpusat</h3><p>Pilih layanan dan jadwal yang tersedia. Status booking bisa dipantau tanpa mencari percakapan lama.</p></article>
+        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="eye"/></div><h3>Monitoring penitipan</h3><p>Lihat pembaruan kondisi, aktivitas, waktu makan, dan foto yang dicatat petugas. Hubungi pengelola jika ada kondisi yang perlu perhatian.</p></article>
+        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="refresh"/></div><h3>Riwayat & pengingat</h3><p>Riwayat grooming tersimpan per hewan. Pengingat berikutnya dihitung dari layanan yang selesai.</p></article>
     </div>
 </section>
 
@@ -38,7 +38,7 @@
     </div>
 
     <div class="service-grid service-grid-static">
-        @foreach(['pet_hotel'=>['Pet Hotel','Penitipan kucing sesuai tanggal menginap.','hotel-standard.svg'],'grooming'=>['Grooming','Perawatan kucing sesuai paket dan jadwal.','grooming-bath.svg']] as $type=>$info)
+        @foreach(['pet_hotel'=>['Pet Hotel','Penitipan hewan sesuai paket, jenis hewan dan jadwal.','hotel-standard.svg'],'grooming'=>['Grooming','Perawatan hewan sesuai persyaratan paket dan jadwal.','grooming-bath.svg']] as $type=>$info)
         <article class="service-card service-card-static"><img class="service-card-image" src="{{ asset('images/services/'.$info[2]) }}" alt="" loading="lazy"><div class="service-card-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p><a class="button" href="{{ route('services.index',['type'=>$type]) }}">Lihat paket</a></div></article>
         @endforeach
     </div>

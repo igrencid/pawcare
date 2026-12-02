@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/internal/pawcare-reminders', \App\Http\Controllers\ReminderCronController::class)->name('internal.pawcare-reminders');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/informasi/{page}', [\App\Http\Controllers\InfoController::class, 'show'])->name('info.show');
 Route::get('/layanan', [HomeController::class, 'services'])->name('services.index');
 
 Route::middleware('guest')->group(function () {

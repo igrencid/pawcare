@@ -15,6 +15,8 @@ class DashboardController extends Controller
         $actionableBookings = Booking::where('status', 'confirmed')->with(['pet', 'customer', 'service'])->oldest()->take(8)->get();
 
         return view('admin.dashboard', [
+            'awaitingPayment' => Booking::where('status', 'pending')->count(),
+            'inService' => Booking::whereIn('status', ['checked_in','in_progress'])->with(['pet','customer','service'])->orderBy('updated_at')->get(),
             'todayBookings' => Booking::whereDate('created_at', today())->count(),
             'stayingPets' => Booking::where('status', 'checked_in')->with(['pet', 'customer', 'service'])->latest()->get(),
             'pendingBookings' => $actionableBookings,

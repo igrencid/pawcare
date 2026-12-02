@@ -4,11 +4,13 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'PawCare') · PawCare</title>
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.0">
 </head>
-<body class="{{ auth()->check() && auth()->user()->isAdmin() ? 'admin-shell' : '' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
+<a class="v7-skip" href="#main-content">Lewati ke konten</a>
 <header class="topbar"><div class="container nav-wrap">
     <a class="brand" href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif><img class="brand-mark" src="{{ asset('images/pawcare-mark.svg') }}" alt=""><span>PawCare<small>Pet Hotel & Grooming</small></span></a>
-    <button class="menu-button" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka menu" onclick="const nav=document.getElementById('primary-navigation');const isOpen=nav.classList.toggle('open');this.setAttribute('aria-expanded',isOpen);this.setAttribute('aria-label',isOpen?'Tutup menu':'Buka menu')">☰</button>
+    <button class="menu-button" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka menu" onclick="const nav=document.getElementById('primary-navigation');const isOpen=nav.classList.toggle('open');this.setAttribute('aria-expanded',isOpen);this.setAttribute('aria-label',isOpen?'Tutup menu':'Buka menu')"><x-v7-icon name="menu"/></button>
     <nav class="nav-links" id="primary-navigation" aria-label="Navigasi utama">
         <a href="{{ route('services.index') }}" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a>
         @auth
@@ -32,7 +34,7 @@
         @endauth
     </nav>
 </div></header>
-<main class="container page-content">
+<main id="main-content" class="container page-content">
     @php
         $breadcrumbs = match (true) {
             request()->routeIs('services.index') => [['Beranda', route('home')], ['Layanan', null]],
@@ -70,11 +72,11 @@
             @endforeach
         </nav>
     @endif
-    @if(session('success'))<div class="flash flash-success">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="flash flash-error">{{ session('error') }}</div>@endif
-    @if($errors->any())<div class="flash flash-error"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    @if(session('success'))<div class="flash flash-success" role="status">{{ session('success') }}</div>@endif
+    @if(session('error'))<div class="flash flash-error" role="alert">{{ session('error') }}</div>@endif
+    @if($errors->any())<div class="flash flash-error" role="alert"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     @yield('content')
 </main>
-<footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><span>Booking, monitoring, dan pengingat perawatan dalam satu tempat.</span></div></footer>
+<footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><nav aria-label="Informasi PawCare" class="v7-footer-links"><a href="{{ route('info.show', 'faq') }}">FAQ</a><a href="{{ route('info.show', 'kontak') }}">Kontak</a><a href="{{ route('info.show', 'privasi') }}">Privasi</a><a href="{{ route('info.show', 'ketentuan') }}">Ketentuan</a></nav></div></footer>
 @stack('scripts')
 </body></html>

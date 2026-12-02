@@ -82,7 +82,7 @@ class Booking extends Model
     {
         if ($this->isDayCare()) return $this->scheduled_at->format('d M Y H:i').' – '.$this->reserved_until?->format('H:i').' WIB';
         if ($this->check_in && $this->check_out) return $this->check_in->format('d M Y').' – '.$this->check_out->format('d M Y');
-        return $this->scheduled_at?->format('d M Y H:i').' WIB';
+        return $this->scheduled_at ? $this->scheduled_at->format('d M Y H:i').' WIB' : 'Jadwal belum tercatat';
     }
 
     public function activeForCapacity(): bool
@@ -112,7 +112,7 @@ class Booking extends Model
         return [
             'pending' => 'Menunggu Konfirmasi',
             'confirmed' => 'Dikonfirmasi',
-            'checked_in' => 'Sedang Menginap',
+            'checked_in' => $this->isDayCare() ? 'Sedang Dititipkan' : 'Sedang Menginap',
             'in_progress' => 'Sedang Diproses',
             'completed' => 'Selesai',
             'cancelled' => 'Dibatalkan',

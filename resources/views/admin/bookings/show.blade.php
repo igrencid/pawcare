@@ -15,23 +15,17 @@
         'rejected' => 'admin-booking-status-cancelled',
     ];
     $isHotel = $booking->service->type === 'pet_hotel';
-    $actions = [
-        'pending' => ['confirmed' => 'Konfirmasi booking', 'cancelled' => 'Batalkan booking', 'rejected' => 'Tolak booking'],
-        'confirmed' => ['checked_in' => 'Mulai penitipan', 'in_progress' => 'Mulai layanan', 'completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
-        'checked_in' => ['completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
-        'in_progress' => ['completed' => 'Tandai selesai', 'cancelled' => 'Batalkan booking'],
-    ];
-    $availableActions = $actions[$booking->status] ?? [];
+    $availableActions = app(\App\Services\BookingWorkflow::class)->actions($booking);
     $steps = $isHotel
         ? [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi'],
-            ['key' => 'confirmed', 'title' => 'Dikonfirmasi otomatis'],
+            ['key' => 'confirmed', 'title' => 'Terkonfirmasi'],
             ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap'],
             ['key' => 'completed', 'title' => 'Selesai'],
         ]
         : [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi'],
-            ['key' => 'confirmed', 'title' => 'Dikonfirmasi otomatis'],
+            ['key' => 'confirmed', 'title' => 'Terkonfirmasi'],
             ['key' => 'in_progress', 'title' => 'Sedang diproses'],
             ['key' => 'completed', 'title' => 'Selesai'],
         ];
@@ -94,6 +88,13 @@
                 </section>
             @endif
 
+            <section class="admin-booking-card">
+                <h2>Pembayaran</h2><p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : ($booking->payment_method === 'midtrans' ? 'Midtrans' : 'Belum tercatat') }} · Status: {{ $booking->payment_status }}</p>
+                @if($booking->payment_method === 'pay_at_store' && $booking->payment_status === 'unpaid' && !in_array($booking->status,['cancelled','rejected'],true))
+                    <form method="post" action="{{ route('admin.bookings.payment.cash',$booking) }}" onsubmit="return confirm('Pastikan uang sudah diterima sebelum menandai lunas.')">@csrf @method('PATCH')<button class="button" type="submit">Catat pembayaran diterima</button></form>
+                @endif
+                @if(in_array($booking->status,['checked_in','in_progress'],true) && $booking->payment_status !== 'paid')<p>Selesaikan pembayaran sebelum menutup layanan. Jika transaksi bermasalah, periksa dengan pengelola.</p>@endif
+            </section>
             @if($availableActions)
                 <section class="admin-booking-card">
                     <h2>Kelola status</h2>

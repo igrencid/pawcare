@@ -6,7 +6,7 @@
 <section class="welcome-row">
     <div>
         <span class="eyebrow">Ruang pelanggan</span>
-        <h1>Hai, {{ explode(' ', auth()->user()->name)[0] }} 👋</h1>
+        <h1>Hai, {{ explode(' ', auth()->user()->name)[0] }}</h1>
         <p>Kelola profil hewan dan pantau semua layanan PawCare dari sini.</p>
     </div>
 
@@ -15,6 +15,11 @@
     </a>
 </section>
 
+@if($pets->isEmpty())
+<div class="panel v7-next"><h2>Langkah pertama: tambahkan hewan</h2><p>Lengkapi profil agar layanan yang sesuai dapat dipilih.</p><a class="button" href="{{ route('customer.pets.create') }}">Tambah hewan</a></div>
+@else
+<div class="panel v7-next"><h2>Reservasi dan perawatan</h2><p>Periksa status pembayaran, jadwal kedatangan, dan pembaruan layanan dari detail booking.</p><a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Buka booking saya</a></div>
+@endif
 <div class="stats-grid">
     <article class="stat-card">
         <span>Hewan terdaftar</span>
@@ -48,7 +53,7 @@
         @forelse ($pets as $pet)
             <div class="list-row">
                 <div class="avatar">
-                    {{ $pet->species === 'Kucing' ? '🐈' : '🐾' }}
+                    <x-v7-icon name="paw"/>
                 </div>
                 <div class="grow">
                     <strong>{{ $pet->name }}</strong>
@@ -129,9 +134,7 @@
                         <td>{{ $booking->service->name }}</td>
                         <td>{{ $booking->pet->name }}</td>
                         <td>
-                            {{ $booking->service->type === 'pet_hotel'
-                                ? $booking->check_in?->format('d M Y').' – '.$booking->check_out?->format('d M Y')
-                                : $booking->scheduled_at?->format('d M Y H:i') }}
+                            {{ $booking->schedule_label }}
                         </td>
                         <td>
                             <span class="status status-{{ $booking->status }}">
