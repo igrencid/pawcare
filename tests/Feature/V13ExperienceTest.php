@@ -1,0 +1,23 @@
+<?php
+namespace Tests\Feature;
+use Tests\TestCase;
+use App\Models\Service;
+use App\Services\BusinessSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+class V13ExperienceTest extends TestCase {
+ use RefreshDatabase;
+ public function test_home_prices_and_category_filters_use_active_catalog():void {
+  foreach ([['Hotel QA','pet_hotel',150000,true],['Day Care QA','pet_hotel',75000,true],['Mandi QA','grooming',50000,true],['Hidden QA','grooming',1000,false]] as [$name,$type,$price,$active]) {
+   Service::create(['name'=>$name,'type'=>$type,'price'=>$price,'capacity'=>2,'duration_minutes'=>60,'is_active'=>$active]);
+  }
+  $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-static.svg')->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000');
+  $this->get(route('services.index',['type'=>'day_care']))->assertOk()->assertSee('Day Care QA')->assertDontSee('Hotel QA')->assertDontSee('Mandi QA');
+  $this->get(route('services.index',['type'=>'pet_hotel']))->assertOk()->assertSee('Hotel QA')->assertDontSee('Day Care QA');
+ }
+ public function test_whatsapp_normalization():void {
+  $this->assertSame('https://wa.me/6285813295317',BusinessSettings::whatsappUrl('085813295317'));
+  $this->assertSame('https://wa.me/6285813295317',BusinessSettings::whatsappUrl('+62 858-1329-5317'));
+  $this->assertNull(BusinessSettings::whatsappUrl(null));
+  $this->assertNull(BusinessSettings::whatsappUrl('123'));
+ }
+}

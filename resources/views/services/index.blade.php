@@ -56,7 +56,7 @@
     <div>
         <span class="eyebrow">Katalog</span>
         <h1>Layanan PawCare</h1>
-        <p>Tarif dan ketersediaan mengikuti pengaturan pengelola.</p>
+        <p>Bandingkan harga dan isi paket. Kamu bisa melihat layanan tanpa masuk; masuk atau daftar saat siap memesan.</p>
     </div>
 
     <a class="button button-quiet" href="{{ route('home') }}">
@@ -64,7 +64,7 @@
     </a>
 </div>
 
-<nav class="hero-actions v10-category-tabs" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" @if(request('type')==='pet_hotel') aria-current="page" @endif>Pet Hotel & Day Care</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
+<nav class="hero-actions v10-category-tabs" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" @if(request('type')==='pet_hotel') aria-current="page" @endif>Pet Hotel</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'day_care']) }}" @if(request('type')==='day_care') aria-current="page" @endif>Day Care (tanpa menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
 <div class="service-grid service-catalog-grid">
     @forelse ($services as $service)
         <article class="service-card service-catalog-card">
@@ -102,7 +102,7 @@
                     </a>
                 @elseif (! auth()->check())
                     <a class="button button-small" href="{{ route('customer.bookings.create',['service'=>$service->id]) }}">
-                        Masuk untuk booking →
+                        Masuk untuk memesan →
                     </a>
                 @endif
             </div>

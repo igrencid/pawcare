@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/v10.css?v={{ filemtime(public_path('css/v10.css')) }}">
     <link rel="stylesheet" href="/css/v11.css?v={{ filemtime(public_path('css/v11.css')) }}">
     <link rel="stylesheet" href="/css/v12.css?v={{ filemtime(public_path('css/v12.css')) }}">
+    <link rel="stylesheet" href="/css/v13.css?v={{ filemtime(public_path('css/v13.css')) }}">
     <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle,.v11-desktop-toggle{display:none!important}</style></noscript>
 </head>
 @php

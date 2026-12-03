@@ -19,6 +19,18 @@
     @endforeach
 </div>
 <p class="v12-report-note">Nilai lunas bukan pendapatan neto atau laporan akuntansi. Refund dan biaya provider harus direkonsiliasi terpisah.</p>
+<div class="v13-report-insights">
+<section class="panel"><h2>Booking per hari</h2><p class="muted">Tanggal dibuat · seluruh status. Hari tanpa booking tidak ditampilkan.</p><div class="v13-chart-scroll" role="region" aria-label="Jumlah booking per hari" tabindex="0">
+@php
+    $dailyMax = max(1, (int)$daily->max('total'));
+@endphp
+@forelse($daily as $day)<div class="v13-bar-row"><span>{{ \Illuminate\Support\Carbon::parse($day->day)->format('d/m/Y') }}</span><div class="v13-bar-track" aria-hidden="true"><div style="width:{{ 100 * $day->total / $dailyMax }}%"></div></div><strong>{{ $day->total }}</strong></div>@empty<p>Belum ada booking pada periode ini.</p>@endforelse</div></section>
+<section class="panel"><h2>Layanan paling sering dipesan</h2><p class="muted">Lima paket dengan jumlah booking tertinggi, seluruh status.</p>
+@php
+    $popularMax = max(1, (int)$popular->max('total'));
+@endphp
+@forelse($popular as $item)<div class="v13-popular-row"><div><strong>{{ $item->service?->name ?? 'Layanan tidak tersedia' }}</strong><span>{{ $item->total }} booking</span></div><div class="v13-bar-track" aria-hidden="true"><div style="width:{{ 100 * $item->total / $popularMax }}%"></div></div></div>@empty<p>Belum ada data layanan.</p>@endforelse
+</section></div>
 <div class="v12-section-head">
     <h2>Rincian booking</h2>
     <div class="v9-no-print hero-actions">

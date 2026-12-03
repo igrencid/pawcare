@@ -12,6 +12,7 @@
 @elseif($page==='kontak')
 @if(config('pawcare_business.contact_email'))<p>Email: {{ config('pawcare_business.contact_email') }}</p>@endif
 @if(config('pawcare_business.contact_phone'))<p>Telepon: {{ config('pawcare_business.contact_phone') }}</p>@endif
+@if($wa = \App\Services\BusinessSettings::whatsappUrl(config('pawcare_business.contact_phone')))<p><a class="button" href="{{ $wa }}" target="_blank" rel="noopener noreferrer">Hubungi WhatsApp</a></p>@endif
 @if(config('pawcare_business.address'))<p>Alamat: {{ config('pawcare_business.address') }}</p>@endif
 @if(!config('pawcare_business.contact_email') && !config('pawcare_business.contact_phone'))<p>Informasi kontak resmi belum dipublikasikan oleh pengelola.</p>@endif
 <p>Jam reservasi Day Care dan grooming: {{ config('booking.opening') }}–{{ config('booking.closing') }} WIB. Ketersediaan mengikuti jadwal.</p>

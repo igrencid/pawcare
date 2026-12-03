@@ -11,8 +11,11 @@
         <p>Reservasi, perkembangan hewan dan jadwal perawatan dalam satu tempat.</p>
         <div class="hero-actions"><a class="button" href="{{ route('customer.bookings.create') }}"><x-v7-icon name="calendar"/>Buat reservasi</a><a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Reservasi saya</a></div>
     </div>
-    <div class="v11-welcome-art" aria-hidden="true"><img src="{{ asset('images/pawcare-reminders.svg') }}" alt="" width="640" height="420"></div>
+    <div class="v13-account-help"><strong>Butuh bantuan?</strong><a class="text-link" href="{{ route('info.show', 'kontak') }}">Hubungi PawCare</a></div>
 </section>
+@if($bookingCount === 0)
+<section class="panel v13-first"><h2>Mulai perawatan pertama</h2><p>Tambahkan profil hewan, pilih paket, lalu tentukan jadwal.</p><a class="button" href="{{ $petCount ? route('services.index') : route('customer.pets.create') }}">{{ $petCount ? 'Pilih layanan' : 'Tambah hewan' }}</a></section>
+@endif
 @if($openAlerts > 0)
 <section class="panel v7-next v7-alert-summary"><div><h2>Pembaruan kondisi hewan</h2><p>{{ $openAlerts }} laporan perhatian masih ditindaklanjuti petugas.</p></div><a class="button" href="{{ route('customer.notifications.index') }}">Lihat notifikasi</a></section>
 @endif
@@ -20,6 +23,12 @@
 <section class="panel v7-next"><span class="eyebrow">Penjemputan</span><h2>Hewan siap dijemput</h2><p>Hubungi petugas untuk serah terima dan selesaikan pembayaran jika belum lunas.</p>
 @foreach($pickupBookings as $booking)<a class="list-row list-link" href="{{ route('customer.bookings.show',$booking) }}"><div class="grow"><strong>{{ $booking->pet->name }} · {{ $booking->service->name }}</strong><span>{{ $booking->ready_for_pickup_at->format('d M Y H:i') }} WIB</span></div><span class="text-link">Detail</span></a>@endforeach
 </section>
+@endif
+@if($latestMonitoring)
+<section class="panel v13-first"><h2>Perkembangan terbaru {{ $latestMonitoring->booking->pet->name }}</h2><p><strong>{{ $latestMonitoring->severity_label }}</strong> · {{ $latestMonitoring->recorded_at?->format('d M Y, H:i') }} WIB</p><p>{{ \Illuminate\Support\Str::limit($latestMonitoring->condition ?? '', 180) }}</p><a class="text-link" href="{{ route('customer.bookings.show',$latestMonitoring->booking) }}">Lihat catatan perawatan</a></section>
+@endif
+@if($paymentDue->isNotEmpty())
+<section class="panel v13-first"><h2>Pembayaran yang perlu diperiksa</h2>@foreach($paymentDue as $due)<a class="list-row list-link" href="{{ route('customer.bookings.show',$due) }}"><div class="grow"><strong>{{ $due->pet->name }} · {{ $due->service->name }}</strong><span>{{ $due->payment_method === 'pay_at_store' ? 'Bayar di tempat' : 'Pembayaran online' }} · Rp {{ number_format($due->total_price,0,',','.') }}</span></div><span class="text-link">Detail</span></a>@endforeach</section>
 @endif
 <div class="v11-overview">
     <section class="panel v11-summary"><div class="v11-card-title"><x-v7-icon name="calendar"/><h2>Reservasi aktif</h2></div>

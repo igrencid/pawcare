@@ -19,6 +19,13 @@ async function visit(page,url,engine,width,role,axe){
     assert.equal(await styles.count(),1,`V10 CSS missing: ${url}`);
     await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--pc-primary').trim()==='#285f4d');
   }
+  if(role==='public' && url==='/'){
+    await page.locator('#fasilitas img').scrollIntoViewIfNeeded();
+    await page.locator('#fasilitas img').waitFor({state:'visible'});
+    assert.equal(await page.locator('.v13-service').count(),3);
+    await page.waitForFunction(()=>{const i=document.querySelector('#fasilitas img');return i && i.complete && i.naturalWidth>0;});
+    assert(await page.getByRole('link',{name:'Lihat layanan dan harga',exact:true}).isVisible());
+  }
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert(overflow<=2,`Page overflow ${overflow}px: ${engine} ${width} ${url}`);
   if(url!=='/admin/masuk'&&role!=='public'){
