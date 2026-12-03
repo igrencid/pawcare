@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/css/v11.css?v={{ filemtime(public_path('css/v11.css')) }}">
     <link rel="stylesheet" href="/css/v12.css?v={{ filemtime(public_path('css/v12.css')) }}">
     <link rel="stylesheet" href="/css/v13.css?v={{ filemtime(public_path('css/v13.css')) }}">
+    <link rel="stylesheet" href="/css/v14.css?v={{ filemtime(public_path('css/v14.css')) }}">
     <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle,.v11-desktop-toggle{display:none!important}</style></noscript>
 </head>
 @php
@@ -26,7 +27,7 @@
         'Akun pelanggan' => [['customer.dashboard','customer.dashboard','grid','Dashboard'],['customer.bookings.index','customer.bookings.*','calendar','Reservasi saya'],['customer.pets.index','customer.pets.*','paw','Hewan saya'],['customer.reminders.index','customer.reminders.*','clock','Pengingat'],['customer.notifications.index','customer.notifications.*','bell','Notifikasi'],['customer.history.index','customer.history.*','refresh','Riwayat layanan']],
     ];
 @endphp
-<body class="{{ $v10Portal ? ($v10Admin ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }} v10-shell v11-shell v12-shell" data-workspace="{{ $v10Admin ? 'admin' : 'customer' }}">
+<body class="{{ $v10Portal ? ($v10Admin ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }} v10-shell v11-shell v12-shell v14-shell" data-workspace="{{ $v10Admin ? 'admin' : 'customer' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
 <header class="topbar v10-topbar"><div class="container nav-wrap">
     @if($v10Portal)
@@ -79,15 +80,15 @@
             request()->routeIs('customer.pets.create') => [['Dashboard', route('customer.dashboard')], ['Data hewan', route('customer.pets.index')], ['Tambah hewan', null]],
             request()->routeIs('customer.pets.edit') => [['Dashboard', route('customer.dashboard')], ['Data hewan', route('customer.pets.index')], ['Ubah data', null]],
             request()->routeIs('customer.pets.index') => [['Dashboard', route('customer.dashboard')], ['Data hewan', null]],
-            request()->routeIs('customer.bookings.create') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Buat booking', null]],
-            request()->routeIs('customer.bookings.show') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Detail booking', null]],
-            request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Booking saya', null]],
+            request()->routeIs('customer.bookings.create') => [['Dashboard', route('customer.dashboard')], ['Reservasi saya', route('customer.bookings.index')], ['Buat reservasi', null]],
+            request()->routeIs('customer.bookings.show') => [['Dashboard', route('customer.dashboard')], ['Reservasi saya', route('customer.bookings.index')], ['Detail reservasi', null]],
+            request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Reservasi saya', null]],
             request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat layanan', null]],
             request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
             request()->routeIs('admin.reports') => [['Dashboard admin', route('admin.dashboard')], ['Laporan', null]],
             request()->routeIs('admin.business.*') => [['Dashboard admin', route('admin.dashboard')], ['Pengaturan bisnis', null]],
             request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
-            request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail booking', null]],
+            request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail reservasi', null]],
             request()->routeIs('admin.bookings.index') => [['Dashboard admin', route('admin.dashboard')], ['Booking', null]],
             request()->routeIs('admin.services.create') => [['Dashboard admin', route('admin.dashboard')], ['Layanan', route('admin.services.index')], ['Tambah layanan', null]],
             request()->routeIs('admin.services.edit') => [['Dashboard admin', route('admin.dashboard')], ['Layanan', route('admin.services.index')], ['Ubah layanan', null]],
@@ -100,7 +101,7 @@
             request()->routeIs('admin.payments.index') => [['Dashboard admin', route('admin.dashboard')], ['Pembayaran', null]],
             request()->routeIs('admin.bookings.archive') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Arsip', null]],
             request()->routeIs('customer.notifications.index') => [['Dashboard', route('customer.dashboard')], ['Notifikasi', null]],
-            request()->routeIs('customer.bookings.payment') => [['Dashboard', route('customer.dashboard')], ['Booking saya', route('customer.bookings.index')], ['Pembayaran', null]],
+            request()->routeIs('customer.bookings.payment') => [['Dashboard', route('customer.dashboard')], ['Reservasi saya', route('customer.bookings.index')], ['Pembayaran', null]],
             default => [],
         };
     @endphp
@@ -122,5 +123,6 @@
 <script src="/js/v10.js?v={{ filemtime(public_path('js/v10.js')) }}" defer></script>
 <script src="/js/v11.js?v={{ filemtime(public_path('js/v11.js')) }}" defer></script>
 <script src="/js/v9.js?v={{ filemtime(public_path('js/v9.js')) }}" defer></script>
+<script src="/js/v14.js?v={{ filemtime(public_path('js/v14.js')) }}" defer></script>
 @stack('scripts')
 </body></html>

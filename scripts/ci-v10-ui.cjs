@@ -5,9 +5,10 @@ const fs=require('node:fs');
 const root='http://127.0.0.1:8080';
 const output='artifacts/browser';
 const booking=fs.readFileSync('/tmp/pawcare-ci-booking-id','utf8').trim();
-const publicPages=['/','/layanan','/masuk','/daftar','/lupa-kata-sandi','/admin/masuk','/informasi/faq','/informasi/kontak','/informasi/privasi','/informasi/ketentuan'];
-const adminPages=['/admin/dashboard','/admin/booking',`/admin/booking/${booking}`,'/admin/booking/arsip','/admin/pembayaran','/admin/health-alert','/admin/layanan','/admin/layanan/create','/admin/pelanggan','/admin/pengelola','/admin/laporan','/admin/pengaturan-bisnis'];
-const customerPages=['/','/pelanggan/dashboard','/pelanggan/hewan','/pelanggan/hewan/create','/pelanggan/booking','/pelanggan/booking/buat',`/pelanggan/booking/${booking}`,`/pelanggan/booking/${booking}/pembayaran`,'/pelanggan/notifikasi','/pelanggan/pengingat','/pelanggan/riwayat-layanan'];
+const ids=JSON.parse(fs.readFileSync('/tmp/pawcare-ci-ui-ids.json','utf8'));
+const publicPages=['/','/layanan','/masuk','/daftar','/lupa-kata-sandi','/atur-kata-sandi/qa-token','/admin/masuk','/informasi/faq','/informasi/kontak','/informasi/privasi','/informasi/ketentuan'];
+const adminPages=['/admin/dashboard','/admin/booking',`/admin/booking/${booking}`,'/admin/booking/arsip','/admin/pembayaran','/admin/health-alert','/admin/layanan','/admin/layanan/create',`/admin/layanan/${ids.service}/edit`,'/admin/pelanggan',`/admin/pelanggan/${ids.customer}`,'/admin/pengiriman-email','/admin/pengelola','/admin/laporan','/admin/pengaturan-bisnis'];
+const customerPages=['/','/pelanggan/dashboard','/pelanggan/hewan','/pelanggan/hewan/create',`/pelanggan/hewan/${ids.pet}/edit`,'/pelanggan/booking','/pelanggan/booking/buat',`/pelanggan/booking/${booking}`,`/pelanggan/booking/${booking}/pembayaran`,'/pelanggan/notifikasi','/pelanggan/pengingat','/pelanggan/riwayat-layanan'];
 const findings=[];
 async function visit(page,url,engine,width,role,axe){
   const response=await page.goto(root+url,{waitUntil:'domcontentloaded'});
@@ -26,6 +27,7 @@ async function visit(page,url,engine,width,role,axe){
     await page.waitForFunction(()=>{const i=document.querySelector('#fasilitas img');return i && i.complete && i.naturalWidth>0;});
     assert(await page.getByRole('link',{name:'Lihat layanan dan harga',exact:true}).isVisible());
   }
+  assert.equal(await page.locator('link[href*="v14.css"]').count(),1,`V14 stylesheet missing: ${url}`);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert(overflow<=2,`Page overflow ${overflow}px: ${engine} ${width} ${url}`);
   if(url!=='/admin/masuk'&&role!=='public'){

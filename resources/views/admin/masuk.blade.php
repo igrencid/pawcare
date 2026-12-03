@@ -141,8 +141,8 @@
         :focus-visible { outline: 3px solid #23694d; outline-offset: 3px; }
         @media(max-width:480px){body{padding:16px}.brand{margin-bottom:16px}.tag{letter-spacing:0;text-transform:none}}
     </style>
-</head>
-<body>
+<link rel="stylesheet" href="{{ asset('css/v14.css') }}"></head>
+<body class="v14-admin-login">
     <main class="box">
         <a class="brand" href="{{ route('home') }}">
             <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -212,5 +212,5 @@
             <a href="{{ route('login') }}">← Masuk sebagai pelanggan</a>
         </p>
     </main>
-</body>
+<script src="{{ asset('js/v14.js') }}" defer></script></body>
 </html>

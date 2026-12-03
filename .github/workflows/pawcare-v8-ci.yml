@@ -1,7 +1,7 @@
-name: PawCare V13 CI
+name: PawCare V14 CI
 on:
   push:
-    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*']
+    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -77,6 +77,7 @@ jobs:
           /tmp/pawcare-browser/node_modules/.bin/playwright install --with-deps chromium firefox webkit
           NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-browser.cjs
           NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-v10-ui.cjs
+          NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-v14-motion.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

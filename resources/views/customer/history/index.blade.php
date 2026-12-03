@@ -11,7 +11,7 @@
     @forelse($bookings as $booking)
         <article class="panel">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-                <div><span class="eyebrow">{{ $booking->service->type === 'pet_hotel' ? 'Pet Hotel' : 'Grooming' }} · PC-{{ str_pad($booking->id,5,'0',STR_PAD_LEFT) }}</span><h2>{{ $booking->service->name }}</h2><p>{{ $booking->pet?->name ?? 'Profil hewan tidak tersedia' }}</p></div>
+                <div><span class="eyebrow">{{ $booking->service->type_label }} · PC-{{ str_pad($booking->id,5,'0',STR_PAD_LEFT) }}</span><h2>{{ $booking->service->name }}</h2><p>{{ $booking->pet?->name ?? 'Profil hewan tidak tersedia' }}</p></div>
                 <span class="status status-completed">Selesai</span>
             </div>
             <dl class="details">

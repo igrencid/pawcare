@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Early Health Alert')
 @section('content')
-<div class="page-heading"><div><span class="eyebrow">Operasional</span><h1>Early Health Alert</h1><p>Tinjau pengamatan dan dokumentasikan tindak lanjut. Hubungi pemilik dan dokter hewan langsung jika mendesak.</p></div></div>
+<div class="page-heading"><div><span class="eyebrow">Operasional</span><h1>Peringatan kondisi hewan</h1><p>Tinjau pengamatan dan dokumentasikan tindak lanjut. Hubungi pemilik dan dokter hewan langsung jika mendesak.</p></div></div>
 <div class="v7-health-tabs"><a class="button {{ $filter === 'open' ? '' : 'button-secondary' }}" href="{{ route('admin.health.index') }}">Perlu tindak lanjut</a><a class="button {{ $filter === 'resolved' ? '' : 'button-secondary' }}" href="{{ route('admin.health.index',['state'=>'resolved']) }}">Riwayat tindak lanjut</a></div>
 <div class="v7-health-list">
 @forelse($alerts as $update)

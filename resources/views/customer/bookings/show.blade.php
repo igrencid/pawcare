@@ -22,7 +22,7 @@
         ? [
             ['key' => 'pending', 'title' => 'Menunggu konfirmasi', 'description' => 'Booking sedang menunggu pemeriksaan.'],
             ['key' => 'confirmed', 'title' => 'Dikonfirmasi', 'description' => 'Reservasi telah dikonfirmasi.'],
-            ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap', 'description' => 'Hewan sudah diterima di pet hotel.'],
+            ['key' => 'checked_in', 'title' => $booking->isDayCare() ? 'Sedang dititipkan' : 'Sedang menginap', 'description' => 'Hewan sudah diterima oleh petugas.'],
             ['key' => 'completed', 'title' => 'Selesai', 'description' => 'Masa penitipan sudah selesai.'],
         ]
         : [
@@ -51,7 +51,7 @@
             </div>
             <p>Dibuat {{ $booking->created_at->format('d M Y, H:i') }} untuk {{ $booking->pet->name }}</p>
         </div>
-        <a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Kembali ke booking saya</a>
+        <a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Kembali ke reservasi saya</a>
     </header>
 
 
@@ -69,7 +69,7 @@
 
 @if($booking->status !== 'cancelled' && $booking->status !== 'rejected')
                 <section class="booking-detail-card">
-                    <h2>Progres booking</h2>
+                    <h2>Progres reservasi</h2>
                     <ol class="booking-detail-steps">
 
 @foreach($steps as $index => $step)
