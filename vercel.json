@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "v8-release": false,
-      "v9-release": false
+      "v9-release": false,
+      "v10-release": false
     }
   }
 }

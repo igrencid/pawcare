@@ -14,13 +14,13 @@
     <p>{{ $booking->service->name }} untuk {{ $booking->pet->name }}</p>
 
     @if($paymentError)
-        <p role="alert">{{ $paymentError }}</p>
+        <p class="flash flash-error" role="alert">{{ $paymentError }}</p>
     @elseif(in_array($booking->status, ['cancelled','rejected'], true))
         <p>Booking tidak aktif. @if($booking->payment_status === 'paid')Hubungi pengelola untuk pengembalian dana.@endif</p>
     @elseif(in_array($booking->payment_status,['refunded','partially_refunded'],true))
         <p>Pengembalian dana tercatat. Hubungi petugas untuk rincian.</p>
     @elseif($booking->payment_status === 'paid')
-        <p>Pembayaran terverifikasi. Status booking: {{ $booking->status_label }}.</p>
+        <p class="flash flash-success" role="status">Pembayaran terverifikasi. Status booking: {{ $booking->status_label }}.</p>
     @elseif($booking->payment_method === 'pay_at_store')
         <p>
             Booking tercatat. Silakan bayar langsung di toko PawCare.

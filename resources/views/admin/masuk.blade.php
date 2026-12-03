@@ -6,16 +6,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Masuk Pengelola · PawCare</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-
     <style>
         :root {
-            --g: #2b7355;
+            --g: #285f4d;
             --g-dark: #1f3a30;
-            --muted: #6b7a72;
-            --line: #e8ece9;
+            --muted: #53655c;
+            --line: #aebfb5;
             --red: #b3402a;
         }
 
@@ -27,12 +23,9 @@
             display: grid;
             place-items: center;
             padding: 24px;
-            font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+            font-family: system-ui, 'Segoe UI', sans-serif;
             color: var(--g-dark);
-            background:
-                radial-gradient(900px 500px at 15% 0%, #dcebe2 0%, transparent 60%),
-                radial-gradient(700px 400px at 100% 100%, #f3e6d2 0%, transparent 60%),
-                #f7faf8;
+            background: #f7f8f5;
         }
 
         .box { width: 100%; max-width: 440px; }
@@ -54,9 +47,9 @@
         .card {
             background: #fff;
             border: 1px solid var(--line);
-            border-radius: 28px;
-            padding: 36px;
-            box-shadow: 0 14px 44px rgba(31, 58, 48, .1);
+            border-radius: 12px;
+            padding: clamp(20px, 5vw, 32px);
+            box-shadow: none;
         }
 
         .tag {
@@ -73,7 +66,7 @@
             text-transform: uppercase;
         }
 
-        h1 { font-size: 30px; margin: 16px 0 6px; }
+        h1 { font-size: 26px; margin: 16px 0 6px; }
         .sub { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
         .field { margin-bottom: 18px; }
 
@@ -87,13 +80,13 @@
         input[type="email"],
         input[type="password"] {
             width: 100%;
-            padding: 15px 17px;
+            padding: 12px; min-height: 46px;
             border: 1px solid var(--line);
-            border-radius: 15px;
+            border-radius: 8px;
             font: inherit;
             font-size: 16px;
             color: var(--g-dark);
-            outline: none;
+
         }
 
         input:focus {
@@ -113,9 +106,9 @@
 
         button {
             width: 100%;
-            padding: 15px;
+            padding: 12px; min-height: 44px;
             border: 0;
-            border-radius: 15px;
+            border-radius: 8px;
             background: var(--g-dark);
             color: #fff;
             font: inherit;
@@ -145,6 +138,8 @@
 
         .foot a { color: var(--g); font-weight: 700; text-decoration: none; }
         .foot a:hover { text-decoration: underline; }
+        :focus-visible { outline: 3px solid #23694d; outline-offset: 3px; }
+        @media(max-width:480px){body{padding:16px}.brand{margin-bottom:16px}.tag{letter-spacing:0;text-transform:none}}
     </style>
 </head>
 <body>
@@ -174,7 +169,7 @@
             </p>
 
             @if ($errors->any())
-                <div class="error">{{ $errors->first() }}</div>
+                <div class="error" role="alert">{{ $errors->first() }}</div>
             @endif
 
             <form method="POST" action="{{ route('admin.masuk.proses') }}">

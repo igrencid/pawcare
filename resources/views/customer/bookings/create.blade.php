@@ -3,7 +3,7 @@
 @section('content')
 <link rel="stylesheet" href="/css/booking-v3.css?v=3.1">
 <div class="pc-reservation">
-<header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Booking layanan</h1><p>Atur jadwal perawatan hewan kesayanganmu dalam empat langkah.</p></header>
+<header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Booking layanan</h1><p>Pilih layanan, profil hewan, dan jadwal. Periksa rincian sebelum konfirmasi.</p></header>
 @if($pets->isEmpty())
 <section class="pc-panel"><h2>Belum ada profil hewan</h2><p>Tambahkan profil sebelum membuat reservasi.</p><a class="button" href="{{ route('customer.pets.create') }}">Tambah profil hewan</a></section>
 @else

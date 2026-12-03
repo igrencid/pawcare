@@ -3,7 +3,7 @@
 @section('title', 'Dashboard pelanggan')
 
 @section('content')
-@if(!auth()->user()->hasVerifiedEmail())<section class="v9-inline-notice"><strong>Verifikasi email akun</strong><p>Pastikan alamat email terdaftar dapat menerima pemberitahuan PawCare.</p><form method="post" action="{{ route('customer.verification.send') }}">@csrf<button class="button button-quiet">Kirim tautan verifikasi</button></form></section>@endif
+@if(!auth()->user()->hasVerifiedEmail())<section class="v9-inline-notice v10-account-note"><div><strong>Verifikasi email akun</strong><p>Pastikan alamat email terdaftar dapat menerima pemberitahuan PawCare.</p></div><form method="post" action="{{ route('customer.verification.send') }}">@csrf<button class="button button-quiet">Kirim tautan verifikasi</button></form></section>@endif
 <section class="welcome-row">
     <div>
         <span class="eyebrow">Ruang pelanggan</span>
@@ -29,6 +29,56 @@
 @foreach($pickupBookings as $booking)<a class="list-row list-link" href="{{ route('customer.bookings.show',$booking) }}"><div class="grow"><strong>{{ $booking->pet->name }} · {{ $booking->service->name }}</strong><span>{{ $booking->ready_for_pickup_at->format('d M Y H:i') }} WIB</span></div><span class="text-link">Detail</span></a>@endforeach
 </section>
 @endif
+<section class="panel section-gap">
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">Aktivitas terbaru</span>
+            <h2>Reservasi terbaru</h2>
+        </div>
+        <a class="text-link" href="{{ route('customer.bookings.index') }}">Lihat semua →</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Layanan</th>
+                    <th>Hewan</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($bookings as $booking)
+                    <tr>
+                        <td>{{ $booking->service->name }}</td>
+                        <td>{{ $booking->pet->name }}</td>
+                        <td>
+                            {{ $booking->schedule_label }}
+                        </td>
+                        <td>
+                            <span class="status status-{{ $booking->status }}">
+                                {{ $booking->status_label }}
+                            </span>
+                        </td>
+                        <td>
+                            <a class="text-link" href="{{ route('customer.bookings.show', $booking) }}">
+                                Detail
+                            </a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="table-empty">
+                            Belum ada booking. Pilih layanan untuk memulai.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</section>
 <div class="stats-grid">
     <article class="stat-card">
         <span>Hewan terdaftar</span>
@@ -117,55 +167,5 @@
     </section>
 </div>
 
-<section class="panel section-gap">
-    <div class="panel-heading">
-        <div>
-            <span class="eyebrow">Aktivitas terbaru</span>
-            <h2>Booking terakhir</h2>
-        </div>
-        <a class="text-link" href="{{ route('customer.bookings.index') }}">Lihat semua →</a>
-    </div>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Layanan</th>
-                    <th>Hewan</th>
-                    <th>Tanggal</th>
-                    <th>Status</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($bookings as $booking)
-                    <tr>
-                        <td>{{ $booking->service->name }}</td>
-                        <td>{{ $booking->pet->name }}</td>
-                        <td>
-                            {{ $booking->schedule_label }}
-                        </td>
-                        <td>
-                            <span class="status status-{{ $booking->status }}">
-                                {{ $booking->status_label }}
-                            </span>
-                        </td>
-                        <td>
-                            <a class="text-link" href="{{ route('customer.bookings.show', $booking) }}">
-                                Detail
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="table-empty">
-                            Belum ada booking. Pilih layanan untuk memulai.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
 <section class="panel v9-ops"><h2>Pengingat pribadi berikutnya</h2>@forelse($personalUpcoming as $r)<p><strong>{{ $r->title }}</strong> · {{ \Illuminate\Support\Carbon::parse($r->due_at)->format('d M Y H:i') }} WIB</p>@empty<p>Belum ada pengingat pribadi aktif.</p>@endforelse<a class="button button-quiet" href="{{ route('customer.reminders.index') }}#pengingat-pribadi">Kelola pengingat</a></section>
 @endsection

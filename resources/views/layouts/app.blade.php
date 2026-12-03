@@ -8,35 +8,42 @@
     <link rel="stylesheet" href="/css/v8.css?v={{ filemtime(public_path('css/v8.css')) }}">
     <link rel="stylesheet" href="/css/v9.css?v={{ filemtime(public_path('css/v9.css')) }}">
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#285F4D">
+    <link rel="stylesheet" href="/css/v10.css?v={{ filemtime(public_path('css/v10.css')) }}">
+    <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle{display:none!important}</style></noscript>
 </head>
-<body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }} v10-shell">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
-<header class="topbar"><div class="container nav-wrap">
-    <a class="brand" href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif><img class="brand-mark" src="{{ asset('images/pawcare-mark.svg') }}" alt=""><span>PawCare<small>Pet Hotel & Grooming</small></span></a>
-    <button class="menu-button" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka menu" onclick="const nav=document.getElementById('primary-navigation');const isOpen=nav.classList.toggle('open');this.setAttribute('aria-expanded',isOpen);this.setAttribute('aria-label',isOpen?'Tutup menu':'Buka menu')"><x-v7-icon name="menu"/></button>
-    <nav class="nav-links" id="primary-navigation" aria-label="Navigasi utama">
-        <a href="{{ route('services.index') }}" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a>
-        @auth
-            @if(auth()->user()->isAdmin())
-                <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a>
-                <a href="{{ route('admin.bookings.index') }}" @if(request()->routeIs('admin.bookings.*')) aria-current="page" @endif>Booking</a>
-                <a href="{{ route('admin.services.index') }}" @if(request()->routeIs('admin.services.*')) aria-current="page" @endif>Data layanan</a>
-                <a href="{{ route('admin.payments.index') }}" @if(request()->routeIs('admin.payments.*')) aria-current="page" @endif>Pembayaran</a>
-                <a href="{{ route('admin.health.index') }}" @if(request()->routeIs('admin.health.*')) aria-current="page" @endif>Health Alert</a>
-                <a href="{{ route('admin.customers.index') }}" @if(request()->routeIs('admin.customers.*')) aria-current="page" @endif>Pelanggan</a>
-                @can('manage-staff')<a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif>Pengelola</a>@endcan
-            @else
-                <a href="{{ route('customer.dashboard') }}" @if(request()->routeIs('customer.dashboard')) aria-current="page" @endif>Dashboard</a>
-                <a href="{{ route('customer.pets.index') }}" @if(request()->routeIs('customer.pets.*')) aria-current="page" @endif>Data hewan</a>
-                <a href="{{ route('customer.bookings.index') }}" @if(request()->routeIs('customer.bookings.*')) aria-current="page" @endif>Booking saya</a>
-                <a href="{{ route('customer.history.index') }}" @if(request()->routeIs('customer.history.*')) aria-current="page" @endif>Riwayat layanan</a>
-                <a href="{{ route('customer.notifications.index') }}" @if(request()->routeIs('customer.notifications.*')) aria-current="page" @endif>Notifikasi ({{ auth()->user()->unreadNotifications()->count() }})</a>
-                <a href="{{ route('customer.reminders.index') }}" @if(request()->routeIs('customer.reminders.*')) aria-current="page" @endif>Pengingat</a>
-            @endif
-            <form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout">Keluar</button></form>
+@php
+    $v10Portal = auth()->check();
+    $v10Admin = $v10Portal && auth()->user()->isAdmin();
+    $v10Groups = $v10Admin ? [
+        'Operasional' => [['admin.dashboard','admin.dashboard','grid','Dashboard'],['admin.bookings.index','admin.bookings.*','calendar','Reservasi'],['admin.health.index','admin.health.*','eye','Kondisi hewan'],['admin.payments.index','admin.payments.*','wallet','Pembayaran']],
+        'Manajemen' => [['admin.services.index','admin.services.*','layers','Layanan'],['admin.customers.index','admin.customers.*','user','Pelanggan'],['admin.reports','admin.reports','chart','Laporan']],
+    ] : [
+        'Akun pelanggan' => [['customer.dashboard','customer.dashboard','grid','Dashboard'],['customer.bookings.index','customer.bookings.*','calendar','Reservasi saya'],['customer.pets.index','customer.pets.*','paw','Hewan saya'],['customer.reminders.index','customer.reminders.*','clock','Pengingat'],['customer.notifications.index','customer.notifications.*','bell','Notifikasi'],['customer.history.index','customer.history.*','refresh','Riwayat layanan']],
+    ];
+@endphp
+<header class="topbar v10-topbar"><div class="container nav-wrap">
+    <a class="brand" href="{{ route('home') }}"><img class="brand-mark" src="{{ asset('images/pawcare-mark.svg') }}" alt=""><span>PawCare<small>Pet Hotel & Grooming</small></span></a>
+    <button class="menu-button v10-menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka menu"><x-v7-icon name="menu"/><span>Menu</span></button>
+    @if($v10Portal)
+        <div class="v10-top-actions"><a href="{{ route('services.index') }}">Katalog layanan</a><span class="v10-user"><x-v7-icon name="user"/>{{ auth()->user()->name }}</span></div>
+    @endif
+    <nav class="nav-links v10-navigation {{ $v10Portal ? 'v10-sidebar' : 'v10-public-nav' }}" id="primary-navigation" aria-label="Navigasi utama">
+        @if($v10Portal)
+            @foreach($v10Groups as $group => $items)
+                <div class="v10-nav-group"><p class="v10-nav-label">{{ $group }}</p>
+                @foreach($items as [$name,$pattern,$icon,$label])
+                    <a href="{{ route($name) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-v7-icon :name="$icon"/><span>{{ $label }}</span>@if($name === 'customer.notifications.index')@php($unread = auth()->user()->unreadNotifications()->count())@if($unread)<span class="v10-unread">{{ $unread }}</span>@endif @endif</a>
+                @endforeach</div>
+            @endforeach
+            @if($v10Admin) @can('manage-staff')
+                <div class="v10-nav-group"><p class="v10-nav-label">Pengaturan</p><a href="{{ route('admin.staff.index') }}" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif><x-v7-icon name="user"/>Pengelola</a><a href="{{ route('admin.business.index') }}" @if(request()->routeIs('admin.business.*')) aria-current="page" @endif><x-v7-icon name="settings"/>Bisnis</a></div>
+            @endcan @endif
+            <div class="v10-nav-group v10-nav-bottom"><a href="{{ route('services.index') }}" @if(request()->routeIs('services.*')) aria-current="page" @endif><x-v7-icon name="layers"/>Katalog layanan</a><form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout" type="submit"><x-v7-icon name="logout"/>Keluar</button></form></div>
         @else
-            <a href="{{ route('login') }}" @if(request()->routeIs('login', 'password.*')) aria-current="page" @endif>Masuk</a><a class="button button-small" href="{{ route('register') }}" @if(request()->routeIs('register')) aria-current="page" @endif>Daftar</a>
-        @endauth
+            <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a><a href="{{ route('services.index') }}" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a><a href="{{ route('info.show','faq') }}">FAQ</a><a href="{{ route('info.show','kontak') }}">Kontak</a><a href="{{ route('login') }}" @if(request()->routeIs('login','password.*')) aria-current="page" @endif>Masuk</a><a class="button button-small" href="{{ route('register') }}">Daftar</a>
+        @endif
     </nav>
 </div></header>
 <main id="main-content" class="container page-content" tabindex="-1">
@@ -56,6 +63,8 @@
             request()->routeIs('customer.bookings.index') => [['Dashboard', route('customer.dashboard')], ['Booking saya', null]],
             request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat layanan', null]],
             request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
+            request()->routeIs('admin.reports') => [['Dashboard admin', route('admin.dashboard')], ['Laporan', null]],
+            request()->routeIs('admin.business.*') => [['Dashboard admin', route('admin.dashboard')], ['Pengaturan bisnis', null]],
             request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
             request()->routeIs('admin.bookings.show') => [['Dashboard admin', route('admin.dashboard')], ['Booking', route('admin.bookings.index')], ['Detail booking', null]],
             request()->routeIs('admin.bookings.index') => [['Dashboard admin', route('admin.dashboard')], ['Booking', null]],
@@ -84,11 +93,12 @@
     @endif
     @if(session('success'))<div class="flash flash-success" role="status">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="flash flash-error" role="alert">{{ session('error') }}</div>@endif
-    @if($errors->any())<div class="flash flash-error" role="alert"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    @if($errors->any())<div id="v10-validation-summary" class="flash flash-error" role="alert" tabindex="-1"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     @yield('content')
 </main>
 <footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><nav aria-label="Informasi PawCare" class="v7-footer-links"><a href="{{ route('info.show', 'faq') }}">FAQ</a><a href="{{ route('info.show', 'kontak') }}">Kontak</a><a href="{{ route('info.show', 'privasi') }}">Privasi</a><a href="{{ route('info.show', 'ketentuan') }}">Ketentuan</a></nav></div></footer>
 <script src="{{ asset('js/v7-accessibility.js') }}?v=7.0.4" defer></script>
+<script src="/js/v10.js?v={{ filemtime(public_path('js/v10.js')) }}" defer></script>
 <script src="/js/v9.js?v={{ filemtime(public_path('js/v9.js')) }}" defer></script>
 @stack('scripts')
 </body></html>

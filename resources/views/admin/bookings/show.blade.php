@@ -126,7 +126,7 @@
 
             @if($isHotel)
                 <section class="admin-booking-card v8-monitor-card">
-                    <div class="v8-monitor-heading"><h2>Pembaruan monitoring</h2><p>Catat kondisi dan aktivitas hewan selama perawatan.</p></div>
+                    <div class="v8-monitor-heading"><span class="eyebrow">Catatan perawatan</span><h2>Pembaruan monitoring</h2><p>Catat kondisi dan aktivitas hewan selama perawatan.</p></div>
                     @if($booking->status === 'checked_in')
                         <form method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
                             @csrf
@@ -151,10 +151,10 @@
                             <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
                             <div class="admin-booking-monitor-row">
                                 <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
-                                <div><label for="monitor-photo">Dokumentasi foto <span>(opsional)</span></label><div class="v8-photo-upload"><span class="v8-photo-label">Pilih foto</span><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="monitor-photo-help"><small id="monitor-photo-help">JPG, PNG, WebP · Maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB</small><img id="monitor-preview" alt="Pratinjau foto monitoring" hidden></div></div>
+                                <div><label for="monitor-photo">Dokumentasi foto <span>(opsional)</span></label><div class="v8-photo-upload"><label for="monitor-photo" class="v10-upload-button"><x-v7-icon name="photo"/>Pilih foto</label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="monitor-photo-help monitor-photo-name"><span id="monitor-photo-name" class="v10-upload-name" aria-live="polite">Belum ada foto dipilih</span><small id="monitor-photo-help">JPG, PNG, WebP · Maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB</small><img id="monitor-preview" alt="Pratinjau foto monitoring" hidden></div></div>
                             </div>
                             </div>
-                            <div class="v8-delivery-note"><strong>Notifikasi pelanggan</strong><p>Pembaruan dikirim ke email akun pelanggan dan pusat notifikasi website.</p></div>
+                            <div class="v8-delivery-note v10-delivery-note"><x-v7-icon name="bell"/><div><strong>Notifikasi otomatis</strong><p>Pembaruan dikirim ke email terdaftar dan pusat notifikasi pelanggan.</p></div></div>
                             <button class="button v8-monitor-submit" type="submit">Kirim pembaruan</button>
                         </form>
                     @else
@@ -252,11 +252,14 @@
         const photo = form.querySelector('#monitor-photo');
         const preview = form.querySelector('#monitor-preview');
         let objectUrl;
+        const filename = form.querySelector('#monitor-photo-name');
+        photo.closest('.v8-photo-upload').classList.add('v10-upload-ready');
         photo.addEventListener('change', () => {
             if (objectUrl) URL.revokeObjectURL(objectUrl);
             preview.hidden = true;
             preview.removeAttribute('src');
             const file = photo.files[0];
+            filename.textContent = file ? file.name : 'Belum ada foto dipilih';
             if (file && ['image/jpeg','image/png','image/webp'].includes(file.type)) {
                 objectUrl = URL.createObjectURL(file); preview.src = objectUrl; preview.hidden = false;
             }

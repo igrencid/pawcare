@@ -5,9 +5,9 @@
 @section('content')
 <section class="hero">
     <div class="hero-copy">
-        <span class="eyebrow">PawCare · Smart Pet Care Management</span>
-        <h1>Rawat dan titipkan hewan dengan lebih tenang.</h1>
-        <p>Pesan pet hotel, Day Care atau grooming, simpan profil hewan, pantau pembaruan selama penitipan, lalu lihat riwayat dan jadwal perawatan berikutnya.</p>
+        <span class="eyebrow">Pet hotel · Day care · Grooming</span>
+        <h1>Perawatan hewan, lebih tenang.</h1>
+        <p>Pilih layanan dan jadwal yang sesuai. Pantau kondisi hewan selama perawatan, dan terima pembaruan langsung melalui email.</p>
         <div class="hero-actions">
             <a class="button" href="{{ route('services.index') }}">Pilih layanan</a>
             <a class="button button-quiet" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.bookings.index')) : route('login') }}">{{ auth()->guest() ? 'Masuk untuk booking' : (auth()->user()->isAdmin() ? 'Panel pengelola' : 'Booking saya') }}</a>
@@ -19,14 +19,17 @@
     </div>
 </section>
 
+<section class="section v10-process">
+    <div class="section-heading"><div><span class="eyebrow">Cara menggunakan PawCare</span><h2>Tiga langkah sederhana</h2></div></div><ol class="v10-steps"><li><span>01</span><div><h3>Pilih layanan</h3><p>Temukan paket dan jadwal yang sesuai.</p></div></li><li><span>02</span><div><h3>Buat reservasi</h3><p>Lengkapi profil hewan dan konfirmasi booking.</p></div></li><li><span>03</span><div><h3>Pantau perawatan</h3><p>Ikuti status layanan melalui akun dan email.</p></div></li></ol>
+</section>
 <section class="section">
     <div class="section-heading">
-        <div><span class="eyebrow">Satu platform</span><h2>Semua hal penting tentang hewanmu</h2></div>
-        <p>PawCare menghubungkan kebutuhan pelanggan dengan pekerjaan harian pengelola.</p>
+        <div><span class="eyebrow">Satu platform</span><h2>Perawatan yang mudah dipantau</h2></div>
+        <p>Dari reservasi hingga penjemputan, semua informasi tersedia di satu tempat.</p>
     </div>
     <div class="feature-grid">
         <article class="feature-card"><div class="feature-icon"><x-v7-icon name="home"/></div><h3>Booking terpusat</h3><p>Pilih layanan dan jadwal yang tersedia. Status booking bisa dipantau tanpa mencari percakapan lama.</p></article>
-        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="eye"/></div><h3>Monitoring & Early Health Alert</h3><p>Lihat pengamatan makan, minum, aktivitas, dan tindak lanjut petugas selama penitipan. Peringatan kondisi bukan diagnosis medis.</p></article>
+        <article class="feature-card"><div class="feature-icon"><x-v7-icon name="eye"/></div><h3>Pembaruan kondisi hewan</h3><p>Lihat pengamatan makan, minum, aktivitas, dan tindak lanjut petugas selama penitipan. Peringatan kondisi bukan diagnosis medis.</p></article>
         <article class="feature-card"><div class="feature-icon"><x-v7-icon name="refresh"/></div><h3>Riwayat & pengingat</h3><p>Riwayat grooming tersimpan per hewan. Pengingat berikutnya dihitung dari layanan yang selesai.</p></article>
     </div>
 </section>

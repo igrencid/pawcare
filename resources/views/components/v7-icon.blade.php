@@ -9,6 +9,13 @@
 @case('grid')<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>@break
 @case('user')<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>@break
 @case('bell')<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4"/>@break
+@case('wallet')<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 12h5M17 12h.01"/>@break
+@case('layers')<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>@break
+@case('chart')<path d="M4 20h16M7 16v-5M12 16V5M17 16v-8"/>@break
+@case('clock')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>@break
+@case('settings')<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>@break
+@case('photo')<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 4-5 5 6"/>@break
+@case('logout')<path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/>@break
 @default<ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="5" cy="10" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/>
 @endswitch
 </svg>

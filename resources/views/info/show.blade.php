@@ -4,7 +4,11 @@
 @section('content')
 <article class="panel v7-info"><span class="eyebrow">Informasi PawCare</span><h1>{{ $titles[$page] }}</h1>
 @if($page==='faq')
-<h2>Bagaimana cara booking?</h2><p>Masuk atau daftar, tambahkan profil hewan, pilih layanan dan jadwal, lalu konfirmasi pembayaran.</p><h2>Apa beda Hotel dan Day Care?</h2><p>Hotel dihitung per malam; Day Care adalah sesi tanpa menginap pada jam operasional.</p><h2>Bagaimana melihat status?</h2><p>Buka Booking saya untuk melihat jadwal, pembayaran dan pembaruan dari petugas.</p><h2>Bagaimana membatalkan?</h2><p>Periksa detail booking. Jika pembatalan tersedia, gunakan tombol yang disediakan. Pembatalan tidak otomatis berarti refund.</p>
+<p>Temukan jawaban mengenai reservasi dan layanan PawCare.</p>
+<details class="v10-faq" open><summary>Bagaimana cara booking?</summary><p>Masuk atau daftar, tambahkan profil hewan, pilih layanan dan jadwal, lalu konfirmasi pembayaran.</p></details>
+<details class="v10-faq"><summary>Apa beda Hotel dan Day Care?</summary><p>Hotel dihitung per malam; Day Care adalah sesi tanpa menginap pada jam operasional.</p></details>
+<details class="v10-faq"><summary>Bagaimana melihat status?</summary><p>Buka Reservasi saya untuk melihat jadwal, pembayaran dan pembaruan dari petugas.</p></details>
+<details class="v10-faq"><summary>Bagaimana membatalkan?</summary><p>Periksa detail booking. Jika pembatalan tersedia, gunakan tombol yang disediakan. Pembatalan tidak otomatis berarti refund.</p></details>
 @elseif($page==='kontak')
 @if(config('pawcare_business.contact_email'))<p>Email: {{ config('pawcare_business.contact_email') }}</p>@endif
 @if(config('pawcare_business.contact_phone'))<p>Telepon: {{ config('pawcare_business.contact_phone') }}</p>@endif

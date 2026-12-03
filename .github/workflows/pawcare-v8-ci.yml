@@ -1,7 +1,7 @@
-name: PawCare V9 CI
+name: PawCare V10 CI
 on:
   push:
-    branches: [main, 'v8-*', 'v9-*']
+    branches: [main, 'v8-*', 'v9-*', 'v10-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -72,9 +72,10 @@ jobs:
         run: |
           php artisan serve --host=127.0.0.1 --port=8080 > /tmp/pawcare-ci-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/up >/dev/null && break; sleep 1; done
-          npm install --prefix /tmp/pawcare-browser playwright
-          /tmp/pawcare-browser/node_modules/.bin/playwright install --with-deps chromium
+          npm install --prefix /tmp/pawcare-browser playwright axe-core
+          /tmp/pawcare-browser/node_modules/.bin/playwright install --with-deps chromium firefox webkit
           NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-browser.cjs
+          NODE_PATH=/tmp/pawcare-browser/node_modules node scripts/ci-v10-ui.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

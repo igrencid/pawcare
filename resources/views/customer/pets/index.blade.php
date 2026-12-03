@@ -84,9 +84,10 @@
             </div>
         </article>
     @empty
-        <div class="empty-card">
-            <h3>Belum ada profil hewan</h3>
+        <div class="empty-card v10-empty">
+            <x-v7-icon name="paw"/><h3>Belum ada profil hewan</h3>
             <p>Tambahkan data hewan agar bisa memesan layanan PawCare.</p>
+            <a class="button" href="{{ route('customer.pets.create') }}">Tambah hewan</a>
         </div>
     @endforelse
 </div>

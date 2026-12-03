@@ -18,6 +18,12 @@ const assert = require('node:assert/strict');
      await page.locator('input[name=severity][value=attention]').check();assert(await page.locator('#action_note').isVisible());assert(await page.locator('#action_note').evaluate(el=>el.required));
      await page.locator('input[name=severity][value=normal]').check();assert(!(await page.locator('#action_note').isVisible()));
      const overflow=await page.locator('.admin-booking-monitor-form').evaluate(el=>el.scrollWidth-el.clientWidth);assert(overflow<=2,'monitoring form overflows');
+     const upload=page.locator('#monitor-photo');
+     await upload.setInputFiles({name:'qa-monitoring.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2sAAAAASUVORK5CYII=','base64')});
+     assert.equal(await page.locator('#monitor-photo-name').textContent(),'qa-monitoring.png');
+     assert(await page.locator('#monitor-preview').isVisible());
+     await upload.setInputFiles([]);
+     assert(!(await page.locator('#monitor-preview').isVisible()));
      await page.screenshot({path:`artifacts/browser/${label}-monitoring-selected.png`,fullPage:true});
     }
    }

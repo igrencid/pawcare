@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice PawCare</title>
 </head>
-<body style="margin:0;padding:24px;background:#f4f7f5;font-family:Arial,sans-serif;color:#243b32">
+<body style="margin:0;padding:10px;background:#f4f7f5;font-family:Arial,sans-serif;color:#243b32">
     @php
         $bookingCode = 'PC-' . str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT);
 
@@ -23,13 +23,13 @@
     @endphp
 
     <div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #dce7e0;border-radius:12px;overflow:hidden">
-        <div style="padding:24px;background:#287254;color:#fff">
+        <div style="padding:24px;background:#285f4d;color:#fff">
             <div style="font-size:22px;font-weight:bold">PawCare</div>
             <div style="margin-top:6px;font-size:14px">Pet Hotel &amp; Grooming</div>
         </div>
 
-        <div style="padding:28px">
-            <div style="display:inline-block;padding:7px 11px;background:#e7f5ed;border-radius:20px;color:#287254;font-size:13px;font-weight:bold">
+        <div style="padding:20px">
+            <div style="display:inline-block;padding:7px 11px;background:#e7f5ed;border-radius:20px;color:#285f4d;font-size:13px;font-weight:bold">
                 PEMBAYARAN BERHASIL
             </div>
 
