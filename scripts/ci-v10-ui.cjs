@@ -31,12 +31,24 @@ async function visit(page,url,engine,width,role,axe){
     }else{
       assert(await nav.isVisible(),'Desktop sidebar hidden');assert(!(await toggle.isVisible()),'Mobile toggle should be hidden on desktop');
       const desktop=page.locator('.v11-desktop-toggle');assert(await desktop.isVisible(),'Desktop sidebar toggle missing');
-      assert.equal(await page.locator('body').getAttribute('data-sidebar'),'compact');
-      await desktop.click();assert.equal(await page.locator('body').getAttribute('data-sidebar'),'expanded');
-      await desktop.click();assert(!(await nav.isVisible()),'Sidebar did not hide');
-      await page.reload();assert.equal(await page.locator('body').getAttribute('data-sidebar'),'hidden');assert(!(await nav.isVisible()),'Hidden preference not restored');
-      await desktop.click();assert(await nav.isVisible());assert.equal(await page.locator('body').getAttribute('data-sidebar'),'compact');
-      const n=await nav.boundingBox();const m=await page.locator('main').boundingBox();assert(n.x+n.width<=m.x+2,'Sidebar overlaps main');
+      const checkMode=async(mode)=>{
+        await page.waitForFunction(expected=>{
+          const body=document.body, nav=document.querySelector('#primary-navigation'), main=document.querySelector('main');
+          if(body.dataset.sidebar!==expected || !nav || !main)return false;
+          const n=nav.getBoundingClientRect(),m=main.getBoundingClientRect();
+          const width=expected==='compact'?76:expected==='expanded'?236:0;
+          return Math.abs(n.width-width)<=2 && m.left>=width-2 && m.right<=document.documentElement.clientWidth+2 && document.documentElement.scrollWidth<=document.documentElement.clientWidth+2;
+        },mode,{timeout:5000}).catch(async error=>{
+          const geometry=await page.evaluate(()=>{const n=document.querySelector('#primary-navigation').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return {mode:document.body.dataset.sidebar,navX:n.x,navWidth:n.width,mainX:m.x,mainWidth:m.width,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};});
+          throw new Error(`${engine} ${width}px ${url}: sidebar ${mode} geometry ${JSON.stringify(geometry)}`,{cause:error});
+        });
+        assert.equal(await nav.isVisible(),mode!=='hidden');
+      };
+      await checkMode('compact');
+      await desktop.click();await checkMode('expanded');
+      await desktop.click();await checkMode('hidden');
+      await page.reload();await checkMode('hidden');
+      await desktop.click();await checkMode('compact');
     }
   }
   // Report full axe findings for human review, rather than falsely declaring WCAG compliance.
