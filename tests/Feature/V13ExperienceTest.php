@@ -10,7 +10,7 @@ class V13ExperienceTest extends TestCase {
   foreach ([['Hotel QA','pet_hotel',150000,true],['Day Care QA','pet_hotel',75000,true],['Mandi QA','grooming',50000,true],['Hidden QA','grooming',1000,false]] as [$name,$type,$price,$active]) {
    Service::create(['name'=>$name,'type'=>$type,'price'=>$price,'capacity'=>2,'duration_minutes'=>60,'is_active'=>$active]);
   }
-  $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-static.svg')->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000');
+  $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-animated.svg')->assertSee('pawcare-facilities-mobile.svg')->assertSee('pawcare-facilities-static.svg')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Cara memesan')->assertDontSee('Pertanyaan yang sering diajukan')->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000');
   $this->get(route('services.index',['type'=>'day_care']))->assertOk()->assertSee('Day Care QA')->assertDontSee('Hotel QA')->assertDontSee('Mandi QA');
   $this->get(route('services.index',['type'=>'overnight']))->assertOk()->assertSee('Hotel QA')->assertDontSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per malam')->assertDontSee('per sesi');
   $this->get(route('services.index',['type'=>'pet_hotel']))->assertOk()->assertSee('Hotel QA')->assertSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per sesi')->assertSee('per malam');
