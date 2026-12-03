@@ -1,0 +1,60 @@
+/* V12: workspace rhythm and explicit table/filter contracts. V11 shell geometry stays intact. */
+.v12-shell{--v12-space:20px;--v12-control:46px;--pc-radius:10px}
+.v12-shell.v7-portal .page-content{padding-block:24px 40px}
+.v12-shell.v7-portal .breadcrumbs{margin:0 0 20px;line-height:1.5}
+.v12-shell.v7-portal h1{font-size:clamp(1.55rem,2.2vw,2rem);line-height:1.25;letter-spacing:-.025em;margin:0 0 6px}
+.v12-shell.v7-portal :is(.page-heading,.services-head,.welcome-row){margin:0 0 20px;gap:16px;align-items:center}
+.v12-shell.v7-portal :is(.page-heading,.services-head,.welcome-row) p{margin:0;max-width:90ch;font-size:.9rem;line-height:1.6}
+.v12-shell.v7-portal :is(.services-page,.schedule-page,.service-page){width:100%;max-width:none;margin:0;padding:0}
+.v12-shell.v7-portal :is(.panel,.services-panel,.schedule-panel){padding:20px;border-radius:10px;min-width:0}
+.v12-shell.v7-portal :is(.table-wrap,.services-table-wrap,.schedule-table-wrap,.v9-table-scroll){min-width:0;max-width:100%;overflow-x:auto;border:1px solid var(--pc-line);border-radius:8px}
+.v12-shell.v7-portal :is(.table-wrap,.services-table-wrap,.schedule-table-wrap,.v9-table-scroll) table{table-layout:auto;width:100%;font-variant-numeric:tabular-nums}
+.v12-shell.v7-portal table :is(th,td){overflow-wrap:normal;word-break:normal;padding:12px 14px}
+.v12-shell.v7-portal table th{white-space:nowrap;background:#f0f4f0;font-size:.78rem}
+.v12-shell.v7-portal table :is(.status,.services-status,.pill,.button,.services-link,.services-delete){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.v12-shell.v7-portal table td:first-child{overflow-wrap:anywhere}
+.v12-shell.v7-portal table tbody tr:hover{background:#f9fbf9}
+.v12-shell.v7-portal .v12-money{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.v12-shell.v7-portal .services-table{min-width:1010px}
+.v12-shell.v7-portal .services-table col:first-child{width:35%}
+.v12-shell.v7-portal .services-table :is(th,td):not(:first-child){white-space:nowrap}
+.v12-shell.v7-portal .services-table td:first-child{min-width:240px;white-space:normal}
+.v12-shell.v7-portal .services-table td:nth-child(4) small{white-space:normal;max-width:15ch}
+.v12-shell.v7-portal .services-actions{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+.v12-shell.v7-portal .services-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border-radius:7px;font-size:.8rem;border:1px solid var(--pc-line);background:white}
+.v12-shell.v7-portal .services-actions .services-delete{color:var(--pc-danger);border-color:#e8cecb}
+.v12-shell.v7-portal .services-muted{line-height:1.5;margin-top:4px}
+.v12-shell.v7-portal .services-button{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;background:var(--pc-primary)}
+.v12-shell.v7-portal :is(.v7-filter,.v12-filter,.booking-admin-page .filter-bar,.customer-admin-page .filter-bar){display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:16px;margin:0 0 20px;border:1px solid var(--pc-line);border-radius:10px;background:#fff}
+.v12-shell.v7-portal :is(.v7-filter,.v12-filter,.booking-admin-page .filter-bar,.customer-admin-page .filter-bar)>label{display:flex;flex-direction:column;gap:6px;flex:1 1 160px;min-width:0;margin:0;font-size:.85rem;line-height:1.4;font-weight:600}
+.v12-shell.v7-portal :is(.v7-filter,.v12-filter,.booking-admin-page .filter-bar,.customer-admin-page .filter-bar)>label :is(input,select){height:var(--v12-control);min-height:var(--v12-control);width:100%;margin:0;border-radius:8px}
+.v12-shell.v7-portal :is(.v7-filter,.v12-filter,.booking-admin-page .filter-bar,.customer-admin-page .filter-bar)>:is(.button,.text-link){align-self:flex-end;flex:0 0 auto;width:auto;height:var(--v12-control);min-height:var(--v12-control);margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.v12-shell.v7-portal .v12-filter>label{flex:1 1 180px;max-width:300px}
+.v12-shell.v7-portal .v12-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:0 0 20px}
+.v12-shell.v7-portal .v12-kpi{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--pc-line);border-radius:10px;background:white}
+.v12-kpi .v12-kpi-label{display:flex;align-items:center;gap:9px;font-size:.85rem;font-weight:600;color:var(--pc-muted)}
+.v12-kpi .v7-icon{color:var(--pc-primary)}
+.v12-kpi strong{font-size:clamp(1.25rem,1.7vw,1.65rem);line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.v12-kpi small{font-size:.76rem}
+.v12-shell.v7-portal .v12-report-grid .v12-kpi--paid{background:#edf4ef;border-color:#c8dbce}
+.v12-shell.v7-portal .v12-report-table{padding:0;margin:0 0 16px}
+.v12-shell.v7-portal .v12-report-table table{min-width:660px}
+.v12-shell.v7-portal .v12-report-table td:last-child,.v12-shell.v7-portal .v12-report-table th:last-child{text-align:right;white-space:nowrap}
+.v12-shell.v7-portal .v12-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.v12-shell.v7-portal .v12-section-head h2{margin:0;font-size:1.15rem}
+.v12-shell.v7-portal .v12-section-head .hero-actions{gap:8px}
+.v12-shell.v7-portal .v12-report-note{font-size:.8rem;color:var(--pc-muted);margin:0 0 20px}
+.v12-shell.v7-portal .v12-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;background:#f0f2ef;color:#46554e;font-size:.78rem;font-weight:600;white-space:nowrap}
+.v12-shell.v7-portal .v12-status--paid{background:#e7f3eb;color:#21583e}.v12-shell.v7-portal .v12-status--pending,.v12-shell.v7-portal .v12-status--unpaid{background:#fff2d8;color:#805317}.v12-shell.v7-portal .v12-status--failed,.v12-shell.v7-portal .v12-status--expired{background:#faeaea;color:#942b28}
+@media(max-width:700px){.v12-shell.v7-portal .page-content{padding-block:18px 32px}.v12-shell.v7-portal :is(.panel,.services-panel,.schedule-panel){padding:14px}.v12-shell.v7-portal .v12-report-table{padding:0}.v12-shell.v7-portal :is(.v7-filter,.v12-filter,.booking-admin-page .filter-bar,.customer-admin-page .filter-bar)>label{flex-basis:100%;max-width:none}.v12-shell.v7-portal :is(.page-heading,.services-head,.welcome-row){align-items:flex-start}.v12-shell.v7-portal .v12-section-head .hero-actions{width:100%;flex-wrap:wrap}.v12-shell.v7-portal .v12-section-head .hero-actions>*{flex:1 1 auto}}
+@media print{.v12-shell.v7-portal .v12-report-table{overflow:visible;border:0}.v12-shell.v7-portal .v12-report-table table{min-width:0}.v12-shell.v7-portal .v12-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v12-shell.v7-portal .v12-section-head .hero-actions{display:none}}
+/* Shared public/auth/customer rhythm; keep existing route-specific structures. */
+.v12-shell:not(.v7-portal) .page-content{padding-block:32px 48px}
+.v12-shell:not(.v7-portal) .section{padding-block:32px}
+.v12-shell :is(.auth-card,.form-card,.service-card){border-color:var(--pc-line);border-radius:12px}
+.v12-shell .service-card .service-price{font-variant-numeric:tabular-nums;line-height:1.4}
+.v12-shell .hero-actions{gap:10px}
+.v12-shell.customer-shell .v11-overview{gap:16px;margin-block:16px 20px}
+.v12-shell.customer-shell .v11-summary{padding:18px;gap:10px}
+.v12-shell.customer-shell .v11-welcome{margin-bottom:20px}
+@media(max-width:600px){.v12-shell:not(.v7-portal) .page-content{padding-block:20px 32px}.v12-shell:not(.v7-portal) .section{padding-block:24px}.v12-shell.customer-shell .v11-summary{padding:14px}}

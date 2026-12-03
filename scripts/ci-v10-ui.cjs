@@ -51,6 +51,20 @@ async function visit(page,url,engine,width,role,axe){
       await desktop.click();await checkMode('compact');
     }
   }
+  // V12: inspect text wrapping and filter alignment, not just viewport overflow.
+  if(role==='admin' && ['/admin/layanan','/admin/laporan'].includes(url)){
+    const result=await page.evaluate(()=>{
+      const filter=document.querySelector('.v12-filter,.services-page .v7-filter');
+      const fields=[...filter.querySelectorAll('input,select,button[type=submit]')].map(e=>e.getBoundingClientRect());
+      const wrap=document.querySelector('.services-table-wrap,.v12-report-table');
+      const tokens=[...wrap.querySelectorAll('.v12-money,.services-status,.services-link,.services-delete')];
+      const bad=tokens.filter(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length!==1 || (e.scrollWidth>e.clientWidth+2 && getComputedStyle(e).display!=='inline');}).map(e=>e.textContent.trim());
+      return {bad, aligned:fields.every(e=>Math.abs(e.bottom-fields[0].bottom)<=2), wrapRight:wrap.getBoundingClientRect().right, viewport:document.documentElement.clientWidth};
+    });
+    assert.deepEqual(result.bad,[],`Wrapped money/status/action: ${engine} ${width} ${url}`);
+    if(width>=1440)assert(result.aligned,`Misaligned filter: ${engine} ${width} ${url}`);
+    assert(result.wrapRight<=result.viewport+2,`Table escapes viewport: ${url}`);
+  }
   // Report full axe findings for human review, rather than falsely declaring WCAG compliance.
   if(axe){await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const result=await page.evaluate(async()=>{const r=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});findings.push({engine,width,url,violations:result});}
   if(axe || [320,1440].includes(width))await page.screenshot({path:`${output}/v10-${engine}-${width}-${url.replace(/[^a-z0-9]+/gi,'-')||'home'}.png`,fullPage:true,animations:'disabled'});
@@ -73,7 +87,7 @@ async function login(page,role){
       try{const page=await context.newPage();
         const full=name==='chromium'&&[320,1440].includes(width);
         const all=role==='public'?publicPages:role==='admin'?adminPages:customerPages;
-        const sample=role==='public'?['/','/layanan','/masuk']:role==='admin'?['/admin/dashboard',`/admin/booking/${booking}`]:['/pelanggan/dashboard','/pelanggan/booking/buat','/pelanggan/pengingat'];
+        const sample=role==='public'?['/','/layanan','/masuk']:role==='admin'?['/admin/dashboard',`/admin/booking/${booking}`,'/admin/layanan','/admin/laporan']:['/pelanggan/dashboard','/pelanggan/booking/buat','/pelanggan/pengingat'];
         for(const url of full?all:sample)await visit(page,url,name,width,role,full);
       }finally{await context.close()}
     }}}finally{await browser.close()}

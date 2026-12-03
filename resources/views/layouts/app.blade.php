@@ -10,6 +10,7 @@
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#285F4D">
     <link rel="stylesheet" href="/css/v10.css?v={{ filemtime(public_path('css/v10.css')) }}">
     <link rel="stylesheet" href="/css/v11.css?v={{ filemtime(public_path('css/v11.css')) }}">
+    <link rel="stylesheet" href="/css/v12.css?v={{ filemtime(public_path('css/v12.css')) }}">
     <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle,.v11-desktop-toggle{display:none!important}</style></noscript>
 </head>
 @php
@@ -24,7 +25,7 @@
         'Akun pelanggan' => [['customer.dashboard','customer.dashboard','grid','Dashboard'],['customer.bookings.index','customer.bookings.*','calendar','Reservasi saya'],['customer.pets.index','customer.pets.*','paw','Hewan saya'],['customer.reminders.index','customer.reminders.*','clock','Pengingat'],['customer.notifications.index','customer.notifications.*','bell','Notifikasi'],['customer.history.index','customer.history.*','refresh','Riwayat layanan']],
     ];
 @endphp
-<body class="{{ $v10Portal ? ($v10Admin ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }} v10-shell v11-shell" data-workspace="{{ $v10Admin ? 'admin' : 'customer' }}">
+<body class="{{ $v10Portal ? ($v10Admin ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }} v10-shell v11-shell v12-shell" data-workspace="{{ $v10Admin ? 'admin' : 'customer' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
 <header class="topbar v10-topbar"><div class="container nav-wrap">
     @if($v10Portal)
@@ -52,7 +53,7 @@
                 @endforeach</div>
             @endforeach
             @if($v10Admin) @can('manage-staff')
-                <div class="v10-nav-group"><p class="v10-nav-label">Pengaturan</p><a href="{{ route('admin.staff.index') }}" aria-label="Pengelola" title="Pengelola" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif><x-v7-icon name="user"/><span>Pengelola</span></a><a href="{{ route('admin.business.index') }}" aria-label="Pengaturan bisnis" title="Pengaturan bisnis" @if(request()->routeIs('admin.business.*')) aria-current="page" @endif><x-v7-icon name="settings"/><span>Bisnis</span></a></div>
+                <div class="v10-nav-group"><p class="v10-nav-label">Pengaturan</p><a href="{{ route('admin.staff.index') }}" aria-label="Pengelola" title="Pengelola" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif><x-v7-icon name="staff"/><span>Pengelola</span></a><a href="{{ route('admin.business.index') }}" aria-label="Pengaturan bisnis" title="Pengaturan bisnis" @if(request()->routeIs('admin.business.*')) aria-current="page" @endif><x-v7-icon name="settings"/><span>Bisnis</span></a></div>
             @endcan @endif
             <div class="v10-nav-group v10-nav-bottom"><a href="{{ route('services.index') }}" aria-label="Katalog layanan" title="Katalog layanan" @if(request()->routeIs('services.*')) aria-current="page" @endif><x-v7-icon name="layers"/><span>Katalog layanan</span></a><form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout" type="submit" aria-label="Keluar" title="Keluar"><x-v7-icon name="logout"/><span>Keluar</span></button></form></div>
         @else

@@ -49,8 +49,9 @@
         @if ($services->isEmpty())
             <div class="services-empty">Belum ada layanan.</div>
         @else
-            <div class="services-table-wrap">
+            <div class="services-table-wrap" role="region" aria-label="Daftar paket layanan" tabindex="0">
                 <table class="services-table">
+                    <colgroup><col><col><col><col><col><col><col></colgroup>
                     <thead>
                         <tr>
                             <th>Layanan</th>
@@ -72,7 +73,7 @@
                                     @endif
                                 </td>
                                 <td>{{ $service->type_label }}</td>
-                                <td>Rp{{ number_format($service->price, 0, ',', '.') }}<br><small>{{ $service->unit_label }}</small></td>
+                                <td><span class="v12-money">Rp {{ number_format($service->price, 0, ',', '.') }}</span><br><small>{{ $service->unit_label }}</small></td>
                                 <td>{{ $service->type === 'grooming' ? config('booking.groomers') : $service->capacity }}<br><small>{{ $service->allowed_species ?? 'Semua jenis' }}</small></td>
                                 <td>
                                     {{ $service->bookings_count }} booking<br>
