@@ -52,6 +52,7 @@ jobs:
           php artisan migrate:status
           php scripts/ci-v9-upgrade-check.php
           php artisan view:cache
+          find storage/framework/views -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php artisan route:cache
           php artisan pawcare:release-check
       - name: Browser smoke and screenshots (synthetic records only)

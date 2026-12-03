@@ -16,6 +16,7 @@
 @php
     $v10Portal = auth()->check();
     $v10Admin = $v10Portal && auth()->user()->isAdmin();
+    $v10Unread = $v10Portal && !$v10Admin ? auth()->user()->unreadNotifications()->count() : 0;
     $v10Groups = $v10Admin ? [
         'Operasional' => [['admin.dashboard','admin.dashboard','grid','Dashboard'],['admin.bookings.index','admin.bookings.*','calendar','Reservasi'],['admin.health.index','admin.health.*','eye','Kondisi hewan'],['admin.payments.index','admin.payments.*','wallet','Pembayaran']],
         'Manajemen' => [['admin.services.index','admin.services.*','layers','Layanan'],['admin.customers.index','admin.customers.*','user','Pelanggan'],['admin.reports','admin.reports','chart','Laporan']],
@@ -34,7 +35,7 @@
             @foreach($v10Groups as $group => $items)
                 <div class="v10-nav-group"><p class="v10-nav-label">{{ $group }}</p>
                 @foreach($items as [$name,$pattern,$icon,$label])
-                    <a href="{{ route($name) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-v7-icon :name="$icon"/><span>{{ $label }}</span>@if($name === 'customer.notifications.index')@php($unread = auth()->user()->unreadNotifications()->count())@if($unread)<span class="v10-unread">{{ $unread }}</span>@endif @endif</a>
+                    <a href="{{ route($name) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-v7-icon :name="$icon"/><span>{{ $label }}</span>@if($name === 'customer.notifications.index' && $v10Unread)<span class="v10-unread">{{ $v10Unread }}</span>@endif</a>
                 @endforeach</div>
             @endforeach
             @if($v10Admin) @can('manage-staff')
