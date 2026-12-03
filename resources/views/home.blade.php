@@ -13,7 +13,7 @@
 $packages = $groups->get($key, collect());
 $first = $packages->first();
 @endphp
-<article class="v13-service"><img src="{{ asset('images/services/'.$info[2]) }}" alt="" width="320" height="200" loading="lazy"><div class="v13-service-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p>@if($first)<p class="v13-price"><small>Mulai dari</small><strong>Rp {{ number_format((float)$first->price,0,',','.') }}</strong><small>{{ $first->unit_label }}</small></p><p>{{ $packages->count() }} pilihan paket</p>@else<p>Belum ada paket aktif.</p>@endif<a class="button button-quiet" href="{{ route('services.index',['type'=>$key]) }}">Lihat paket {{ $info[0] }}</a></div></article>
+<article class="v13-service"><img src="{{ asset('images/services/'.$info[2]) }}" alt="" width="320" height="200" loading="lazy"><div class="v13-service-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p>@if($first)<p class="v13-price"><small>Mulai dari</small><strong>Rp {{ number_format((float)$first->price,0,',','.') }}</strong><small>{{ $first->unit_label }}</small></p><p>{{ $packages->count() }} pilihan paket</p>@else<p>Belum ada paket aktif.</p>@endif<a class="button button-quiet" href="{{ route('services.index',['type'=>$key === 'pet_hotel' ? 'overnight' : $key]) }}">Lihat paket {{ $info[0] }}</a></div></article>
 @endforeach
 </div></section>
 <section class="v13-section" id="fasilitas"><div class="v13-heading"><h2>Fasilitas dan layanan PawCare</h2><p>Kenali jenis perawatan dan fitur yang tersedia.</p></div>

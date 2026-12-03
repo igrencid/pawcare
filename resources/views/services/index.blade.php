@@ -64,7 +64,7 @@
     </a>
 </div>
 
-<nav class="hero-actions v10-category-tabs" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" @if(request('type')==='pet_hotel') aria-current="page" @endif>Pet Hotel</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'day_care']) }}" @if(request('type')==='day_care') aria-current="page" @endif>Day Care (tanpa menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
+<nav class="hero-actions v10-category-tabs" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a>@if(request('type')==='pet_hotel')<a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" aria-current="page">Semua penitipan</a>@endif<a class="button button-quiet" href="{{ route('services.index',['type'=>'overnight']) }}" @if(request('type')==='overnight') aria-current="page" @endif>Pet Hotel (menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'day_care']) }}" @if(request('type')==='day_care') aria-current="page" @endif>Day Care (tanpa menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
 <div class="service-grid service-catalog-grid">
     @forelse ($services as $service)
         <article class="service-card service-catalog-card">
@@ -109,7 +109,7 @@
         </article>
     @empty
         <div class="empty-card">
-            Belum ada layanan aktif. Informasi layanan akan muncul setelah pengelola mengaturnya.
+            Belum ada paket aktif dalam pilihan ini. <a href="{{ route('services.index') }}">Lihat semua layanan</a>.
         </div>
     @endforelse
 </div>

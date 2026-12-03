@@ -12,7 +12,11 @@ class V13ExperienceTest extends TestCase {
   }
   $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-static.svg')->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000');
   $this->get(route('services.index',['type'=>'day_care']))->assertOk()->assertSee('Day Care QA')->assertDontSee('Hotel QA')->assertDontSee('Mandi QA');
-  $this->get(route('services.index',['type'=>'pet_hotel']))->assertOk()->assertSee('Hotel QA')->assertDontSee('Day Care QA');
+  $this->get(route('services.index',['type'=>'overnight']))->assertOk()->assertSee('Hotel QA')->assertDontSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per malam')->assertDontSee('per sesi');
+  $this->get(route('services.index',['type'=>'pet_hotel']))->assertOk()->assertSee('Hotel QA')->assertSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per sesi')->assertSee('per malam');
+  $this->get(route('services.index',['type'=>'grooming']))->assertOk()->assertSee('Mandi QA')->assertDontSee('Hotel QA')->assertDontSee('Day Care QA')->assertDontSee('Hidden QA');
+  $this->get(route('services.index',['type'=>'invalid']))->assertNotFound();
+  $this->get(route('home'))->assertSee(route('services.index',['type'=>'overnight']));
  }
  public function test_whatsapp_normalization():void {
   $this->assertSame('https://wa.me/6285813295317',BusinessSettings::whatsappUrl('085813295317'));
