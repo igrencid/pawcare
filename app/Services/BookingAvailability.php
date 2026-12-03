@@ -8,6 +8,8 @@ use Illuminate\Validation\ValidationException;
 
 class BookingAvailability
 {
+    private ?int $excludedBooking = null;
+    public function excluding(int $id): self { $copy = clone $this; $copy->excludedBooking = $id; return $copy; }
     public function eligible(Service $service, Pet $pet): bool
     {
         return $service->allowed_species === null || $service->allowed_species === $pet->species;
@@ -20,12 +22,12 @@ class BookingAvailability
     private function active(string $type)
     {
         return Booking::whereHas('service', fn($q) => $q->where('type',$type))
-            ->whereIn('status',['pending','confirmed','checked_in','in_progress']);
+            ->whereIn('status',['pending','confirmed','checked_in','in_progress'])->when($this->excludedBooking,fn($q)=>$q->where('id','!=',$this->excludedBooking));
     }
     // All booking writers must acquire the shared service locks before validation.
     public function conflicts(Pet $pet, Carbon $start, Carbon $end, $existing = null): bool
     {
-        return ($existing ?? Booking::where('pet_id', $pet->id)
+        return ($existing ?? Booking::where('pet_id', $pet->id)->when($this->excludedBooking,fn($q)=>$q->where('id','!=',$this->excludedBooking))
             ->whereIn('status', ['pending','confirmed','checked_in','in_progress'])
             ->with(['service','schedule'])->get())->contains(function ($booking) use ($start,$end) {
                 if ($booking->scheduled_at) {
@@ -69,7 +71,7 @@ class BookingAvailability
         $duration = $this->duration($service,$pet);
         $buffer = config('booking.buffer');
         $busy = $this->active('grooming')->whereDate('scheduled_at',$date)->with(['service','schedule','pet'])->get();
-        $existing = Booking::where('pet_id',$pet->id)->whereIn('status',['pending','confirmed','checked_in','in_progress'])->with(['service','schedule'])->get();
+        $existing = Booking::where('pet_id',$pet->id)->when($this->excludedBooking,fn($q)=>$q->where('id','!=',$this->excludedBooking))->whereIn('status',['pending','confirmed','checked_in','in_progress'])->with(['service','schedule'])->get();
         $slots = [];
         for ($t=$start->copy(); $t->copy()->addMinutes($duration+$buffer)->lte($close); $t->addMinutes(max(1,config('booking.interval')))) {
             if ($t->lte(now())) continue;

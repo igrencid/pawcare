@@ -24,6 +24,7 @@ class BookingController extends Controller
                 'in:pending,confirmed,checked_in,in_progress,completed,cancelled,rejected',
             ],
             'type' => ['nullable', 'in:pet_hotel,grooming'],
+            'from'=>['nullable','date_format:Y-m-d'], 'to'=>['nullable','date_format:Y-m-d'],
         ]);
 
         $query = Booking::with([
@@ -46,6 +47,9 @@ class BookingController extends Controller
             );
         }
 
+        if(!empty($data['from'])&&!empty($data['to'])&&$data['from']>$data['to']) throw ValidationException::withMessages(['to'=>'Tanggal akhir harus sesudah tanggal awal.']);
+        if(!empty($data['from'])) $query->where('created_at','>=',$data['from'].' 00:00:00');
+        if(!empty($data['to'])) $query->where('created_at','<=',$data['to'].' 23:59:59');
         $search = trim($data['q'] ?? '');
 
         if ($search !== '') {
@@ -83,6 +87,7 @@ class BookingController extends Controller
     public function show(Booking $booking)
     {
         return view('admin.bookings.show', [
+            'auditEvents'=>\App\Services\BookingAudit::timeline($booking),
             'booking' => $booking->load([
                 'customer',
                 'pet',
@@ -104,6 +109,7 @@ class BookingController extends Controller
             'admin_note' => ['nullable', 'string', 'max:2000'],
             'grooming_notes' => ['nullable', 'string', 'max:2000'],
             'interval_days' => ['nullable', 'integer', 'between:1,365'],
+            'cancel_reason'=>['nullable','string','max:500'],
         ]);
 
         DB::transaction(function () use ($booking, $data) {
@@ -142,6 +148,7 @@ class BookingController extends Controller
                 $locked->update(['payment_review_required'=>true]);
             }
 
+            if(in_array($data['status'],['cancelled','rejected'],true)) \App\Services\BookingAudit::record($locked,'Alasan pembatalan / penolakan',$data['cancel_reason']??'Tidak disebutkan');
             \App\Notifications\ServiceUpdate::deliver($locked, $data['status']);
 
             if (
@@ -256,6 +263,7 @@ class BookingController extends Controller
                 if ($history) GroomingReminder::where('grooming_history_id',$history->id)->whereNull('cancelled_at')->get()->each(fn ($r)=>$r->update(['cancelled_at'=>now()]));
                 DB::table('reminder_deliveries')->where('booking_id',$booking->id)->whereIn('state',['pending','failed','website_only'])->update(['state'=>'cancelled','updated_at'=>now()]);
                 $booking->forceFill(['deleted_by'=>$admin,'delete_reason'=>$reason])->save();
+                \App\Services\BookingAudit::record($booking,'Booking diarsipkan');
                 $booking->delete();
             }
             return $bookings->count();

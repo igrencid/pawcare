@@ -116,6 +116,7 @@ class GoogleCalendarController extends Controller
 
             // Sinkronkan pengingat yang sudah ada dan belum dibatalkan.
             $calendarSync->syncForUser($user);
+            app(\App\Services\PersonalCalendarSync::class)->syncForUser($user);
 
             return redirect()
                 ->route('customer.reminders.index')
@@ -143,6 +144,7 @@ class GoogleCalendarController extends Controller
         );
 
         $calendarSync->syncForUser($request->user());
+        app(\App\Services\PersonalCalendarSync::class)->syncForUser($request->user());
 
         return back()->with(
             'success',

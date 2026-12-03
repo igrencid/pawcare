@@ -6,6 +6,8 @@
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/v7.css') }}?v=7.0.4">
     <link rel="stylesheet" href="/css/v8.css?v={{ filemtime(public_path('css/v8.css')) }}">
+    <link rel="stylesheet" href="/css/v9.css?v={{ filemtime(public_path('css/v9.css')) }}">
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#285F4D">
 </head>
 <body class="{{ auth()->check() ? (auth()->user()->isAdmin() ? 'admin-shell v7-portal' : 'customer-shell v7-portal') : '' }}">
 <a class="v7-skip" href="#main-content">Lewati ke konten</a>
@@ -87,5 +89,6 @@
 </main>
 <footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><nav aria-label="Informasi PawCare" class="v7-footer-links"><a href="{{ route('info.show', 'faq') }}">FAQ</a><a href="{{ route('info.show', 'kontak') }}">Kontak</a><a href="{{ route('info.show', 'privasi') }}">Privasi</a><a href="{{ route('info.show', 'ketentuan') }}">Ketentuan</a></nav></div></footer>
 <script src="{{ asset('js/v7-accessibility.js') }}?v=7.0.4" defer></script>
+<script src="/js/v9.js?v={{ filemtime(public_path('js/v9.js')) }}" defer></script>
 @stack('scripts')
 </body></html>

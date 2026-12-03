@@ -110,7 +110,7 @@
                             @endforeach
                         </select>
                         <label for="admin-note">Catatan untuk pelanggan <span>(opsional)</span></label>
-                        <textarea id="admin-note" name="admin_note" rows="3" maxlength="2000">{{ old('admin_note') }}</textarea>
+                        <textarea id="admin-note" name="admin_note" rows="3" maxlength="2000">{{ old('admin_note') }}</textarea><label for="cancel-reason">Alasan pembatalan / penolakan (jika relevan)</label><input id="cancel-reason" name="cancel_reason" maxlength="500" value="{{ old('cancel_reason') }}">
                         @if(!$isHotel && isset($availableActions['completed']))
                             <div class="admin-booking-groom-fields" id="groom-fields" hidden>
                                 <label for="grooming-notes">Catatan grooming <span>(opsional)</span></label>
@@ -274,4 +274,5 @@
 })();
 </script>
 @endpush
+@include('components.v9-booking-timeline')
 @endsection

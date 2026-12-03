@@ -45,6 +45,21 @@ class Booking extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(fn(self $b)=>\App\Services\BookingAudit::record($b,'Booking dibuat'));
+        static::updated(function(self $b){
+            if($b->wasChanged('status')) \App\Services\BookingAudit::record($b,$b->status_label);
+            if($b->wasChanged('payment_status')) \App\Services\BookingAudit::record($b,'Pembayaran: '.$b->payment_status);
+            if($b->wasChanged('ready_for_pickup_at') && $b->ready_for_pickup_at) \App\Services\BookingAudit::record($b,'Siap dijemput');
+        });
+    }
+    public function canReschedule(): bool
+    {
+        return $this->payment_method==='pay_at_store' && $this->payment_status==='unpaid' && $this->status==='confirmed'
+            && !$this->ready_for_pickup_at && ($this->scheduled_at ? $this->scheduled_at->isFuture() : ($this->check_in?->isFuture() ?? false));
+    }
+
     public function customer()
     {
         return $this->belongsTo(User::class, 'user_id');

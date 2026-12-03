@@ -16,6 +16,9 @@ class DashboardController extends Controller
         $active = Booking::whereIn('status', ['checked_in','in_progress']);
 
         return view('admin.dashboard', [
+            'todayPaidValue'=>Booking::withTrashed()->whereDate('created_at',today())->where('payment_status','paid')->sum('total_price'),
+            'mailProblemCount'=>\Illuminate\Support\Facades\DB::table('notification_outbox')->whereIn('state',['failed','review'])->count(),
+            'workerHealthy'=>\Illuminate\Support\Facades\Cache::has('pawcare:v8:worker-heartbeat'),
             'openAlerts' => \App\Models\MonitoringUpdate::openAlerts()->whereHas('booking')->count(),
             'awaitingPayment' => Booking::where('status', 'pending')->count(),
             'inServiceCount' => (clone $active)->count(),

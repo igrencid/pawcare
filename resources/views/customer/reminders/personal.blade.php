@@ -11,6 +11,6 @@
 <label>Ingatkan sebelum<select name="lead_minutes">@foreach([60=>'1 jam',120=>'2 jam',1440=>'1 hari'] as $value=>$label)<option value="{{ $value }}" @selected(($r->lead_minutes ?? 60)==$value)>{{ $label }}</option>@endforeach</select></label>
 <label>Pengulangan<select name="repeat_rule">@foreach(['once'=>'Sekali','weekly'=>'Mingguan','monthly'=>'Bulanan'] as $value=>$label)<option value="{{ $value }}" @selected(($r->repeat_rule ?? 'once')===$value)>{{ $label }}</option>@endforeach</select></label>
 <button class="button">{{ $r ? 'Simpan perubahan' : 'Buat pengingat' }}</button></form>
-@if($r)<form method="post" action="{{ route('customer.reminders.personal.cancel',$r->id) }}">@csrf @method('DELETE')<button class="button button-quiet">Batalkan pengingat</button></form></details>@endif
+@if($r)<p class="v9-inline-notice">Google Calendar: {{ ['synced'=>'Tersinkron','failed'=>'Sinkronisasi gagal','pending'=>'Menunggu sinkronisasi'][($r->calendar_sync_state??'pending')]??'Belum tersinkron' }}. Gunakan sinkronisasi Google Calendar untuk memperbarui jadwal.</p><form method="post" action="{{ route('customer.reminders.personal.cancel',$r->id) }}">@csrf @method('DELETE')<button class="button button-quiet">Batalkan pengingat</button></form></details>@endif
 @endforeach
 {{ $personal->links() }}</section>

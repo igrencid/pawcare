@@ -10,5 +10,5 @@ Schedule::command('pawcare:deliver-notifications')->everyMinute()->withoutOverla
 \Illuminate\Support\Facades\Artisan::command('pawcare:personal-reminders',function(){app(\App\Services\PersonalReminderDelivery::class)->run();});
 Schedule::command('pawcare:personal-reminders')->everyMinute()->withoutOverlapping();
 
-\Illuminate\Support\Facades\Artisan::command('pawcare:worker-heartbeat',function(){\Illuminate\Support\Facades\Cache::put('pawcare:v8:worker-heartbeat',now()->toIso8601String(),180);$this->line('PawCare V8 scheduler heartbeat');});
+\Illuminate\Support\Facades\Artisan::command('pawcare:worker-heartbeat',function(){\Illuminate\Support\Facades\Cache::put('pawcare:v8:worker-heartbeat',now()->toIso8601String(),180);$this->line('PawCare V9 scheduler heartbeat');});
 Schedule::command('pawcare:worker-heartbeat')->everyMinute();

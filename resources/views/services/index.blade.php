@@ -79,6 +79,8 @@
                 <span class="pill">{{ $service->type_label }}</span>
 
                 <h2>{{ $service->name }}</h2>
+            @if(isset($ratings) && $ratings->has($service->id))<p class="v9-rating"><strong>{{ number_format($ratings[$service->id]->average,1,',','.') }} / 5</strong> · {{ $ratings[$service->id]->total }} ulasan terverifikasi berdasarkan booking selesai</p>@endif
+
                 @if($service->allowed_species)<p>Untuk {{ $service->allowed_species }}</p>@endif
 
                 <p class="service-catalog-description" style="white-space:pre-line">

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
  const root='http://127.0.0.1:8080'; const id=fs.readFileSync('/tmp/pawcare-ci-booking-id','utf8');
  fs.mkdirSync('artifacts/browser',{recursive:true});
  for(const [label,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
-  for(const [role,email,path,pages] of [['admin','staff@pawcare.test','/admin/masuk',[['monitoring',`/admin/booking/${id}`],['delivery','/admin/pengiriman-email']]],['customer','owner@pawcare.test','/masuk',[['reminders','/pelanggan/pengingat'],['notifications','/pelanggan/notifikasi']]]]){
+  for(const [role,email,path,pages] of [['admin','staff@pawcare.test','/admin/masuk',[['admin-dashboard','/admin/dashboard'],['monitoring',`/admin/booking/${id}`],['delivery','/admin/pengiriman-email'],['reports','/admin/laporan'],['business','/admin/pengaturan-bisnis']]],['customer','owner@pawcare.test','/masuk',[['customer-dashboard','/pelanggan/dashboard'],['reminders','/pelanggan/pengingat'],['notifications','/pelanggan/notifikasi'],['booking-detail',`/pelanggan/booking/${id}`],['home','/'],['services','/layanan']]]]){
    const context=await browser.newContext({viewport:{width,height}}); const page=await context.newPage();
    const response=await page.goto(root+path);assert.equal(response.status(),200);await page.locator('input[name=email]').fill(email);await page.locator('input[name=password]').fill('QA-password-123');
    await Promise.all([page.waitForNavigation(),page.locator('form').filter({has:page.locator('input[name=password]')}).locator('button[type=submit],button:not([type])').first().click()]);

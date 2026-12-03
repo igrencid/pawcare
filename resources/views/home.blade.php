@@ -15,7 +15,7 @@
         <div class="hero-note"><span class="dot"></span> Data dan jadwal tersimpan dalam satu akun.</div>
     </div>
     <div class="hero-art">
-        <img class="hero-illustration" src="{{ asset('images/pawcare-reminders.svg') }}" alt="Ilustrasi pengingat perawatan PawCare">
+        <img class="hero-illustration" src="{{ asset('images/pawcare-reminders.svg') }}" alt="Ilustrasi pengingat perawatan PawCare" width="640" height="420" fetchpriority="high">
     </div>
 </section>
 
@@ -58,4 +58,7 @@
     .service-card-body p { min-height:48px; }
     @media(max-width:600px) { .service-card-image { height:190px; } }
 </style>
+@php($business=app(\App\Services\BusinessSettings::class)->values())
+<section class="section v9-business"><h2>{{ $business['business_name']??'PawCare' }}</h2><p>Jam operasional grooming dan Day Care: {{ config('booking.opening') }}–{{ config('booking.closing') }} WIB.</p>@if(!empty($business['address']))<p>{{ $business['address'] }}</p>@endif @if(!empty($business['contact_phone']))<a class="button button-quiet" href="https://wa.me/{{ $business['contact_phone'] }}" target="_blank" rel="noopener noreferrer">Hubungi WhatsApp</a>@endif
+@if(!empty($business['gallery_urls']))<h2>Galeri fasilitas</h2><div class="v9-grid v9-gallery">@foreach($business['gallery_urls'] as $url)<img src="{{ $url }}" alt="Foto fasilitas PawCare {{ $loop->iteration }}" loading="lazy" referrerpolicy="no-referrer">@endforeach</div>@endif</section>
 @endsection

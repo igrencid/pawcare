@@ -2,7 +2,8 @@
   "crons": [],
   "git": {
     "deploymentEnabled": {
-      "v8-release": false
+      "v8-release": false,
+      "v9-release": false
     }
   }
 }

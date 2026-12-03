@@ -38,6 +38,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        if(config('pawcare_v9.auto_verify_email')) { try { $user->sendEmailVerificationNotification(); } catch(\Throwable $e) { \Illuminate\Support\Facades\Log::warning('Registration verification email failed',['exception'=>get_class($e)]); } }
 
         return redirect()->intended(route('customer.dashboard'))
             ->with('success', 'Akun berhasil dibuat. Lengkapi data hewan untuk mulai booking.');

@@ -175,7 +175,7 @@
             </select>
         </label>
 
-        <button class="button button-small" type="submit">Terapkan</button>
+        <label>Dibuat mulai<input type="date" name="from" value="{{ request('from') }}"></label><label>Sampai<input type="date" name="to" value="{{ request('to') }}"></label><button class="button button-small" type="submit">Terapkan</button>
         <a class="text-link filter-reset" href="{{ route('admin.bookings.index') }}">Reset</a>
     </form>
 
@@ -187,7 +187,7 @@
             <label class="pc-select-label"><input type="checkbox" id="select-all-bookings"> Pilih semua pada halaman ini</label>
             <span class="pc-booking-actions__count" aria-live="polite"><strong id="selected-booking-count">0</strong> booking dipilih</span>
         </div>
-        <button type="button" id="pc-bulk-open" class="pc-action pc-action--danger" data-pc-open="pc-bulk-dialog" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Hapus terpilih</button>
+        <button type="button" id="pc-bulk-open" class="pc-action pc-action--danger" data-pc-open="pc-bulk-dialog" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg> Arsipkan terpilih</button>
     </div>
     @include('admin.bookings.archive-dialog', ['dialogId'=>'pc-bulk-dialog','formId'=>'bulk-delete-form','action'=>route('admin.bookings.bulk-destroy'),'heading'=>'Arsipkan booking terpilih?'])
 

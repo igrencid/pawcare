@@ -17,6 +17,7 @@ class BookingArchiveController extends Controller {
         DB::transaction(function () use ($id,$availability) {
             // Same capacity lock ordering as the booking creation flow.
             Service::orderBy('id')->lockForUpdate()->get(['id']);
+            app(\App\Services\BusinessSettings::class)->apply(true);
             $candidate = Booking::onlyTrashed()->findOrFail($id);
             $pet = Pet::whereKey($candidate->pet_id)->lockForUpdate()->first();
             $booking = Booking::onlyTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
@@ -41,6 +42,7 @@ class BookingArchiveController extends Controller {
                 if ($booking->payment_status==='paid' && $booking->status==='pending') $booking->forceFill(['status'=>'confirmed'])->save();
             } elseif (!in_array($booking->status,['completed','cancelled','rejected'],true)) throw ValidationException::withMessages(['booking'=>'Status tidak dapat dipulihkan otomatis.']);
             $booking->restore();
+            \App\Services\BookingAudit::record($booking,'Booking dipulihkan');
         },3);
         return back()->with('success','Booking dipulihkan. Pengingat perawatan yang dibatalkan tidak diaktifkan kembali.');
     }

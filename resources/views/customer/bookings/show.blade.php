@@ -147,7 +147,7 @@
 @endif
 
 
-@if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener">Lihat foto</a>
+@if($update->photo_path)<a href="{{ route('monitoring.photo', $update) }}" target="_blank" rel="noopener"><img class="v9-monitor-photo" src="{{ route('monitoring.photo',$update) }}" alt="Dokumentasi monitoring" loading="lazy">Lihat foto</a>
 @endif
 
                                 </div>
@@ -183,7 +183,7 @@
                     <form method="post" action="{{ route('customer.bookings.cancel', $booking) }}" onsubmit="return confirm('Batalkan booking PC-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}?')">
                         @csrf
                         @method('PATCH')
-                        <button class="button button-danger-quiet booking-detail-cancel">Batalkan booking</button>
+                        <label>Alasan pembatalan (opsional)<textarea name="reason" maxlength="500"></textarea></label><button class="button button-danger-quiet booking-detail-cancel">Batalkan booking</button>
                     </form>
                 </section>
 
@@ -192,4 +192,6 @@
         </aside>
     </div>
 </div>
+@include('components.v9-booking-timeline')
+@include('customer.bookings.v9-actions')
 @endsection

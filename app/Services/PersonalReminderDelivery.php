@@ -31,7 +31,7 @@ class PersonalReminderDelivery {
  private function finish($r,string $state,?string $provider=null):void{DB::transaction(function()use($r,$state,$provider){$current=DB::table('personal_reminders')->lockForUpdate()->find($r->id);if(!$current||$current->state!=='sending')return;if($state==='sent'){$this->advance($current,$state,$provider);return;}DB::table('personal_reminders')->where('id',$r->id)->update(['state'=>$state,'available_at'=>now()->addMinutes(2),'updated_at'=>now()]);});}
  private function advance($r,string $state,?string $provider=null):void{
   $values=['state'=>$state,'provider_id'=>$provider,'sent_at'=>$state==='sent'?now():null,'updated_at'=>now()];
-  if(in_array($r->repeat_rule,['weekly','monthly'])){$due=Carbon::parse($r->due_at);do{$due=$r->repeat_rule==='weekly'?$due->addWeek():$due->addMonthNoOverflow();}while($due->lte(now()));$notify=$due->copy()->subMinutes($r->lead_minutes);$values=array_merge($values,['due_at'=>$due,'notify_at'=>$notify,'available_at'=>$notify,'state'=>'pending','attempts'=>0,'website_sent_at'=>null,'claimed_at'=>null]);}
+  if(in_array($r->repeat_rule,['weekly','monthly'])){$due=Carbon::parse($r->due_at);do{$due=$r->repeat_rule==='weekly'?$due->addWeek():$due->addMonthNoOverflow();}while($due->lte(now()));$notify=$due->copy()->subMinutes($r->lead_minutes);$values=array_merge($values,['due_at'=>$due,'notify_at'=>$notify,'available_at'=>$notify,'state'=>'pending','attempts'=>0,'website_sent_at'=>null,'claimed_at'=>null,'calendar_sync_state'=>'pending']);}
   DB::table('personal_reminders')->where('id',$r->id)->update($values);
  }
 }

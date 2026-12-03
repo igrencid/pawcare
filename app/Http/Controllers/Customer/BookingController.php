@@ -96,6 +96,7 @@ class BookingController extends Controller
         ) {
             // Lock all packages in stable order to serialize shared-capacity bookings.
             Service::orderBy('id')->lockForUpdate()->get(['id']);
+            app(\App\Services\BusinessSettings::class)->apply(true);
             $pet = $pet->newQuery()->whereKey($pet->id)->lockForUpdate()->firstOrFail();
             $lockedService = Service::whereKey($service->id)
                 ->lockForUpdate()
@@ -181,6 +182,8 @@ class BookingController extends Controller
         abort_unless($booking->user_id === $request->user()->id, 404);
 
         return view('customer.bookings.show', [
+            'auditEvents' => \App\Services\BookingAudit::timeline($booking),
+            'review' => \Illuminate\Support\Facades\Schema::hasTable('service_reviews') ? DB::table('service_reviews')->where('booking_id',$booking->id)->first() : null,
             'booking' => $booking->load([
                 'pet',
                 'service',
@@ -215,6 +218,7 @@ class BookingController extends Controller
             );
 
             $locked->update(['status' => 'cancelled']);
+            \App\Services\BookingAudit::record($locked,'Alasan pembatalan',$request->validate(['reason'=>'nullable|string|max:500'])['reason']??'Tidak disebutkan');
             \App\Notifications\ServiceUpdate::deliver($locked,'cancelled');
             if ($locked->payment_method === 'midtrans' && $locked->payment_order_id) {
                 $locked->update(['payment_review_required'=>true]);

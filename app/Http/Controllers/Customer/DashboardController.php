@@ -14,6 +14,7 @@ class DashboardController extends Controller
             ->whereHas('groomingHistory.booking')->whereNull('cancelled_at')->whereNull('sent_at')->where('due_at','>=',now());
         $active = $user->bookings()->whereIn('status',['confirmed','checked_in','in_progress']);
         return view('customer.dashboard', [
+            'personalUpcoming'=>\Illuminate\Support\Facades\Schema::hasTable('personal_reminders')?\Illuminate\Support\Facades\DB::table('personal_reminders')->where('user_id',$user->id)->whereIn('state',['pending','failed','sending'])->where('due_at','>',now())->orderBy('due_at')->limit(3)->get():collect(),
             'openAlerts' => \App\Models\MonitoringUpdate::openAlerts()->whereHas('booking', fn($q)=>$q->where('user_id',$user->id))->count(),
             'petCount' => $user->pets()->count(),
             'bookingCount' => $user->bookings()->count(),

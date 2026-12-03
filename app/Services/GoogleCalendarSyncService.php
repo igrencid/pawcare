@@ -194,7 +194,7 @@ class GoogleCalendarSyncService
         // Acara yang sudah dibuat tetap berada di kalender pelanggan.
     }
 
-    private function getAccessToken(User $user): string
+    public function getAccessToken(User $user): string
     {
         $response = Http::asForm()
             ->acceptJson()

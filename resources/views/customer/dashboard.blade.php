@@ -3,6 +3,7 @@
 @section('title', 'Dashboard pelanggan')
 
 @section('content')
+@if(!auth()->user()->hasVerifiedEmail())<section class="v9-inline-notice"><strong>Verifikasi email akun</strong><p>Pastikan alamat email terdaftar dapat menerima pemberitahuan PawCare.</p><form method="post" action="{{ route('customer.verification.send') }}">@csrf<button class="button button-quiet">Kirim tautan verifikasi</button></form></section>@endif
 <section class="welcome-row">
     <div>
         <span class="eyebrow">Ruang pelanggan</span>
@@ -166,4 +167,5 @@
         </table>
     </div>
 </section>
+<section class="panel v9-ops"><h2>Pengingat pribadi berikutnya</h2>@forelse($personalUpcoming as $r)<p><strong>{{ $r->title }}</strong> · {{ \Illuminate\Support\Carbon::parse($r->due_at)->format('d M Y H:i') }} WIB</p>@empty<p>Belum ada pengingat pribadi aktif.</p>@endforelse<a class="button button-quiet" href="{{ route('customer.reminders.index') }}#pengingat-pribadi">Kelola pengingat</a></section>
 @endsection

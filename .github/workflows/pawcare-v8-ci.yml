@@ -1,8 +1,9 @@
-name: PawCare V8 CI
+name: PawCare V9 CI
 on:
   push:
-    branches: [main, 'v8-*']
+    branches: [main, 'v8-*', 'v9-*']
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -40,8 +41,16 @@ jobs:
           SESSION_DRIVER: array
           MAIL_MAILER: array
         run: |
+          # Exercise an upgrade from the complete V8 schema with synthetic records.
+          migration=database/migrations/2026_12_09_000001_create_v9_operations.php
+          mv "$migration" /tmp/pawcare-v9-migration.php
+          trap 'if [ -f /tmp/pawcare-v9-migration.php ]; then mv /tmp/pawcare-v9-migration.php "$migration"; fi' EXIT
+          php artisan migrate --force
+          php scripts/ci-browser-fixture.php
+          mv /tmp/pawcare-v9-migration.php "$migration"
           php artisan migrate --force
           php artisan migrate:status
+          php scripts/ci-v9-upgrade-check.php
           php artisan view:cache
           php artisan route:cache
           php artisan pawcare:release-check
@@ -61,7 +70,6 @@ jobs:
           SESSION_SECURE_COOKIE: false
           MAIL_MAILER: array
         run: |
-          php scripts/ci-browser-fixture.php
           php artisan serve --host=127.0.0.1 --port=8080 > /tmp/pawcare-ci-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/up >/dev/null && break; sleep 1; done
           npm install --prefix /tmp/pawcare-browser playwright

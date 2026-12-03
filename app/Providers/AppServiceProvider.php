@@ -9,7 +9,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(\App\Services\BusinessSettings::class);
     }
 
     public function boot(): void

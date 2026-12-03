@@ -96,10 +96,13 @@ Route::get('/monitoring/{update}/foto', [
     'monitoringPhoto',
 ])->middleware('auth')->name('monitoring.photo');
 
+Route::get('/pelanggan/email/verifikasi/{id}/{hash}',[\App\Http\Controllers\Customer\EmailVerificationController::class,'verify'])->middleware(['auth','role:customer','signed','throttle:6,1'])->name('verification.verify');
+
 Route::prefix('pelanggan')
     ->name('customer.')
     ->middleware(['auth', 'role:customer'])
     ->group(function () {
+        Route::post('/email/verifikasi',[\App\Http\Controllers\Customer\EmailVerificationController::class,'send'])->middleware('throttle:3,10')->name('verification.send');
         Route::get('/dashboard', CustomerDashboardController::class)
             ->name('dashboard');
 
@@ -133,6 +136,8 @@ Route::prefix('pelanggan')
             'cancel',
         ])->name('bookings.cancel');
 
+        Route::patch('/booking/{booking}/jadwal', [\App\Http\Controllers\Customer\RescheduleController::class,'update'])->middleware('throttle:10,1')->name('bookings.reschedule');
+        Route::post('/booking/{booking}/ulasan',[\App\Http\Controllers\Customer\ReviewController::class,'store'])->middleware('throttle:10,1')->name('bookings.review');
         Route::get('/riwayat-layanan', [ActivityController::class, 'history'])->name('history.index');
         Route::get('/riwayat-grooming', [ActivityController::class, 'history']);
         Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications.index');
@@ -176,6 +181,9 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('admin.dashboard'))
             ->name('home');
 
+        Route::get('/laporan', [\App\Http\Controllers\Admin\ReportController::class,'index'])->name('reports');
+        Route::get('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'index'])->middleware('can:manage-staff')->name('business.index');
+        Route::patch('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'update'])->middleware('can:manage-staff')->name('business.update');
         Route::get('/pengiriman-email', \App\Http\Controllers\Admin\EmailDeliveryController::class)->name('email-delivery.index');
         Route::get('/pembayaran', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'index'])->name('payments.index');
         Route::post('/pembayaran/{id}/periksa', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'reconcile'])->whereNumber('id')->middleware('throttle:10,1')->name('payments.reconcile');
