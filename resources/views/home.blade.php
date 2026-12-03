@@ -12,16 +12,6 @@
   <figcaption><span>Ilustrasi pemantauan hewan (contoh).</span><button type="button" class="button button-quiet" data-v14-hero-toggle aria-pressed="false" hidden>Jeda animasi</button></figcaption>
  </figure>
 </section>
-<section class="v13-section" id="layanan"><div class="v13-heading"><h2>Pilih kebutuhan hewanmu</h2><p>Bandingkan layanan sesuai kebutuhan dan anggaran.</p></div>
-<div class="v13-service-grid">
-@foreach(['pet_hotel'=>['Pet Hotel','Penitipan menginap','hotel-standard.svg'],'day_care'=>['Day Care','Penitipan tanpa menginap','daycare.svg'],'grooming'=>['Grooming','Mandi dan perawatan kebersihan','grooming-bath.svg']] as $key=>$info)
-@php
-$packages = $groups->get($key, collect());
-$first = $packages->first();
-@endphp
-<article class="v13-service"><img src="{{ asset('images/services/'.$info[2]) }}" alt="" width="320" height="200" loading="lazy"><div class="v13-service-body"><h3>{{ $info[0] }}</h3><p>{{ $info[1] }}</p>@if($first)<p class="v13-price"><small>Mulai dari</small><strong>Rp {{ number_format((float)$first->price,0,',','.') }}</strong><small>{{ $first->unit_label }}</small></p><p>{{ $packages->count() }} pilihan paket</p>@else<p>Belum ada paket aktif.</p>@endif<a class="button" href="{{ route('services.index',['type'=>$key === 'pet_hotel' ? 'overnight' : $key]) }}">Lihat paket {{ $info[0] }}</a></div></article>
-@endforeach
-</div></section>
 <section class="v13-section" id="fasilitas"><div class="v13-heading"><h2>Fasilitas dan layanan PawCare</h2><p>Kenali jenis perawatan dan fitur yang tersedia.</p></div>
 <div class="v13-facilities"><figure>
 <picture>

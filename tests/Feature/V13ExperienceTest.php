@@ -6,17 +6,19 @@ use App\Services\BusinessSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 class V13ExperienceTest extends TestCase {
  use RefreshDatabase;
- public function test_home_prices_and_category_filters_use_active_catalog():void {
+ public function test_catalog_prices_and_category_filters_use_active_catalog():void {
   foreach ([['Hotel QA','pet_hotel',150000,true],['Day Care QA','pet_hotel',75000,true],['Mandi QA','grooming',50000,true],['Hidden QA','grooming',1000,false]] as [$name,$type,$price,$active]) {
    Service::create(['name'=>$name,'type'=>$type,'price'=>$price,'capacity'=>2,'duration_minutes'=>60,'is_active'=>$active]);
   }
-  $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-animated.svg')->assertSee('pawcare-facilities-mobile.svg')->assertSee('pawcare-facilities-static.svg')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Cara memesan')->assertDontSee('Pertanyaan yang sering diajukan')->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000');
+  $this->get(route('home'))->assertOk()->assertSee('pawcare-facilities-animated.svg')->assertSee('pawcare-facilities-mobile.svg')->assertSee('pawcare-facilities-static.svg')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Cara memesan')->assertDontSee('Pertanyaan yang sering diajukan')->assertDontSee('Pilih kebutuhan hewanmu')->assertDontSee('v13-service-grid');
+  $this->get(route('services.index'))->assertOk()->assertSee('Rp 150.000')->assertSee('Rp 75.000')->assertSee('Rp 50.000')->assertDontSee('Rp 1.000')->assertDontSee('Hidden QA');
   $this->get(route('services.index',['type'=>'day_care']))->assertOk()->assertSee('Day Care QA')->assertDontSee('Hotel QA')->assertDontSee('Mandi QA');
   $this->get(route('services.index',['type'=>'overnight']))->assertOk()->assertSee('Hotel QA')->assertDontSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per malam')->assertDontSee('per sesi');
   $this->get(route('services.index',['type'=>'pet_hotel']))->assertOk()->assertSee('Hotel QA')->assertSee('Day Care QA')->assertDontSee('Mandi QA')->assertSee('per sesi')->assertSee('per malam');
   $this->get(route('services.index',['type'=>'grooming']))->assertOk()->assertSee('Mandi QA')->assertDontSee('Hotel QA')->assertDontSee('Day Care QA')->assertDontSee('Hidden QA');
   $this->get(route('services.index',['type'=>'invalid']))->assertNotFound();
-  $this->get(route('home'))->assertSee(route('services.index',['type'=>'overnight']));
+  $this->get(route('home'))->assertSee(route('services.index'));
+  $this->get(route('services.index'))->assertSee(route('services.index',['type'=>'overnight']));
  }
  public function test_v14_home_uses_monitoring_example_and_responsive_animation():void {
   $this->get(route('home'))->assertOk()->assertSee('Ilustrasi pemantauan hewan (contoh).')->assertSee('pawcare-illustration.svg')->assertSee('pawcare-illustration-static.svg')->assertSee('data-v14-hero-toggle')->assertSee('prefers-reduced-motion: reduce')->assertSee('pawcare-facilities-tablet.svg')->assertSee('pawcare-facilities-tablet-static.svg')->assertSee('Jeda animasi')->assertSee('v14.css')->assertSee('v14.js')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Pertanyaan yang sering diajukan');
