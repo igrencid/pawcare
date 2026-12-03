@@ -4,13 +4,13 @@
 <div class="v13-home">
 <section class="v13-hero">
  <div><span class="eyebrow">Pet Hotel · Day Care · Grooming</span><h1>Perawatan hewan, <span>lebih tenang.</span></h1><p>Pilih tempat menginap, penitipan harian, atau perawatan kebersihan untuk hewan kesayangan. Pantau perkembangan dan jadwal melalui akun PawCare.</p><a class="button" href="{{ route('services.index') }}">Lihat layanan dan harga</a><p class="v13-help">Tidak perlu masuk untuk melihat paket dan tarif.</p></div>
- <aside class="v14-monitor" aria-label="Contoh pemantauan kondisi hewan">
- <div class="v14-monitor-head"><span class="v14-monitor-icon"><x-v7-icon name="paw"/></span><div><strong>Kabar hewan kesayangan</strong><small>Contoh tampilan akun PawCare</small></div></div>
- @foreach(['Makan pagi','Minum','Aktivitas bermain'] as $activity)
- <div class="v14-monitor-row"><span class="v14-monitor-dot" aria-hidden="true"></span><span>{{ $activity }}</span><strong>Selesai</strong></div>
- @endforeach
- <div class="v14-monitor-note"><x-v7-icon name="bell"/><span>Pengingat perawatan berikutnya</span></div>
- </aside>
+ <figure class="v14-monitor v14-hero-art">
+  <picture>
+   <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-illustration-static.svg') }}">
+   <img src="{{ asset('images/pawcare-illustration.svg') }}" alt="Ilustrasi animasi kucing dan anjing, dengan contoh status reservasi dan pengingat perawatan Idoy." width="660" height="490" fetchpriority="high">
+  </picture>
+  <figcaption><span>Ilustrasi pemantauan hewan (contoh).</span><button type="button" class="button button-quiet" data-v14-hero-toggle aria-pressed="false" hidden>Jeda animasi</button></figcaption>
+ </figure>
 </section>
 <section class="v13-section" id="layanan"><div class="v13-heading"><h2>Pilih kebutuhan hewanmu</h2><p>Bandingkan layanan sesuai kebutuhan dan anggaran.</p></div>
 <div class="v13-service-grid">

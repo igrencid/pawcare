@@ -29,3 +29,11 @@
 @media(prefers-reduced-motion:no-preference){.v14-shell .pc-reservation .pc-progress li{transition:border-color 200ms,color 200ms}.v14-shell .pc-reservation [data-step]:not([hidden]){animation:v14-enter 220ms var(--v14-ease)}.v14-shell .v10-faq[open]>p{animation:v14-enter 180ms var(--v14-ease)}.v14-shell .flash{animation:v14-enter 180ms var(--v14-ease)}.v14-shell :is(.pc-choice,.pc-slot,.v10-sidebar a,.v10-public-nav a){transition:background-color 160ms,border-color 160ms,color 160ms}}
 
 .v14-password-field>label{min-width:0;margin:0}.v14-password-field>.v14-password-toggle{align-self:center}.v14-password-field input{margin-top:6px!important}
+
+/* Restore the original animated hero, without the replacement card styling. */
+.v14-shell .v14-hero-art{display:block;background:transparent;border:0;box-shadow:none;padding:0;margin:0;max-width:600px;width:100%;min-width:0;border-radius:0}
+.v14-shell .v14-hero-art picture{display:block;width:100%}
+.v14-shell .v14-hero-art img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+.v14-shell .v14-hero-art figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:.75rem;color:#42574d}
+.v14-shell .v14-hero-art button{min-height:44px;font-size:.75rem;padding:6px 12px}
+.v14-shell .v14-hero-art button[hidden]{display:none}

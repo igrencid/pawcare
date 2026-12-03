@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 490" width="660" height="490" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t d">
+  <title id="t">Ilustrasi PawCare</title>
+  <desc id="d">Kucing dan anjing duduk di bukit hijau, dengan kartu Halo, Idoy dan pengingat perawatan yang bergerak pelan.</desc>
+
+  <defs>
+    <clipPath id="frame">
+      <path d="M0 230 C0 100 130 0 310 0 L370 0 C540 0 660 100 660 230 L660 448 Q660 490 618 490 L42 490 Q0 490 0 448 Z"/>
+    </clipPath>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2d5a45" flood-opacity=".16"/>
+    </filter>
+    <filter id="shadowSm" x="-10%" y="-30%" width="120%" height="180%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2d5a45" flood-opacity=".14"/>
+    </filter>
+    <g id="paw" fill="#6f9577">
+      <ellipse cx="0" cy="5" rx="9" ry="7.5"/>
+      <ellipse cx="-10" cy="-6" rx="3.6" ry="4.6" transform="rotate(-20 -10 -6)"/>
+      <ellipse cx="-3.6" cy="-11" rx="3.6" ry="4.8"/>
+      <ellipse cx="3.6" cy="-11" rx="3.6" ry="4.8"/>
+      <ellipse cx="10" cy="-6" rx="3.6" ry="4.6" transform="rotate(20 10 -6)"/>
+    </g>
+    <path id="heart" d="M0 6 C-9 -1 -7 -9 -2.5 -9 C-1 -9 0 -8 0 -7 C0 -8 1 -9 2.5 -9 C7 -9 9 -1 0 6Z"/>
+    <g id="cloud" fill="#fff" opacity=".75">
+      <ellipse cx="0" cy="0" rx="46" ry="13"/>
+      <circle cx="-12" cy="-11" r="16"/>
+      <circle cx="12" cy="-8" r="12"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frame)" font-family="'Plus Jakarta Sans','DM Sans','Segoe UI',system-ui,sans-serif">
+    <rect width="660" height="490" fill="#d9e8de"/>
+
+    <g transform="translate(0 0)">
+      <circle cx="482" cy="182" r="118" fill="#f0c99b"/>
+      <circle cx="482" cy="182" r="118" fill="none" stroke="#f0c99b" stroke-width="2">
+        </circle>
+    </g>
+
+    <use href="#cloud" x="0" y="62" transform="translate(-90 0)">
+      </use>
+    <use href="#cloud" x="0" y="120" opacity=".7" transform="translate(300 0)">
+      </use>
+
+    <path d="M0 365 C120 305 260 315 380 352 C480 382 580 352 660 332 L660 490 L0 490Z" fill="#b6cdb3"/>
+    <path d="M0 410 C100 358 240 362 360 402 C460 436 560 428 660 384 L660 490 L0 490Z" fill="#8fab8c"/>
+    <path d="M0 450 C140 420 300 440 420 458 C520 472 600 462 660 448 L660 490 L0 490Z" fill="#7d9d7f"/>
+
+    <g transform="translate(46 436)">
+      <g stroke="#5f8a69" stroke-width="3" stroke-linecap="round" fill="none" transform="rotate(-4 0 0)">
+        <path d="M0 0 C-3 -12 -8 -18 -12 -22"/><path d="M0 0 C0 -14 2 -20 4 -26"/><path d="M0 0 C4 -10 10 -16 15 -18"/>
+        </g>
+    </g>
+    <g transform="translate(588 446)">
+      <g transform="rotate(-6 0 0)">
+        <path d="M0 0 C1 -16 -1 -28 0 -40" stroke="#5f8a69" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g transform="translate(0 -42)">
+          <g fill="#fbe9d8">
+            <circle cx="0" cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/><circle cx="4" cy="6" r="5"/><circle cx="-4" cy="6" r="5"/><circle cx="-7" cy="-2" r="5"/>
+          </g>
+          <circle r="4.2" fill="#f0b46a"/>
+        </g>
+        </g>
+    </g>
+    <g transform="translate(250 452)">
+      <g stroke="#5f8a69" stroke-width="3" stroke-linecap="round" fill="none" transform="rotate(3 0 0)">
+        <path d="M0 0 C-3 -10 -7 -15 -10 -18"/><path d="M0 0 C1 -12 3 -17 5 -21"/>
+        </g>
+    </g>
+
+    <g>
+      <use href="#paw" transform="translate(470 452) rotate(70)" opacity="0"/>
+      <use href="#paw" transform="translate(508 438) rotate(55)" opacity="0"/>
+      <use href="#paw" transform="translate(548 448) rotate(75)" opacity="0"/>
+      <use href="#paw" transform="translate(588 430) rotate(55)" opacity="0"/>
+    </g>
+
+    <g transform="translate(150 452)">
+      <path d="M34 -34 C62 -42 68 -72 54 -84" fill="none" stroke="#ead7b5" stroke-width="13" stroke-linecap="round" transform="rotate(-10 34 -34)">
+        </path>
+      <ellipse cx="0" cy="-38" rx="40" ry="42" fill="#ead7b5"/>
+      <ellipse cx="0" cy="-30" rx="22" ry="28" fill="#f6ead2"/>
+      <ellipse cx="-15" cy="-4" rx="12" ry="8" fill="#f6ead2"/>
+      <ellipse cx="15" cy="-4" rx="12" ry="8" fill="#f6ead2"/>
+      <g transform="rotate(0 0 -66)">
+        <g>
+          <ellipse cx="-34" cy="-100" rx="12" ry="26" fill="#a9714b" transform="rotate(14 -34 -100)"/>
+          <ellipse cx="34" cy="-100" rx="12" ry="26" fill="#a9714b" transform="rotate(-14 34 -100)"/>
+        </g>
+        <circle cx="0" cy="-100" r="36" fill="#ead7b5"/>
+        <ellipse cx="0" cy="-88" rx="18" ry="14" fill="#f6ead2"/>
+        <ellipse cx="-14" cy="-108" rx="4.5" ry="5" fill="#23382f"/>
+        <ellipse cx="14" cy="-108" rx="4.5" ry="5" fill="#23382f"/>
+        <ellipse cx="0" cy="-95" rx="6.5" ry="4.5" fill="#23382f"/>
+        <path d="M-9 -88 Q0 -80 9 -88" fill="none" stroke="#23382f" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="0" cy="-82" rx="5" ry="6" fill="#f08aa0"/>
+      </g>
+      <path d="M-24 -62 Q0 -52 24 -62" fill="none" stroke="#2b7355" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="0" cy="-53" r="5" fill="#f0c99b"/>
+    </g>
+
+    <g transform="translate(330 456)">
+      <path d="M26 -20 C72 -22 80 -72 60 -88" fill="none" stroke="#f2b36b" stroke-width="14" stroke-linecap="round" transform="rotate(-8 26 -20)"/>
+      <ellipse cx="0" cy="-36" rx="34" ry="40" fill="#f2b36b"/>
+      <ellipse cx="0" cy="-28" rx="18" ry="26" fill="#fbe3c2"/>
+      <ellipse cx="-14" cy="-4" rx="11" ry="8" fill="#fbe3c2"/>
+      <ellipse cx="14" cy="-4" rx="11" ry="8" fill="#fbe3c2"/>
+      <g transform="rotate(0 0 -64)">
+        <path d="M-30 -112 L-32 -150 L-8 -126 Z" fill="#f2b36b"/>
+        <path d="M30 -112 L32 -150 L8 -126 Z" fill="#f2b36b" transform="rotate(0 24 -126)"/>
+        <path d="M-27 -122 L-28 -140 L-16 -128 Z" fill="#f5a3a8"/>
+        <path d="M27 -122 L28 -140 L16 -128 Z" fill="#f5a3a8"/>
+        <circle cx="0" cy="-96" r="35" fill="#f2b36b"/>
+        <g stroke="#d98a3d" stroke-width="3" stroke-linecap="round"><path d="M0 -128 L0 -118"/><path d="M-9 -126 L-7 -118"/><path d="M9 -126 L7 -118"/></g>
+        <ellipse cx="-13" cy="-98" rx="4.5" ry="5.5" fill="#23382f"/>
+        <ellipse cx="13" cy="-98" rx="4.5" ry="5.5" fill="#23382f"/>
+        <circle cx="-11.5" cy="-100" r="1.5" fill="#fff"/><circle cx="14.5" cy="-100" r="1.5" fill="#fff"/>
+        <path d="M-4 -89 L4 -89 L0 -84 Z" fill="#e8808a"/>
+        <path d="M0 -84 Q-5 -78 -10 -81 M0 -84 Q5 -78 10 -81" fill="none" stroke="#23382f" stroke-width="1.8" stroke-linecap="round"/>
+        <g stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"><path d="M-18 -88 L-38 -92"/><path d="M-18 -84 L-38 -82"/><path d="M18 -88 L38 -92"/><path d="M18 -84 L38 -82"/></g>
+      </g>
+      <path d="M-22 -62 Q0 -52 22 -62" fill="none" stroke="#c0693a" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(0 0 -56)">
+        <circle cx="0" cy="-51" r="5.5" fill="#f0c99b" stroke="#c0693a" stroke-width="1.5"/>
+        </g>
+    </g>
+
+    <g fill="#e8808a">
+      <use href="#heart" opacity="0" transform="translate(372 330)"/>
+      <use href="#heart" opacity="0" fill="#f0b46a" transform="translate(108 330)"/>
+    </g>
+
+    <g transform="translate(54 152)">
+      <rect width="410" height="138" rx="26" fill="#fff" filter="url(#shadow)"/>
+      <rect x="28" y="37" width="64" height="64" rx="18" fill="#fbe9d8"/>
+      <g transform="translate(60 71)">
+        <path d="M-19 -8 L-20 -26 L-6 -16 Z" fill="#f2a65a"/><path d="M19 -8 L20 -26 L6 -16 Z" fill="#f2a65a"/>
+        <circle cx="0" cy="2" r="22" fill="#f2a65a"/>
+        <g stroke="#d98a3d" stroke-width="2" stroke-linecap="round"><path d="M0 -17 L0 -11"/><path d="M-6 -16 L-5 -11"/><path d="M6 -16 L5 -11"/></g>
+        <ellipse cx="-8" cy="0" rx="3" ry="3.6" fill="#23382f"/>
+        <ellipse cx="8" cy="0" rx="3" ry="3.6" fill="#23382f"/>
+        <path d="M-3 7 L3 7 L0 10 Z" fill="#e8808a"/><path d="M-6 13 Q0 18 6 13" fill="none" stroke="#23382f" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="-14" cy="9" rx="4" ry="2.5" fill="#f5a3a8" opacity=".6"/><ellipse cx="14" cy="9" rx="4" ry="2.5" fill="#f5a3a8" opacity=".6"/>
+      </g>
+      <text x="112" y="63" font-size="21" font-weight="700" fill="#1f3a30">Halo, Idoy!</text>
+      <g font-size="15" fill="#667a70">
+        <text x="112" y="92">Hari ini: makan &amp; bermain</text>
+        <text x="112" y="92" opacity="0">Grooming besok, pukul 10.00</text>
+        <text x="112" y="92" opacity="0">Vaksin berikutnya: 12 Des</text>
+      </g>
+      <circle cx="372" cy="69" r="7" fill="#6fae85" opacity=".35"/>
+      <circle cx="372" cy="69" r="7" fill="#4f9a6b"/>
+    </g>
+
+    <g filter="url(#shadowSm)" transform="translate(440 122)">
+      <rect width="186" height="50" rx="16" fill="#fff"/>
+      <path d="M20 26 L25 31 L34 20" fill="none" stroke="#2b7355" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="0"/>
+      <text x="42" y="31" font-size="15" font-weight="700" fill="#2b7355">Booking terjadwal</text>
+    </g>
+
+    <g filter="url(#shadowSm)" transform="translate(431 327)">
+      <rect width="196" height="50" rx="16" fill="#fff"/>
+      <g transform="translate(27 26)">
+        <use href="#heart" fill="#c0693a" transform="scale(1)"/>
+      </g>
+      <text x="46" y="31" font-size="15" font-weight="700" fill="#c0693a">Perawatan teringat</text>
+    </g>
+  </g>
+</svg>
