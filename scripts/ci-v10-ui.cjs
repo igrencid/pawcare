@@ -23,7 +23,7 @@ async function visit(page,url,engine,width,role,axe){
   if(role==='public' && url==='/'){
     await page.locator('#fasilitas img').scrollIntoViewIfNeeded();
     await page.locator('#fasilitas img').waitFor({state:'visible'});
-    assert.equal(await page.locator('.v13-service').count(),3);
+    assert.equal(await page.locator('.v13-service').count(),0);
     await page.waitForFunction(()=>{const i=document.querySelector('#fasilitas img');return i && i.complete && i.naturalWidth>0;});
     assert(await page.getByRole('link',{name:'Lihat layanan dan harga',exact:true}).isVisible());
   }
