@@ -21,9 +21,13 @@ const assert = require('node:assert/strict');
      const upload=page.locator('#monitor-photo');
      await upload.setInputFiles({name:'qa-monitoring.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2sAAAAASUVORK5CYII=','base64')});
      assert.equal(await page.locator('#monitor-photo-name').textContent(),'qa-monitoring.png');
-     assert(await page.locator('#monitor-preview').isVisible());
+     const preview=page.locator('#monitor-preview');
+     await preview.waitFor({state:'visible',timeout:10000});
+     await page.waitForFunction(()=>{const img=document.querySelector('#monitor-preview');return img && !img.hidden && img.complete && img.naturalWidth>0 && img.naturalHeight>0;},null,{timeout:10000});
+     assert(await preview.isVisible(),'Monitoring photo preview must be visible and decoded');
      await upload.setInputFiles([]);
-     assert(!(await page.locator('#monitor-preview').isVisible()));
+     await preview.waitFor({state:'hidden',timeout:10000});
+     assert.equal(await preview.getAttribute('src'),null,'Cleared photo must remove preview source');
      await page.screenshot({path:`artifacts/browser/${label}-monitoring-selected.png`,fullPage:true});
     }
    }
