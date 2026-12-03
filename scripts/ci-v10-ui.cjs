@@ -7,7 +7,7 @@ const output='artifacts/browser';
 const booking=fs.readFileSync('/tmp/pawcare-ci-booking-id','utf8').trim();
 const publicPages=['/','/layanan','/masuk','/daftar','/lupa-kata-sandi','/admin/masuk','/informasi/faq','/informasi/kontak','/informasi/privasi','/informasi/ketentuan'];
 const adminPages=['/admin/dashboard','/admin/booking',`/admin/booking/${booking}`,'/admin/booking/arsip','/admin/pembayaran','/admin/health-alert','/admin/layanan','/admin/layanan/create','/admin/pelanggan','/admin/pengelola','/admin/laporan','/admin/pengaturan-bisnis'];
-const customerPages=['/pelanggan/dashboard','/pelanggan/hewan','/pelanggan/hewan/create','/pelanggan/booking','/pelanggan/booking/buat',`/pelanggan/booking/${booking}`,`/pelanggan/booking/${booking}/pembayaran`,'/pelanggan/notifikasi','/pelanggan/pengingat','/pelanggan/riwayat-layanan'];
+const customerPages=['/','/pelanggan/dashboard','/pelanggan/hewan','/pelanggan/hewan/create','/pelanggan/booking','/pelanggan/booking/buat',`/pelanggan/booking/${booking}`,`/pelanggan/booking/${booking}/pembayaran`,'/pelanggan/notifikasi','/pelanggan/pengingat','/pelanggan/riwayat-layanan'];
 const findings=[];
 async function visit(page,url,engine,width,role,axe){
   const response=await page.goto(root+url,{waitUntil:'domcontentloaded'});
@@ -29,7 +29,13 @@ async function visit(page,url,engine,width,role,axe){
       await toggle.click();assert(await nav.isVisible());assert.equal(await toggle.getAttribute('aria-expanded'),'true');
       await page.keyboard.press('Escape');assert(!(await nav.isVisible()));assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     }else{
-      assert(await nav.isVisible(),'Desktop sidebar hidden');assert(!(await toggle.isVisible()),'Desktop toggle should be hidden');
+      assert(await nav.isVisible(),'Desktop sidebar hidden');assert(!(await toggle.isVisible()),'Mobile toggle should be hidden on desktop');
+      const desktop=page.locator('.v11-desktop-toggle');assert(await desktop.isVisible(),'Desktop sidebar toggle missing');
+      assert.equal(await page.locator('body').getAttribute('data-sidebar'),'compact');
+      await desktop.click();assert.equal(await page.locator('body').getAttribute('data-sidebar'),'expanded');
+      await desktop.click();assert(!(await nav.isVisible()),'Sidebar did not hide');
+      await page.reload();assert.equal(await page.locator('body').getAttribute('data-sidebar'),'hidden');assert(!(await nav.isVisible()),'Hidden preference not restored');
+      await desktop.click();assert(await nav.isVisible());assert.equal(await page.locator('body').getAttribute('data-sidebar'),'compact');
       const n=await nav.boundingBox();const m=await page.locator('main').boundingBox();assert(n.x+n.width<=m.x+2,'Sidebar overlaps main');
     }
   }

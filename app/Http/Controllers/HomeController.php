@@ -6,7 +6,12 @@ use App\Models\Service;
 
 class HomeController extends Controller
 {
-    public function index() { return view('home'); }
+    public function index(\Illuminate\Http\Request $request) {
+        if ($request->user()?->role === 'customer') {
+            return app(\App\Http\Controllers\Customer\DashboardController::class)($request);
+        }
+        return view('home');
+    }
     public function services(\Illuminate\Http\Request $request) {
         $type = $request->query('type');
         abort_if($type !== null && !in_array($type, ['pet_hotel', 'grooming'], true), 404);
