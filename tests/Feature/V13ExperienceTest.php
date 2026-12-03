@@ -19,7 +19,7 @@ class V13ExperienceTest extends TestCase {
   $this->get(route('home'))->assertSee(route('services.index',['type'=>'overnight']));
  }
  public function test_v14_home_uses_monitoring_example_and_responsive_animation():void {
-  $this->get(route('home'))->assertOk()->assertSee('Contoh tampilan akun PawCare')->assertSee('pawcare-facilities-tablet.svg')->assertSee('pawcare-facilities-tablet-static.svg')->assertSee('Jeda animasi')->assertSee('v14.css')->assertSee('v14.js')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Pertanyaan yang sering diajukan');
+  $this->get(route('home'))->assertOk()->assertSee('Ilustrasi pemantauan hewan (contoh).')->assertSee('pawcare-illustration.svg')->assertSee('pawcare-illustration-static.svg')->assertSee('data-v14-hero-toggle')->assertSee('prefers-reduced-motion: reduce')->assertSee('pawcare-facilities-tablet.svg')->assertSee('pawcare-facilities-tablet-static.svg')->assertSee('Jeda animasi')->assertSee('v14.css')->assertSee('v14.js')->assertDontSee('Informasi perawatan dalam satu akun')->assertDontSee('Pertanyaan yang sering diajukan');
  }
  public function test_whatsapp_normalization():void {
   $this->assertSame('https://wa.me/6285813295317',BusinessSettings::whatsappUrl('085813295317'));
