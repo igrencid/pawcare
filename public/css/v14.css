@@ -12,8 +12,7 @@
 @keyframes v14-dot{0%,100%{box-shadow:0 0 0 0 #285f4d25}50%{box-shadow:0 0 0 5px #285f4d00}}
 @keyframes v14-reveal{from{opacity:.65;translate:0 10px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:no-preference){
-@view-transition{navigation:auto}
-::view-transition-old(root){animation-duration:180ms}::view-transition-new(root){animation-duration:240ms}
+/* Native navigation stays uninterrupted; use the CSS entry animation below. */
 .v14-shell .page-content{animation:v14-page-fade 240ms var(--v14-ease)}.v14-shell .v10-navigation.open{animation:v14-drawer 200ms var(--v14-ease) both}.v14-shell dialog[open]{animation:v14-enter 200ms var(--v14-ease) both}.v14-shell .v14-reveal{animation:v14-reveal 380ms var(--v14-ease)}.v14-monitor-dot{animation:v14-dot 2s ease-in-out 2}.v14-shell .v14-monitor-row{animation:v14-enter 350ms var(--v14-ease) both}.v14-monitor-row:nth-of-type(3){animation-delay:70ms}.v14-monitor-row:nth-of-type(4){animation-delay:140ms}
 @media(min-width:1100px){.v14-shell.v7-portal .page-content{transition:width 240ms var(--v14-ease),margin-left 240ms var(--v14-ease)}.v14-shell.v7-portal .v10-sidebar{transition:width 240ms var(--v14-ease),max-width 240ms var(--v14-ease)}}
 @media(hover:hover) and (pointer:fine){.v14-shell :is(.v13-service,.service-catalog-card){transition:translate 180ms var(--v14-ease),box-shadow 180ms var(--v14-ease)}.v14-shell :is(.v13-service,.service-catalog-card):hover{translate:0 -3px;box-shadow:0 12px 24px #285f4d18}.v14-shell .button:hover{box-shadow:0 4px 12px #285f4d20}}
