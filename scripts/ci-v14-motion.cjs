@@ -51,7 +51,21 @@ const checkHover=async(page,card)=>{
     if(width===1440)await checkHover(page,catalog.first());
     assert(await catalog.first().locator('a.button').isVisible());
     await page.goBack();await page.waitForURL(root+'/');assert(await page.locator('.v14-monitor').isVisible());
-    await page.goto(root+'/masuk',{waitUntil:'domcontentloaded'});const password=page.locator('input[name=password]');const visibility=page.locator('.v14-password-toggle');await visibility.click();assert.equal(await password.getAttribute('type'),'text');await visibility.click();assert.equal(await password.getAttribute('type'),'password');
+    for(const url of ['/masuk','/daftar']){
+     await page.goto(root+url,{waitUntil:'domcontentloaded'});
+     assert.equal(await page.locator('#primary-navigation').getByRole('link',{name:'FAQ',exact:true}).count(),0);
+     assert.equal(await page.locator('#primary-navigation').getByRole('link',{name:'Kontak',exact:true}).count(),0);
+     assert.equal(await page.locator('footer').getByRole('link',{name:'FAQ',exact:true}).count(),1);
+     assert.equal(await page.locator('footer').getByRole('link',{name:'Kontak',exact:true}).count(),1);
+     for(const name of url==='/daftar'?['password','password_confirmation']:['password']){
+      const password=page.locator(`input[name="${name}"]`);
+      const visibility=password.locator('..').locator('.v14-password-toggle');
+      await visibility.waitFor({state:'visible'});
+      assert.equal(await visibility.textContent(),'');assert.equal(await visibility.locator('svg').count(),1);
+      await password.fill('SyntheticPassword123');await visibility.click();assert.equal(await password.getAttribute('type'),'text');
+      await visibility.click();assert.equal(await password.getAttribute('type'),'password');assert.equal(await password.inputValue(),'SyntheticPassword123');
+     }
+    }
     assert.deepEqual(errors,[]);
    }finally{await ctx.close()}
   }

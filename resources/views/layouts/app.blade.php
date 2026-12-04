@@ -60,7 +60,7 @@
             @endcan @endif
             <div class="v10-nav-group v10-nav-bottom"><a href="{{ route('services.index') }}" aria-label="Katalog layanan" title="Katalog layanan" @if(request()->routeIs('services.*')) aria-current="page" @endif><x-v7-icon name="layers"/><span>Katalog layanan</span></a><form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout" type="submit" aria-label="Keluar" title="Keluar"><x-v7-icon name="logout"/><span>Keluar</span></button></form></div>
         @else
-            <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a><a href="{{ route('services.index') }}" aria-label="Katalog layanan" title="Katalog layanan" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a><a href="{{ route('info.show','faq') }}">FAQ</a><a href="{{ route('info.show','kontak') }}">Kontak</a>@if($v11SignedIn)
+            <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a><a href="{{ route('services.index') }}" aria-label="Katalog layanan" title="Katalog layanan" @if(request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a>@if($v11SignedIn)
                 <a class="button button-small" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard') }}">Buka dashboard</a>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout" type="submit">Keluar</button></form>
             @else
