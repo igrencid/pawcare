@@ -23,36 +23,6 @@
       button.textContent=show?'Sembunyikan':'Tampilkan'; button.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
     });
   });
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const heroToggle = document.querySelector('[data-v14-hero-toggle]');
-  const heroSource = document.querySelector('.v14-hero-art source');
-  if (heroToggle && heroSource) {
-    let heroPaused = false;
-    const updateHero = () => {
-      heroSource.media = heroPaused ? 'all' : '(prefers-reduced-motion: reduce)';
-      heroToggle.hidden = motion.matches;
-      heroToggle.setAttribute('aria-pressed', String(heroPaused));
-      heroToggle.textContent = heroPaused ? 'Putar animasi' : 'Jeda animasi';
-    };
-    heroToggle.addEventListener('click', () => { heroPaused = !heroPaused; updateHero(); });
-    motion.addEventListener?.('change', updateHero);
-    updateHero();
-  }
-  const toggle = document.querySelector('[data-v14-motion-toggle]');
-  const picture = document.querySelector('#fasilitas picture');
-  if (toggle && picture) {
-    const sources = [...picture.querySelectorAll('source')].filter(s => s.media.includes('prefers-reduced-motion'));
-    const media = sources.map(s => s.media);
-    let paused = false;
-    const apply = () => {
-      sources.forEach((s,i) => { s.media = paused ? media[i].replace(/\s+and\s+\(prefers-reduced-motion: reduce\)/,'').replace(' and (prefers-reduced-motion: reduce)','').replace('(prefers-reduced-motion: reduce)','all') : media[i]; });
-      toggle.hidden = motion.matches;
-      toggle.setAttribute('aria-pressed',String(paused));
-      toggle.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
-    };
-    toggle.addEventListener('click', () => { paused = !paused; apply(); });
-    motion.addEventListener?.('change', apply); apply();
-  }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {

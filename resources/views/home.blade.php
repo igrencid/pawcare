@@ -9,21 +9,12 @@
    <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-illustration-static.svg') }}">
    <img src="{{ asset('images/pawcare-illustration.svg') }}" alt="Ilustrasi animasi kucing dan anjing, dengan contoh status reservasi dan pengingat perawatan Idoy." width="660" height="490" fetchpriority="high">
   </picture>
-  <figcaption><span>Ilustrasi pemantauan hewan (contoh).</span><button type="button" class="button button-quiet" data-v14-hero-toggle aria-pressed="false" hidden>Jeda animasi</button></figcaption>
+  <figcaption>Ilustrasi pemantauan hewan (contoh).</figcaption>
  </figure>
 </section>
 <section class="v13-section" id="fasilitas"><div class="v13-heading"><h2>Fasilitas dan layanan PawCare</h2><p>Kenali jenis perawatan dan fitur yang tersedia.</p></div>
-<div class="v13-facilities"><figure>
-<picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-facilities-mobile-static.svg') }}" width="255" height="1725">
-    <source media="(max-width: 900px) and (min-width: 601px) and (prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-facilities-tablet-static.svg') }}" width="490" height="940">
-    <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-facilities-static.svg') }}" width="1000" height="630">
-    <source media="(max-width: 600px)" srcset="{{ asset('images/pawcare-facilities-mobile.svg') }}" width="255" height="1725">
-    <source media="(max-width: 900px)" srcset="{{ asset('images/pawcare-facilities-tablet.svg') }}" width="490" height="940">
-    <img src="{{ asset('images/pawcare-facilities-animated.svg') }}" alt="Pet Hotel: penitipan menginap. Day Care: penitipan harian. Grooming: mandi dan perawatan. Pantau makan, minum, aktivitas dan pengingat melalui akun serta email. Peringatan kondisi bukan diagnosis medis." width="1000" height="630" loading="lazy">
-</picture>
-<figcaption class="v14-facility-caption"><span>Ilustrasi layanan, bukan foto fasilitas. Jadwal aktual mengikuti informasi jam layanan.</span><button type="button" class="button button-quiet button-small" data-v14-motion-toggle aria-pressed="false" hidden>Jeda animasi</button></figcaption>
-</figure></div></section>
+@include('partials.v15-facilities')
+</section>
 @if($rating && $rating->total > 0)<section class="v13-section"><h2>Penilaian pelanggan</h2><p class="v13-rating"><strong>{{ number_format($rating->average,1,',','.') }} / 5</strong> berdasarkan {{ $rating->total }} ulasan dari reservasi selesai untuk layanan aktif.</p></section>@endif
 @if(!empty($business['gallery_urls']))<section class="v13-section"><h2>Galeri fasilitas</h2><div class="v13-gallery">@foreach($business['gallery_urls'] as $url)@if(is_string($url) && str_starts_with($url,'https://'))<img src="{{ $url }}" alt="Foto fasilitas yang dipublikasikan pengelola {{ $loop->iteration }}" loading="lazy" referrerpolicy="no-referrer">@endif @endforeach</div></section>@endif
 <section class="v13-section v13-contact"><div><h2>Jam layanan dan bantuan</h2><p>Day Care dan Grooming: {{ config('booking.opening') }}–{{ config('booking.closing') }} WIB, mengikuti hari operasional dan ketersediaan.</p><p>Pet Hotel: masuk {{ config('booking.check_in_time') }} WIB · jemput {{ config('booking.check_out_time') }} WIB. Konfirmasi jadwal dengan pengelola.</p>@if(config('pawcare_business.address'))<p>{{ config('pawcare_business.address') }}</p>@endif</div><div><a class="button button-quiet" href="{{ route('info.show','faq') }}">Pertanyaan umum</a>@if($wa = \App\Services\BusinessSettings::whatsappUrl(config('pawcare_business.contact_phone')))<a class="button" href="{{ $wa }}" target="_blank" rel="noopener noreferrer">Hubungi WhatsApp</a>@else<a class="button" href="{{ route('info.show','kontak') }}">Informasi kontak</a>@endif</div></section>

@@ -1,7 +1,7 @@
-name: PawCare V14 CI
+name: PawCare V15 CI
 on:
   push:
-    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*']
+    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*', 'v15-*']
   pull_request:
   workflow_dispatch:
 permissions:

@@ -21,9 +21,10 @@ async function visit(page,url,engine,width,role,axe){
     await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--pc-primary').trim()==='#285f4d');
   }
   if(role==='public' && url==='/'){
-    await page.locator('#fasilitas img').scrollIntoViewIfNeeded();
-    await page.locator('#fasilitas img').waitFor({state:'visible'});
+    await page.locator('#fasilitas img').first().scrollIntoViewIfNeeded();
+    await page.locator('#fasilitas img').first().waitFor({state:'visible'});
     assert.equal(await page.locator('.v13-service').count(),0);
+    assert.equal(await page.locator('#fasilitas .v15-facility-card').count(),4);
     await page.waitForFunction(()=>{const i=document.querySelector('#fasilitas img');return i && i.complete && i.naturalWidth>0;});
     assert(await page.getByRole('link',{name:'Lihat layanan dan harga',exact:true}).isVisible());
   }

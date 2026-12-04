@@ -3,54 +3,7 @@
 @section('title', 'Daftar layanan')
 
 @section('content')
-<style>
-    .service-catalog-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 22px;
-    }
 
-    .service-catalog-card {
-        overflow: hidden;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .service-catalog-image {
-        display: block;
-        width: 100%;
-        height: 210px;
-        object-fit: cover;
-        background: #eaf3ee;
-    }
-
-    .service-catalog-body {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 20px;
-    }
-
-    .service-catalog-body h2 {
-        margin: 12px 0 8px;
-    }
-
-    .service-catalog-description {
-        flex: 1;
-    }
-
-    .service-catalog-price {
-        margin: 12px 0 18px;
-    }
-
-    @media (max-width: 600px) {
-        .service-catalog-image {
-            height: 190px;
-        }
-    }
-</style>
 
 <div class="page-heading">
     <div>
@@ -67,13 +20,15 @@
 <nav class="hero-actions v10-category-tabs" aria-label="Kategori layanan"><a class="button button-quiet" href="{{ route('services.index') }}" @if(!request()->filled('type')) aria-current="page" @endif>Semua</a>@if(request('type')==='pet_hotel')<a class="button button-quiet" href="{{ route('services.index',['type'=>'pet_hotel']) }}" aria-current="page">Semua penitipan</a>@endif<a class="button button-quiet" href="{{ route('services.index',['type'=>'overnight']) }}" @if(request('type')==='overnight') aria-current="page" @endif>Pet Hotel (menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'day_care']) }}" @if(request('type')==='day_care') aria-current="page" @endif>Day Care (tanpa menginap)</a><a class="button button-quiet" href="{{ route('services.index',['type'=>'grooming']) }}" @if(request('type')==='grooming') aria-current="page" @endif>Grooming</a></nav>
 <div class="service-grid service-catalog-grid">
     @forelse ($services as $service)
-        <article class="service-card service-catalog-card">
-            <img
-                class="service-catalog-image"
-                src="{{ $service->image_url }}"
-                alt="Ilustrasi {{ $service->name }}"
-                loading="lazy"
-            >
+        <article class="service-card service-catalog-card v15-card">
+            @php
+                $art = ['hotel-standard.svg'=>'hotel', 'daycare.svg'=>'daycare', 'grooming-bath.svg'=>'grooming'][basename($service->image_url)] ?? null;
+            @endphp
+            @if($art)
+                @include('partials.v15-art', ['art' => $art])
+            @else
+                <img class="service-catalog-image" src="{{ $service->image_url }}" alt="" loading="lazy">
+            @endif
 
             <div class="service-catalog-body">
                 <span class="pill">{{ $service->type_label }}</span>
