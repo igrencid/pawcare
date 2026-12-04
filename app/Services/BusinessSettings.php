@@ -5,7 +5,7 @@ class BusinessSettings {
  private ?array $loaded=null;
  public function values(bool $fresh=false): array {
   if(!$fresh && $this->loaded!==null)return $this->loaded;
-  if(!Schema::hasTable('business_settings')) return [];
+  if(!Schema::hasTable('business_settings')) return $this->loaded=[];
   return $this->loaded=DB::table('business_settings')->pluck('value','key')->map(fn($v)=>json_decode($v,true))->all();
  }
  public static function whatsappUrl(?string $phone): ?string {

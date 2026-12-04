@@ -111,17 +111,20 @@ class GoogleCalendarSyncService
 
             $existingEvent = Http::withToken($accessToken)
                 ->acceptJson()
+                ->connectTimeout(3)
                 ->timeout(10)
                 ->get($eventUrl);
 
             if ($existingEvent->successful()) {
                 $response = Http::withToken($accessToken)
                     ->acceptJson()
+                    ->connectTimeout(3)
                     ->timeout(10)
                     ->patch($eventUrl, $event);
             } elseif ($existingEvent->status() === 404) {
                 $response = Http::withToken($accessToken)
                     ->acceptJson()
+                    ->connectTimeout(3)
                     ->timeout(10)
                     ->post(self::CALENDAR_EVENTS_URL, $event);
             } else {
@@ -174,6 +177,7 @@ class GoogleCalendarSyncService
         if ($refreshToken) {
             try {
                 Http::asForm()
+                    ->connectTimeout(3)
                     ->timeout(10)
                     ->post('https://oauth2.googleapis.com/revoke', [
                         'token' => $refreshToken,
@@ -198,6 +202,7 @@ class GoogleCalendarSyncService
     {
         $response = Http::asForm()
             ->acceptJson()
+            ->connectTimeout(3)
             ->timeout(10)
             ->post(self::TOKEN_URL, [
                 'client_id' => config('services.google.client_id'),
@@ -234,6 +239,7 @@ class GoogleCalendarSyncService
         }
 
         $response = Http::withToken($accessToken)
+            ->connectTimeout(3)
             ->timeout(10)
             ->delete(
                 self::CALENDAR_EVENTS_URL.'/'

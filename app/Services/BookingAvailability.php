@@ -70,7 +70,7 @@ class BookingAvailability
         $close = Carbon::parse($date.' '.config('booking.closing'));
         $duration = $this->duration($service,$pet);
         $buffer = config('booking.buffer');
-        $busy = $this->active('grooming')->whereDate('scheduled_at',$date)->with(['service','schedule','pet'])->get();
+        $busy = $this->active('grooming')->where('scheduled_at','>=',$day)->where('scheduled_at','<',$day->copy()->addDay())->with(['service','schedule'])->get();
         $existing = Booking::where('pet_id',$pet->id)->when($this->excludedBooking,fn($q)=>$q->where('id','!=',$this->excludedBooking))->whereIn('status',['pending','confirmed','checked_in','in_progress'])->with(['service','schedule'])->get();
         $slots = [];
         for ($t=$start->copy(); $t->copy()->addMinutes($duration+$buffer)->lte($close); $t->addMinutes(max(1,config('booking.interval')))) {
@@ -123,9 +123,13 @@ class BookingAvailability
             $label = $d->format('d/m/Y');
             $q = $this->active('pet_hotel')->whereNull('scheduled_at')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
             if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
-            if ((clone $q)->where('pet_id',$pet->id)->exists()) return ['available'=>false,'message'=>'Hewan ini sudah memiliki reservasi pada '.$label.'.'];
-            $remaining = min($remaining, (int) config('booking.hotel_capacity') - $q->count());
-            if ($service) $remaining = min($remaining, $service->capacity - (clone $q)->where('service_id', $service->id)->count());
+            // One live aggregate per night; no cached capacity or change to booking locks.
+            $counts = $q->selectRaw('COUNT(*) AS occupied, COUNT(CASE WHEN pet_id = ? THEN 1 END) AS pet_count', [$pet->id]);
+            if ($service) $counts->selectRaw('COUNT(CASE WHEN service_id = ? THEN 1 END) AS package_count', [$service->id]);
+            $counts = $counts->first();
+            if ((int) $counts->pet_count > 0) return ['available'=>false,'message'=>'Hewan ini sudah memiliki reservasi pada '.$label.'.'];
+            $remaining = min($remaining, (int) config('booking.hotel_capacity') - (int) $counts->occupied);
+            if ($service) $remaining = min($remaining, $service->capacity - (int) $counts->package_count);
             if ($remaining <= 0) return ['available'=>false,'message'=>'Kandang penuh pada '.$label.'. Silakan pilih tanggal lain.'];
         }
         return ['available'=>true,'remaining'=>$remaining,'message'=>'Kandang tersedia untuk seluruh periode menginap.'];

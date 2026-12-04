@@ -80,6 +80,7 @@ class GoogleCalendarController extends Controller
         try {
             $response = Http::asForm()
                 ->acceptJson()
+                ->connectTimeout(3)
                 ->timeout(15)
                 ->post(self::TOKEN_URL, [
                     'code' => $request->query('code'),

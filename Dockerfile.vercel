@@ -13,6 +13,8 @@ WORKDIR /var/www/html
 COPY . .
 RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /var/cache/pawcare/views \
+    && php artisan view:cache \
+    && php artisan route:cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chown -R www-data:www-data /var/cache/pawcare \
     && chmod -R ug+rwX storage bootstrap/cache

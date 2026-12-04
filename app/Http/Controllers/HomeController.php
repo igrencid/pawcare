@@ -10,14 +10,12 @@ class HomeController extends Controller
         if ($request->user()?->role === 'customer') {
             return app(\App\Http\Controllers\Customer\DashboardController::class)($request);
         }
-        $services = Service::where('is_active', true)->orderBy('price')->get();
-        $groups = $services->groupBy(fn(Service $service) => $service->isDayCare() ? 'day_care' : $service->type);
         $business = app(\App\Services\BusinessSettings::class)->values();
         $rating = null;
         if (\Illuminate\Support\Facades\Schema::hasTable('service_reviews')) {
-            $rating = \Illuminate\Support\Facades\DB::table('service_reviews as r')->join('bookings as b','b.id','=','r.booking_id')->where('b.status','completed')->whereIn('r.service_id',$services->pluck('id'))->selectRaw('COUNT(*) as total, AVG(r.rating) as average')->first();
+            $rating = \Illuminate\Support\Facades\DB::table('service_reviews as r')->join('bookings as b','b.id','=','r.booking_id')->where('b.status','completed')->whereIn('r.service_id', Service::where('is_active', true)->select('id'))->selectRaw('COUNT(*) as total, AVG(r.rating) as average')->first();
         }
-        return view('home', compact('groups','business','rating'));
+        return view('home', compact('business','rating'));
     }
     public function services(\Illuminate\Http\Request $request) {
         $type = $request->query('type');

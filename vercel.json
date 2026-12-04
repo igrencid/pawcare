@@ -5,7 +5,12 @@
       "v8-release": false,
       "v9-release": false,
       "v10-release": false,
-      "v11-release": false
+      "v11-release": false,
+      "v12-release": false,
+      "v13-release": false,
+      "v14-release": false,
+      "v15-release": false,
+      "v16-release": false
     }
   }
 }
