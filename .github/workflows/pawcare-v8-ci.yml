@@ -1,7 +1,7 @@
-name: PawCare V18 CI
+name: PawCare V19 CI
 on:
   push:
-    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*', 'v15-*', 'v16-*', 'v17-*', 'v18-*']
+    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*', 'v15-*', 'v16-*', 'v17-*', 'v18-*', 'v19-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -41,21 +41,36 @@ jobs:
           SESSION_DRIVER: array
           MAIL_MAILER: array
         run: |
-          # Exercise an upgrade from the complete V8 schema with synthetic records.
+          # Exercise each historical schema before applying its dependent migrations.
           migration=database/migrations/2026_12_09_000001_create_v9_operations.php
           v17migration=database/migrations/2026_12_10_000001_create_v17_facilities.php
-          mv "$v17migration" /tmp/pawcare-v17-migration.php
-          mv "$migration" /tmp/pawcare-v9-migration.php
-          trap 'if [ -f /tmp/pawcare-v9-migration.php ]; then mv /tmp/pawcare-v9-migration.php "$migration"; fi; if [ -f /tmp/pawcare-v17-migration.php ]; then mv /tmp/pawcare-v17-migration.php "$v17migration"; fi' EXIT
+          v19foundation=database/migrations/2026_12_11_000001_v19_foundation.php
+          v19eligibility=database/migrations/2026_12_11_000002_v19_pet_eligibility.php
+          held=$(mktemp -d)
+          restore_migrations() {
+            for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility"; do
+              if [ -f "$held/$(basename "$file")" ]; then mv "$held/$(basename "$file")" "$file"; fi
+            done
+            rmdir "$held"
+          }
+          trap restore_migrations EXIT
+          for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility"; do
+            mv "$file" "$held/"
+          done
           php artisan migrate --force
           php scripts/ci-browser-fixture.php
-          mv /tmp/pawcare-v9-migration.php "$migration"
+          mv "$held/$(basename "$migration")" "$migration"
           php artisan migrate --force
           php artisan migrate:status
           php scripts/ci-v9-upgrade-check.php
-          mv /tmp/pawcare-v17-migration.php "$v17migration"
+          mv "$held/$(basename "$v17migration")" "$v17migration"
           php artisan migrate --force
           php scripts/ci-v17-upgrade-check.php
+          mv "$held/$(basename "$v19foundation")" "$v19foundation"
+          mv "$held/$(basename "$v19eligibility")" "$v19eligibility"
+          php artisan migrate --force
+          php artisan migrate:status
+          php scripts/ci-v17-upgrade-check.php --after-v19
           php artisan view:cache
           find storage/framework/views -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php artisan route:cache
