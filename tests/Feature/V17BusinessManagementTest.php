@@ -61,7 +61,8 @@ class V17BusinessManagementTest extends TestCase
         $this->assertDatabaseHas('business_audit_events',['action'=>'service.updated','subject'=>'service:'.$vip->id]);
         $this->get(route('admin.operations.audit'))->assertOk();
         $this->get(route('admin.operations.calendar',['date'=>'2030-01-03']))->assertOk()->assertSee('Milo');
-        $this->actingAs($owner)->get(route('customer.bookings.show',$booking))->assertOk()->assertSee('Ringkasan Health Alert premium')->assertSee('Ruangan privat');
+        $this->get(route('admin.bookings.show',$booking))->assertOk()->assertSee('v184-benefits-grid',false)->assertSee('Ruangan privat')->assertSee('Rp150.000');
+        $this->actingAs($owner)->get(route('customer.bookings.show',$booking))->assertOk()->assertSee('Ringkasan Health Alert premium')->assertSee('Ruangan privat')->assertSee('v184-benefits-grid',false)->assertSee('Kamar tersendiri')->assertSee('Rp150.000');
         $this->get(route('services.index'))->assertOk()->assertDontSee('Ruangan privat')->assertDontSee('Health Alert premium');
     }
     public function test_safety_notification_remains_available_when_premium_and_routine_email_are_disabled(): void

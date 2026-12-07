@@ -122,8 +122,9 @@
             </section>
 
 @if($booking->package_snapshot)
-<section class="booking-detail-card"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
-@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
+<section class="booking-detail-card v184-benefits-card">
+    @include('partials.v184-booking-benefits', ['snapshot' => $booking->package_snapshot])
+</section>
 @endif
 @include('partials.v17-health-summary')
 
