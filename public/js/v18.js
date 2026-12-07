@@ -1,0 +1,53 @@
+(() => {
+  'use strict';
+  const type = document.getElementById('jenis');
+  if (!type || !document.getElementById('v17-digital-benefits')) return;
+  const byId = id => document.getElementById(id);
+  const form = type.closest('form');
+  const rows = [...form.querySelectorAll('[data-facility-row]')];
+  const image = byId('v18-preview-image');
+  const render = () => {
+    const grooming = type.value === 'grooming';
+    const digital = byId('v17-digital-benefits');
+    digital.hidden = grooming;
+    digital.disabled = grooming;
+    byId('capacity-field').hidden = grooming;
+    byId('kapasitas').required = !grooming;
+    byId('kapasitas').disabled = grooming;
+    form.querySelectorAll('.grooming-field').forEach(field => {
+      field.hidden = !grooming;
+      field.querySelectorAll('input').forEach(input => {
+        input.disabled = !grooming;
+        input.required = grooming && input.id === 'durasi';
+      });
+    });
+    const selected = rows.filter(row => {
+      const checked = row.querySelector('input[type=checkbox]').checked;
+      row.querySelector('input[type=number]').disabled = !checked;
+      return checked;
+    });
+    form.querySelector('[data-facility-count]').textContent = `${selected.length} dipilih`;
+    const search = byId('facility-search')?.value.trim().toLocaleLowerCase('id') || '';
+    rows.forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase('id').includes(search); });
+    const noResults = form.querySelector('[data-facility-no-results]');
+    if (noResults) noResults.hidden = rows.some(row => !row.hidden);
+    const name = byId('nama').value.trim();
+    const dayCare = !grooming && /daycare|day care|penitipan harian/i.test(name);
+    byId('v18-preview-name').textContent = name || 'Nama paket';
+    byId('v18-preview-type').textContent = grooming ? 'Grooming' : dayCare ? 'Day Care' : type.value ? 'Pet Hotel' : 'Jenis belum dipilih';
+    byId('v18-preview-description').textContent = byId('deskripsi').value.trim() || 'Deskripsi paket';
+    const rawPrice = byId('tarif').value.trim().replace(/^Rp\s*/i, '');
+    let price = NaN;
+    if (/^\d+(?:[.,]0{1,2})?$/.test(rawPrice)) price = Number(rawPrice.replace(/[.,]0{1,2}$/, ''));
+    else if (/^\d{1,3}(?:\.\d{3})+(?:,0{1,2})?$/.test(rawPrice)) price = Number(rawPrice.replace(/,0{1,2}$/, '').replace(/\./g, ''));
+    byId('v18-preview-price').textContent = Number.isFinite(price) ? `Rp ${new Intl.NumberFormat('id-ID').format(price)}` : 'Tarif belum valid';
+    byId('v18-preview-unit').textContent = grooming ? ' per layanan' : dayCare ? ' per sesi' : type.value ? ' per malam' : '';
+    const capabilities = grooming ? 0 : digital.querySelectorAll('input:checked').length;
+    byId('v18-preview-benefits').textContent = `${selected.length} fasilitas · ${capabilities} fitur digital`;
+    const selectedArt = form.querySelector('input[name=gambar]:checked');
+    if (selectedArt) image.src = selectedArt.closest('label').querySelector('img').src;
+  };
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  render();
+})();

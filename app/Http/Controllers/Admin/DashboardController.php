@@ -24,7 +24,15 @@ class DashboardController extends Controller
             ->first();
         $operations = Booking::query()->selectRaw("COUNT(CASE WHEN status = 'pending' THEN 1 END) AS awaiting, COUNT(CASE WHEN status IN ('checked_in','in_progress') THEN 1 END) AS active_count, COUNT(CASE WHEN status IN ('checked_in','in_progress') AND ready_for_pickup_at IS NOT NULL THEN 1 END) AS pickup_count")->first();
 
+        // Same overnight capacity definition as booking availability: checkout day is excluded.
+        $overnightReserved = Booking::whereHas('service', fn($q) => $q->where('type','pet_hotel'))
+            ->whereIn('status',['pending','confirmed','checked_in','in_progress'])
+            ->whereNull('scheduled_at')->where('check_in','<=',$dayStart->toDateString())
+            ->where('check_out','>',$dayStart->toDateString())->count();
+
         return view('admin.dashboard', [
+            'overnightReserved'=>$overnightReserved,
+            'overnightCapacity'=>(int)config('booking.hotel_capacity'),
             'todayPaidValue'=>$today->paid_value,
             'mailProblemCount'=>\Illuminate\Support\Facades\DB::table('notification_outbox')->whereIn('state',['failed','review'])->count(),
             'workerHealthy'=>\Illuminate\Support\Facades\Cache::has('pawcare:v8:worker-heartbeat'),

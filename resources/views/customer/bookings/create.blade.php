@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Buat booking')
 @section('content')
-<link rel="stylesheet" href="/css/booking-v3.css?v=3.1">
+<link rel="stylesheet" href="/css/booking-v3.css?v=18.0">
 <div class="pc-reservation">
 <header class="pc-heading"><span class="eyebrow">Reservasi PawCare</span><h1>Buat reservasi perawatan</h1><p>Pilih layanan, profil hewan, dan jadwal. Periksa rincian sebelum konfirmasi.</p></header>
 @if($pets->isEmpty())
@@ -17,10 +17,10 @@
 </ol>
 <div class="pc-layout"><div class="pc-panel">
 <section data-step="0"><span class="pc-kicker">LANGKAH 01 / 04</span><h2 tabindex="-1">Pilih layanan</h2><p>Pilih kategori, lalu bandingkan paket yang tersedia.</p>
-<div class="pc-types"><button type="button" data-type="pet_hotel" aria-pressed="false"><strong>Pet Hotel</strong><small>Penitipan malam atau harian</small></button><button type="button" data-type="grooming" aria-pressed="false"><strong>Grooming</strong><small>Perawatan per kunjungan</small></button></div>
+<div class="pc-types"><button type="button" data-type="pet_hotel" aria-pressed="false"><strong>Pet Hotel</strong><small>Menginap per malam</small></button><button type="button" data-type="daycare" aria-pressed="false"><strong>Day Care</strong><small>Penitipan tanpa menginap</small></button><button type="button" data-type="grooming" aria-pressed="false"><strong>Grooming</strong><small>Perawatan per kunjungan</small></button></div>
 <div class="pc-choices" id="pc-services">
 @foreach($services as $service)
-<label class="pc-choice" data-category="{{ $service->type }}"><input type="radio" name="service_id" value="{{ $service->id }}" data-type="{{ $service->type }}" data-daycare="{{ $service->isDayCare() ? 1 : 0 }}" data-name="{{ $service->name }}" data-price="{{ $service->price }}" data-duration="{{ $service->duration_minutes ?: 60 }}" @checked((string)old('service_id',$selectedService)===(string)$service->id) required><img src="{{ $service->image_url }}" alt="" width="88" height="76"><span class="pc-choice-body"><strong>{{ $service->name }}</strong><small>{{ $service->description }}</small>@if($service->facilities->isNotEmpty())<small>Fasilitas: {{ $service->facilities->pluck('name')->implode(', ') }}</small>@endif @if(\App\Services\PackageBenefits::capabilities($service)['premium_health'])<small>Termasuk Health Alert premium</small>@endif
+<label class="pc-choice" data-category="{{ $service->isDayCare() ? 'daycare' : $service->type }}"><input type="radio" name="service_id" value="{{ $service->id }}" data-type="{{ $service->type }}" data-daycare="{{ $service->isDayCare() ? 1 : 0 }}" data-name="{{ $service->name }}" data-price="{{ $service->price }}" data-duration="{{ $service->duration_minutes ?: 60 }}" @checked((string)old('service_id',$selectedService)===(string)$service->id) required><img src="{{ $service->image_url }}" alt="" width="88" height="76"><span class="pc-choice-body"><strong>{{ $service->name }}</strong><small>{{ $service->description }}</small>@if($service->facilities->isNotEmpty())<small>Fasilitas: {{ $service->facilities->pluck('name')->implode(', ') }}</small>@endif @if(\App\Services\PackageBenefits::capabilities($service)['premium_health'])<small>Termasuk Health Alert premium</small>@endif
 @if($service->allowed_species)<small>Untuk {{ $service->allowed_species }}</small>@endif<span class="pc-price">Rp{{ number_format($service->price,0,',','.') }} <small>{{ $service->unit_label }}</small></span>@if($service->type==='grooming')<small>Durasi dasar {{ $service->duration_minutes ?: 60 }} menit</small>@endif</span></label>
 @endforeach
 </div><p id="pc-empty" hidden>Belum ada paket aktif dalam kategori ini.</p></section>
@@ -53,7 +53,7 @@
 @endphp
 
 <script type="application/json" id="pc-settings">@json($bookingSettings)</script>
-@push('scripts')<script src="/js/booking-v3.js?v=7.0.0" defer></script>@endpush
+@push('scripts')<script src="/js/booking-v3.js?v=18.0" defer></script>@endpush
 @endif
 </div>
 @endsection

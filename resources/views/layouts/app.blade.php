@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="/css/v13.css?v={{ filemtime(public_path('css/v13.css')) }}">
     <link rel="stylesheet" href="/css/v14.css?v={{ filemtime(public_path('css/v14.css')) }}">
     <link rel="stylesheet" href="/css/v15.css?v={{ filemtime(public_path('css/v15.css')) }}">
+    <link rel="stylesheet" href="/css/v18.css?v={{ filemtime(public_path('css/v18.css')) }}">
+    <script defer src="/js/v18.js?v={{ filemtime(public_path('js/v18.js')) }}"></script>
     <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle,.v11-desktop-toggle{display:none!important}</style></noscript>
 </head>
 @php
@@ -39,11 +41,8 @@
     @if($v10Portal)
         <div class="v10-top-actions v11-top-actions">
             @if(!$v10Admin)
-                <a class="v11-top-link" href="{{ route('customer.dashboard') }}">Ringkasan</a>
-                <a class="v11-top-link" href="{{ route('customer.bookings.index') }}">Reservasi</a>
                 <a class="v11-bell" href="{{ route('customer.notifications.index') }}" aria-label="Notifikasi: {{ $v10Unread }} belum dibaca"><x-v7-icon name="bell"/>@if($v10Unread)<span>{{ $v10Unread }}</span>@endif</a>
             @endif
-            <a class="v11-top-link" href="{{ route('services.index') }}">Layanan</a>
             <span class="v10-user"><x-v7-icon name="user"/><span>{{ auth()->user()->name }}</span></span>
         </div>
     @endif

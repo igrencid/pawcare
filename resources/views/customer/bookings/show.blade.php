@@ -3,11 +3,7 @@
 @section('title', 'Detail booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
-@if($booking->package_snapshot)
-<section class="panel"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
-@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
-@endif
-@include('partials.v17-health-summary')
+
 @if($booking->estimated_finish_at && !in_array($booking->status,['cancelled','rejected','completed']))
 <div class="flash">Estimasi selesai: {{ $booking->estimated_finish_at->format('d/m/Y H:i') }} WIB. Waktu aktual dapat berubah.</div>
 @endif
@@ -124,6 +120,12 @@
 
                 </dl>
             </section>
+
+@if($booking->package_snapshot)
+<section class="booking-detail-card"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
+@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
+@endif
+@include('partials.v17-health-summary')
 
             <section class="booking-detail-card">
                 <h2>Pembaruan perawatan</h2>

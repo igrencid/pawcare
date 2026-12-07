@@ -19,6 +19,7 @@ class ServiceController extends Controller
             ->when($search !== '', fn($q)=>$q->where('name','like',"%{$search}%"))
             ->when(!empty($filters['type']), fn($q)=>$q->where('type',$filters['type']))
             ->when(!empty($filters['state']), fn($q)=>$q->where('is_active',$filters['state']==='active'))
+            ->withCount(['facilities as active_facilities_count' => fn($query) => $query->where('facilities.is_active', true)])
             ->addSelect([
                 'bookings_count' => Booking::withTrashed()->selectRaw('COUNT(*)')
                     ->whereColumn('bookings.service_id', 'services.id'),
@@ -37,7 +38,7 @@ class ServiceController extends Controller
         $service = new Service();
         $lockJenis = false;
 
-        return view('admin.services.form', compact('service', 'lockJenis'));
+        return $this->form($service, $lockJenis);
     }
 
     public function store(StoreLayananRequest $request)
@@ -61,7 +62,17 @@ class ServiceController extends Controller
         $lockJenis = Booking::withTrashed()->where('service_id', $service->id)->exists()
             || ServiceSchedule::where('service_id', $service->id)->exists();
 
-        return view('admin.services.form', compact('service', 'lockJenis'));
+        return $this->form($service, $lockJenis);
+    }
+
+    private function form(Service $service, bool $lockJenis)
+    {
+        $assignedFacilities = $service->exists ? $service->facilities()->get() : collect();
+        $availableFacilities = \App\Models\Facility::query()
+            ->where(fn($query) => $query->where('is_active', true)->orWhereIn('id', $assignedFacilities->pluck('id')))
+            ->orderBy('name')->get();
+
+        return view('admin.services.form', compact('service', 'lockJenis', 'assignedFacilities', 'availableFacilities'));
     }
 
     public function update(StoreLayananRequest $request, Service $service)

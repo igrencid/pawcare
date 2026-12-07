@@ -21,9 +21,17 @@ class StoreLayananRequest extends FormRequest
             if ($used) $jenis = $service->type;
         }
 
-        $tarif = trim((string) $this->input('tarif', ''));
-        $tarif = preg_replace('/[.,]\d{1,2}$/', '', $tarif);
-        $tarif = preg_replace('/\D/', '', $tarif);
+        $tarif = $this->input('tarif');
+        if (is_string($tarif) || is_int($tarif)) {
+            $tarif = trim((string)$tarif);
+            $tarif = preg_replace('/^Rp\s*/i', '', $tarif);
+            // Whole rupiah: accept grouped IDR and the database's .00 decimal representation.
+            if (preg_match('/^\d+(?:[.,]0{1,2})?$/D', $tarif)) {
+                $tarif = preg_replace('/[.,]0{1,2}$/', '', $tarif);
+            } elseif (preg_match('/^\d{1,3}(?:\.\d{3})+(?:,0{1,2})?$/D', $tarif)) {
+                $tarif = str_replace('.', '', preg_replace('/,0{1,2}$/', '', $tarif));
+            }
+        }
 
         $this->merge([
             'jenis' => $jenis,

@@ -14,8 +14,9 @@ class ReportController extends Controller {
   // CSV does not need dashboard aggregates. For HTML, use a single summary query.
   $totals=(clone $query)->withoutEagerLoads()->selectRaw("COUNT(*) AS booking, COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed, COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total_price ELSE 0 END),0) AS paid_value, COUNT(CASE WHEN payment_status IN ('refunded','partially_refunded') THEN 1 END) AS refund_review")->first();
   $summary=['booking'=>(int)$totals->booking,'completed'=>(int)$totals->completed,'paid_value'=>$totals->paid_value,'refund_review'=>(int)$totals->refund_review];
+  $byStatus = (clone $query)->withoutEagerLoads()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total','status');
   $daily = (clone $query)->withoutEagerLoads()->selectRaw('DATE(created_at) as day, COUNT(*) as total')->groupByRaw('DATE(created_at)')->orderBy('day')->get();
   $popular = (clone $query)->selectRaw('service_id, COUNT(*) as total')->groupBy('service_id')->orderByDesc('total')->limit(5)->get();
-  $bookings=($d['format']??null)==='print'?$query->latest('id')->limit(500)->get():$query->latest('id')->paginate(25)->withQueryString();return view('admin.reports',compact('summary','bookings','from','to','daily','popular')+['print'=>($d['format']??null)==='print']);
+  $bookings=($d['format']??null)==='print'?$query->latest('id')->limit(500)->get():$query->latest('id')->paginate(25)->withQueryString();return view('admin.reports',compact('summary','bookings','from','to','daily','popular','byStatus')+['print'=>($d['format']??null)==='print']);
  }
 }

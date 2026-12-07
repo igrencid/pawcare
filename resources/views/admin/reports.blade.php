@@ -31,6 +31,13 @@
 @endphp
 @forelse($popular as $item)<div class="v13-popular-row"><div><strong>{{ $item->service?->name ?? 'Layanan tidak tersedia' }}</strong><span>{{ $item->total }} booking</span></div><div class="v13-bar-track" aria-hidden="true"><div style="width:{{ 100 * $item->total / $popularMax }}%"></div></div></div>@empty<p>Belum ada data layanan.</p>@endforelse
 </section></div>
+<section class="panel v18-report-status"><div class="v18-section-head"><h2>Distribusi status reservasi</h2><p>Termasuk arsip pada periode terpilih, berdasarkan tanggal pembuatan.</p></div>
+    <div class="v18-status-grid">
+        @foreach(['pending'=>'Menunggu konfirmasi','confirmed'=>'Dikonfirmasi','checked_in'=>'Penitipan aktif','in_progress'=>'Dalam pengerjaan','completed'=>'Selesai','cancelled'=>'Dibatalkan','rejected'=>'Ditolak'] as $key=>$label)
+            <div><span>{{ $label }}</span><strong>{{ $byStatus[$key]??0 }}</strong></div>
+        @endforeach
+    </div>
+</section>
 <div class="v12-section-head">
     <h2>Rincian booking</h2>
     <div class="v9-no-print hero-actions">

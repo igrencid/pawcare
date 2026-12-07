@@ -3,11 +3,7 @@
 @section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
-@if($booking->package_snapshot)
-<section class="panel"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
-@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
-@endif
-@include('partials.v17-health-summary')
+
 @include('admin.bookings.action-styles')
 @php
     $statusStyles = [
@@ -128,6 +124,12 @@
                     </form>
                 </section>
             @endif
+
+@if($booking->package_snapshot)
+<section class="admin-booking-card"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
+@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
+@endif
+@include('partials.v17-health-summary')
 
             @if($isHotel)
                 <section class="admin-booking-card v8-monitor-card">

@@ -76,7 +76,8 @@
                                 <td><span class="v12-money">Rp {{ number_format($service->price, 0, ',', '.') }}</span><br><small>{{ $service->unit_label }}</small></td>
                                 <td>{{ $service->type === 'grooming' ? config('booking.groomers') : $service->capacity }}<br><small>{{ $service->allowed_species ?? 'Semua jenis' }}</small></td>
                                 <td>
-                                    {{ $service->bookings_count }} booking<br>
+                                    {{ $service->bookings_count }} reservasi<br>
+                                    <span class="services-muted">{{ $service->active_facilities_count }} fasilitas aktif</span><br>
                                     <span class="services-muted">{{ $service->schedules_count }} jadwal lama</span>
                                 </td>
                                 <td>
