@@ -11,6 +11,8 @@ COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php-production.ini /usr/local/etc/php/conf.d/99-pawcare.ini
 WORKDIR /var/www/html
 COPY . .
+RUN chmod -R a+rX app bootstrap config database resources routes public \
+    && chmod a+r artisan composer.json composer.lock
 RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /var/cache/pawcare/views \
     && chown -R www-data:www-data storage bootstrap/cache \
