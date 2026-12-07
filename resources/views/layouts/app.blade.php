@@ -22,8 +22,8 @@
     $v10Admin = $v10Portal && auth()->user()->isAdmin();
     $v10Unread = $v10Portal && !$v10Admin ? auth()->user()->unreadNotifications()->count() : 0;
     $v10Groups = $v10Admin ? [
-        'Operasional' => [['admin.dashboard','admin.dashboard','grid','Dashboard'],['admin.bookings.index','admin.bookings.*','calendar','Reservasi'],['admin.health.index','admin.health.*','eye','Kondisi hewan'],['admin.payments.index','admin.payments.*','wallet','Pembayaran']],
-        'Manajemen' => [['admin.services.index','admin.services.*','layers','Layanan'],['admin.operations.calendar','admin.operations.calendar','calendar','Agenda'],['admin.customers.index','admin.customers.*','user','Pelanggan'],['admin.reports','admin.reports','chart','Laporan']],
+        'Operasional' => [['admin.dashboard','admin.dashboard','grid','Dashboard'],['admin.bookings.index','admin.bookings.*|admin.operations.calendar','calendar','Reservasi'],['admin.health.index','admin.health.*','eye','Kondisi hewan'],['admin.payments.index','admin.payments.*','wallet','Pembayaran']],
+        'Manajemen' => [['admin.services.index','admin.services.*|admin.facilities.*','layers','Layanan'],['admin.customers.index','admin.customers.*','user','Pelanggan'],['admin.reports','admin.reports','chart','Laporan']],
     ] : [
         'Akun pelanggan' => [['customer.dashboard','customer.dashboard','grid','Dashboard'],['customer.bookings.index','customer.bookings.*','calendar','Reservasi saya'],['customer.pets.index','customer.pets.*','paw','Hewan saya'],['customer.reminders.index','customer.reminders.*','clock','Pengingat'],['customer.notifications.index','customer.notifications.*','bell','Notifikasi'],['customer.history.index','customer.history.*','refresh','Riwayat layanan']],
     ];
@@ -52,11 +52,11 @@
             @foreach($v10Groups as $group => $items)
                 <div class="v10-nav-group"><p class="v10-nav-label">{{ $group }}</p>
                 @foreach($items as [$name,$pattern,$icon,$label])
-                    <a href="{{ route($name) }}" aria-label="{{ $label }}" title="{{ $label }}" @if(request()->routeIs($pattern) || ($name === 'customer.dashboard' && request()->routeIs('home'))) aria-current="page" @endif><x-v7-icon :name="$icon"/><span>{{ $label }}</span>@if($name === 'customer.notifications.index' && $v10Unread)<span class="v10-unread">{{ $v10Unread }}</span>@endif</a>
+                    <a href="{{ route($name) }}" aria-label="{{ $label }}" title="{{ $label }}" @if(request()->routeIs(...explode('|', $pattern)) || ($name === 'customer.dashboard' && request()->routeIs('home'))) aria-current="page" @endif><x-v7-icon :name="$icon"/><span>{{ $label }}</span>@if($name === 'customer.notifications.index' && $v10Unread)<span class="v10-unread">{{ $v10Unread }}</span>@endif</a>
                 @endforeach</div>
             @endforeach
             @if($v10Admin) @can('manage-staff')
-                <div class="v10-nav-group"><p class="v10-nav-label">Pengaturan</p><a href="{{ route('admin.staff.index') }}" aria-label="Pengelola" title="Pengelola" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif><x-v7-icon name="staff"/><span>Pengelola</span></a><a href="{{ route('admin.business.index') }}" aria-label="Pengaturan bisnis" title="Pengaturan bisnis" @if(request()->routeIs('admin.business.*')) aria-current="page" @endif><x-v7-icon name="settings"/><span>Bisnis</span></a><a href="{{ route('admin.facilities.index') }}" title="Fasilitas" aria-label="Fasilitas" @if(request()->routeIs('admin.facilities.*')) aria-current="page" @endif><x-v7-icon name="layers"/><span>Fasilitas</span></a><a href="{{ route('admin.operations.audit') }}" title="Audit bisnis" aria-label="Audit bisnis" @if(request()->routeIs('admin.operations.audit')) aria-current="page" @endif><x-v7-icon name="settings"/><span>Audit bisnis</span></a></div>
+                <div class="v10-nav-group"><p class="v10-nav-label">Pengaturan</p><a href="{{ route('admin.staff.index') }}" aria-label="Pengelola" title="Pengelola" @if(request()->routeIs('admin.staff.*')) aria-current="page" @endif><x-v7-icon name="staff"/><span>Pengelola</span></a><a href="{{ route('admin.business.index') }}" aria-label="Pengaturan bisnis" title="Pengaturan bisnis" @if(request()->routeIs('admin.business.*','admin.operations.audit')) aria-current="page" @endif><x-v7-icon name="settings"/><span>Bisnis</span></a></div>
             @endcan @endif
             <div class="v10-nav-group v10-nav-bottom"><a href="{{ route('services.index') }}" aria-label="Katalog layanan" title="Katalog layanan" @if(request()->routeIs('services.*')) aria-current="page" @endif><x-v7-icon name="layers"/><span>Katalog layanan</span></a><form method="post" action="{{ route('logout') }}">@csrf<button class="nav-logout" type="submit" aria-label="Keluar" title="Keluar"><x-v7-icon name="logout"/><span>Keluar</span></button></form></div>
         @else
@@ -87,8 +87,8 @@
             request()->routeIs('customer.history.index') => [['Dashboard', route('customer.dashboard')], ['Riwayat layanan', null]],
             request()->routeIs('customer.reminders.index') => [['Dashboard', route('customer.dashboard')], ['Pengingat', null]],
             request()->routeIs('admin.facilities.*') => [['Dashboard admin', route('admin.dashboard')], ['Layanan',route('admin.services.index')], ['Master fasilitas',null]],
-            request()->routeIs('admin.operations.calendar') => [['Dashboard admin', route('admin.dashboard')], ['Agenda',null]],
-            request()->routeIs('admin.operations.audit') => [['Dashboard admin', route('admin.dashboard')], ['Audit bisnis',null]],
+            request()->routeIs('admin.operations.calendar') => [['Dashboard admin', route('admin.dashboard')], ['Reservasi',route('admin.bookings.index')], ['Agenda',null]],
+            request()->routeIs('admin.operations.audit') => [['Dashboard admin', route('admin.dashboard')], ['Pengaturan bisnis',route('admin.business.index')], ['Audit bisnis',null]],
             request()->routeIs('admin.reports') => [['Dashboard admin', route('admin.dashboard')], ['Laporan', null]],
             request()->routeIs('admin.business.*') => [['Dashboard admin', route('admin.dashboard')], ['Pengaturan bisnis', null]],
             request()->routeIs('admin.dashboard') => [['Beranda', route('home')], ['Dashboard admin', null]],
@@ -120,6 +120,9 @@
     @if(session('success'))<div class="flash flash-success" role="status">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="flash flash-error" role="alert">{{ session('error') }}</div>@endif
     @if($errors->any())<div id="v10-validation-summary" class="flash flash-error" role="alert" tabindex="-1"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    @if($v10Admin)
+        @include('admin.partials.module-navigation')
+    @endif
     @yield('content')
 </main>
 <footer class="footer"><div class="container footer-inner"><span>© {{ date('Y') }} PawCare</span><nav aria-label="Informasi PawCare" class="v7-footer-links"><a href="{{ route('info.show', 'faq') }}">FAQ</a><a href="{{ route('info.show', 'kontak') }}">Kontak</a><a href="{{ route('info.show', 'privasi') }}">Privasi</a><a href="{{ route('info.show', 'ketentuan') }}">Ketentuan</a></nav></div></footer>

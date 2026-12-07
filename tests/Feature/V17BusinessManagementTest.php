@@ -18,6 +18,15 @@ class V17BusinessManagementTest extends TestCase
     {
         return ['jenis'=>$s->type,'nama'=>$s->name,'tarif'=>'150000','kapasitas'=>5,'gambar'=>'hotel-vip.svg','aktif'=>1,'benefits_present'=>1,'facility_ids'=>$facilities,'capabilities'=>$capabilities];
     }
+    public function test_admin_module_navigation_and_create_form(): void
+    {
+        $manager=$this->account('manager-navigation@example.test','admin');
+        config(['pawcare_access.staff_manager_ids'=>[(string)$manager->id]]);
+        $this->actingAs($manager)->get(route('admin.services.create'))->assertOk()->assertSee('Deskripsi paket')->assertSee('Manfaat paket')->assertSee('Navigasi modul');
+        $this->get(route('admin.facilities.index'))->assertOk()->assertSee('Paket layanan');
+        $this->get(route('admin.bookings.index'))->assertOk()->assertSee('Daftar reservasi')->assertSee('Agenda');
+        $this->get(route('admin.business.index'))->assertOk()->assertSee('Riwayat perubahan');
+    }
     public function test_facility_master_authorization_and_package_snapshot(): void
     {
         $this->travelTo(\Illuminate\Support\Carbon::parse('2030-01-01 08:00:00'));

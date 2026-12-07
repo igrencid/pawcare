@@ -104,8 +104,9 @@
                 </div>
 
                 <div class="service-field full">
-                    <label for="deskripsi">Fasilitas dan deskripsi paket</label>
+                    <label for="deskripsi">Deskripsi paket</label>
                     <textarea id="deskripsi" name="deskripsi" maxlength="1000">{{ old('deskripsi', $service->description) }}</textarea>
+                    <small>Jelaskan paket secara singkat. Daftar fasilitas dan fitur digital diatur pada bagian manfaat paket di bawah.</small>
                     @error('deskripsi')<div class="service-error">{{ $message }}</div>@enderror
                 </div>
 
@@ -130,9 +131,8 @@
                 </div>
             </div>
 
-            <section class="panel" style="margin-top:20px"><h2>Fasilitas dan fitur paket</h2>
+            <section class="panel" style="margin-top:20px"><h2>Manfaat paket</h2>
             <p>Pilih fasilitas dari master. Perubahan hanya berlaku untuk reservasi baru.</p>
-            @can('manage-staff')<p><a href="{{ route('admin.facilities.index') }}">Kelola master fasilitas</a></p>@endcan
             <input type="hidden" name="benefits_present" value="1">
             @php
                 $assignedFacilities = $service->exists ? $service->facilities()->get() : collect();
@@ -141,13 +141,13 @@
             <fieldset><legend>Fasilitas fisik dan pelayanan</legend>
             @forelse(\App\Models\Facility::where('is_active',true)->orWhereIn('id',$selectedFacilities)->orderBy('name')->get() as $facility)
             <div class="v17-facility-option"><label class="service-check"><input type="checkbox" name="facility_ids[]" value="{{ $facility->id }}" @checked(in_array($facility->id,$selectedFacilities))> {{ $facility->name }} @unless($facility->is_active)(nonaktif)@endunless</label><label class="v17-order">Urutan<input type="number" min="0" max="9999" name="facility_order[{{ $facility->id }}]" value="{{ old('facility_order.'.$facility->id,$assignedFacilities->firstWhere('id',$facility->id)?->pivot->sort_order??0) }}"></label></div>
-            @empty<p>Belum ada master fasilitas. Tambahkan melalui menu Fasilitas.</p>@endforelse
+            @empty<p>Belum ada fasilitas yang dapat dipilih. Pengelola berwenang dapat menambahkannya melalui tab Master fasilitas.</p>@endforelse
             @error('facility_ids')<p class="flash flash-error">{{ $message }}</p>@enderror
             </fieldset>
             @php
                 $selectedCapabilities = old('benefits_present') ? (array)old('capabilities',[]) : array_keys(array_filter(\App\Services\PackageBenefits::capabilities($service)));
             @endphp
-            <fieldset><legend>Fitur digital penitipan</legend><p>Hanya berlaku untuk Pet Hotel dan Day Care; tidak mengubah fitur grooming.</p>
+            <fieldset id="v17-digital-benefits"><legend>Fitur digital penitipan</legend><p>Hanya berlaku untuk Pet Hotel dan Day Care; tidak mengubah fitur grooming.</p>
             @foreach(\App\Services\PackageBenefits::LABELS as $key=>$label)<label class="service-check"><input type="checkbox" name="capabilities[]" value="{{ $key }}" @checked(in_array($key,$selectedCapabilities,true))> {{ $label }}</label>@endforeach
             <small>Catatan keselamatan dan peringatan mendesak tetap tersedia untuk semua paket. Fitur monitoring berlaku selama penitipan aktif.</small></fieldset>
             </section>
@@ -166,6 +166,9 @@
     const fields = document.querySelectorAll('.grooming-field');
     function updateGroomingFields() {
         const grooming = type.value === 'grooming';
+        const digital = document.getElementById('v17-digital-benefits');
+        digital.hidden = grooming;
+        digital.disabled = grooming;
         document.getElementById('capacity-field').hidden = grooming;
         document.getElementById('kapasitas').required = !grooming;
         document.getElementById('kapasitas').disabled = grooming;

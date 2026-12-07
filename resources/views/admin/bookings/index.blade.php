@@ -132,7 +132,6 @@
             <h1>Booking pelanggan</h1>
             <p>Kelola status booking dan pembaruan monitoring.</p>
         </div>
-        <a class="pc-action" href="{{ route('admin.bookings.archive') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8m-10 4h6"/></svg> Arsip booking</a>
     </div>
 
     <form class="filter-bar" method="get">
