@@ -3,16 +3,28 @@ namespace App\Services;
 use App\Models\{Booking,GroomingReminder};
 use Illuminate\Support\Facades\{DB,Http};
 class PaymentStatusService {
- public function reconcile(Booking $booking,string $source,?int $actor=null): Booking {
+ public function verifiedStatus(Booking $booking, bool $allowMissing=false): array {
   if ($booking->payment_method !== 'midtrans' || !$booking->payment_order_id || !config('midtrans.server_key')) throw new \RuntimeException('Payment configuration unavailable');
   $order=$booking->payment_order_id;
   $base=filter_var(config('midtrans.is_production'),FILTER_VALIDATE_BOOLEAN) ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
   $r=Http::withBasicAuth(config('midtrans.server_key'),'')->acceptJson()->connectTimeout(3)->timeout(8)->get($base.'/v2/'.rawurlencode($order).'/status');
   $d=$r->json();
+  if ($allowMissing && is_array($d) && (string)($d['status_code']??'')==='404' && ($r->successful() || $r->status()===404)) return [];
   if (!$r->successful() || !is_array($d) || ($d['order_id']??null)!==$order || !is_numeric($d['gross_amount']??null) || abs((float)$d['gross_amount']-(float)$booking->total_price)>0.001 || ($d['currency']??'IDR')!=='IDR') throw new \RuntimeException('Unverified provider response');
   $status=$d['transaction_status']??null;$fraud=$d['fraud_status']??null;
   if (!in_array($status,['settlement','capture','pending','deny','cancel','expire','failure','refund','partial_refund','authorize'],true)) throw new \RuntimeException('Unknown provider state');
   if ($status==='capture' && !in_array($fraud,['accept','challenge','deny'],true)) throw new \RuntimeException('Unknown fraud state');
+  return $d;
+ }
+ public function deadline(Booking $booking, ?array $data=null): ?\Illuminate\Support\Carbon {
+  $d=$data ?? $this->verifiedStatus($booking,true);
+  if (($d['transaction_status']??null)!=='pending' || !is_string($d['expiry_time']??null) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$d['expiry_time'])) return null;
+  $date=\Illuminate\Support\Carbon::createFromFormat('!Y-m-d H:i:s',$d['expiry_time'],'Asia/Jakarta');
+  return $date && $date->format('Y-m-d H:i:s')===$d['expiry_time'] ? $date : null;
+ }
+ public function reconcile(Booking $booking,string $source,?int $actor=null): Booking {
+  $d=$this->verifiedStatus($booking);
+  $order=$booking->payment_order_id; $status=$d['transaction_status']; $fraud=$d['fraud_status']??null;
   return DB::transaction(function()use($booking,$order,$status,$fraud,$source,$actor){
    $b=Booking::withTrashed()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
    if ($b->payment_order_id!==$order || $b->payment_method!=='midtrans' || $b->total_price!==$booking->total_price) throw new \RuntimeException('Booking changed');

@@ -53,10 +53,45 @@ class PaymentController extends Controller
             }
         }
 
-        return view('customer.bookings.payment', [
-            'booking' => $booking->fresh()->load(['service', 'pet']),
-            'paymentError' => null,
-        ]);
+        $booking = $booking->fresh()->load(['service', 'pet']);
+        $paymentDeadline = null;
+        if ($booking->payment_snap_token && $booking->payment_status === 'pending') {
+            try { $paymentDeadline = app(\App\Services\PaymentStatusService::class)->deadline($booking); }
+            catch (\Throwable $e) { /* Before channel selection, provider status may not exist. */ }
+        }
+        return view('customer.bookings.payment', compact('booking', 'paymentDeadline') + ['paymentError'=>null]);
+    }
+
+    public function authorizePayment(Request $request, Booking $booking)
+    {
+        abort_unless($booking->user_id === $request->user()->id, 404);
+        $request->validate(['consent'=>['required','accepted']]);
+        abort_unless($booking->payment_method === 'midtrans' && $booking->status === 'pending'
+            && $booking->payment_status === 'pending' && $booking->payment_snap_token, 409);
+        try {
+            $service = app(\App\Services\PaymentStatusService::class);
+            $data = $service->verifiedStatus($booking,true);
+            $deadline = $service->deadline($booking,$data);
+        } catch (\Throwable $e) {
+            abort(503,'Status Midtrans belum dapat diverifikasi.');
+        }
+        abort_if($data && ($data['transaction_status']??null)!=='pending',409,'Periksa status pembayaran sebelum melanjutkan.');
+        $booking->refresh();
+        abort_unless($booking->status === 'pending' && $booking->payment_status === 'pending',409);
+        abort_if($deadline && $deadline->lte(now()), 409, 'Batas pembayaran telah lewat. Periksa status pembayaran.');
+        return response()->json(['token'=>$booking->payment_snap_token])->header('Cache-Control','no-store');
+    }
+
+    public function checkStatus(Request $request, Booking $booking)
+    {
+        abort_unless($booking->user_id === $request->user()->id, 404);
+        abort_unless($booking->payment_method === 'midtrans' && $booking->payment_order_id, 422);
+        try {
+            app(\App\Services\PaymentStatusService::class)->reconcile($booking,'customer',$request->user()->id);
+            return back()->with('success','Status pembayaran telah diperiksa melalui Midtrans.');
+        } catch (\Throwable $e) {
+            return back()->withErrors(['payment'=>'Status pembayaran belum tersedia atau belum dapat diverifikasi. Coba lagi setelah memilih metode pembayaran.']);
+        }
     }
 
     private function createSnapToken(Booking $booking): void

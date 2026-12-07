@@ -127,6 +127,8 @@ Route::prefix('pelanggan')
             PaymentController::class,
             'checkout',
         ])->name('bookings.payment');
+        Route::post('/booking/{booking}/pembayaran/konfirmasi', [PaymentController::class,'authorizePayment'])->middleware('throttle:10,1')->name('bookings.payment.authorize');
+        Route::post('/booking/{booking}/pembayaran/status', [PaymentController::class,'checkStatus'])->middleware('throttle:6,1')->name('bookings.payment.status');
 
         Route::get('/booking/{booking}', [CustomerBookingController::class, 'show'])
             ->name('bookings.show');
