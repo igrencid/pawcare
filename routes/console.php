@@ -12,3 +12,6 @@ Schedule::command('pawcare:personal-reminders')->everyMinute()->withoutOverlappi
 
 \Illuminate\Support\Facades\Artisan::command('pawcare:worker-heartbeat',function(){\Illuminate\Support\Facades\Cache::put('pawcare:v8:worker-heartbeat',now()->toIso8601String(),180);$this->line('PawCare V9 scheduler heartbeat');});
 Schedule::command('pawcare:worker-heartbeat')->everyMinute();
+
+\Illuminate\Support\Facades\Artisan::command('pawcare:reconcile-holds',function(){ $this->line(json_encode(app(\App\Services\ReservationHoldService::class)->run())); });
+Schedule::command('pawcare:reconcile-holds')->everyFiveMinutes()->withoutOverlapping();

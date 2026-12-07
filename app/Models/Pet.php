@@ -15,7 +15,7 @@ class Pet extends Model
         'species',
         'breed',
         'cat_class', 'coat_type',
-        'age_years',
+        'age_years', 'weight_kg',
         'notes',
         'grooming_interval_days',
         'avatar_config',
@@ -24,7 +24,7 @@ class Pet extends Model
     protected function casts(): array
     {
         return [
-            'age_years' => 'integer',
+            'age_years' => 'integer', 'weight_kg' => 'decimal:2',
             'grooming_interval_days' => 'integer',
             'avatar_config' => 'array',
         ];

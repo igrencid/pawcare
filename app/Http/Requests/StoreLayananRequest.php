@@ -68,12 +68,15 @@ class StoreLayananRequest extends FormRequest
             'facility_order.*' => ['nullable','integer','min:0','max:9999'],
             'capabilities' => ['nullable','array','max:3'],
             'capabilities.*' => [Rule::in(array_keys(\App\Services\PackageBenefits::LABELS)),'distinct'],
+            'service_mode' => ['nullable', Rule::in(['overnight','day_care','grooming'])],
             'jenis' => ['required', Rule::in(['pet_hotel', 'grooming'])],
             'nama' => ['required', 'string', 'min:3', 'max:100', $uniqueName],
             'tarif' => ['required', 'integer', 'min:1000', 'max:100000000'],
 
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'aktif' => ['sometimes', 'boolean'],
+            'allowed_cat_class' => ['nullable', Rule::in(['ras','nonras']), 'prohibited_if:allowed_species,Anjing,Lainnya'],
+            'max_weight_kg' => ['nullable','numeric','decimal:0,2','between:0.1,200'],
             'allowed_species' => ['nullable', Rule::in(['Kucing','Anjing','Lainnya'])],
             'kapasitas' => $jenis === 'pet_hotel' ? ['required','integer','min:1','max:1000'] : ['nullable','integer','min:1','max:1000'],
             'gambar' => ['required', 'string', Rule::in(array_keys(Service::STATIC_IMAGES))],
@@ -94,9 +97,12 @@ class StoreLayananRequest extends FormRequest
         return [
             'name' => $this->input('nama'),
             'type' => $this->input('jenis'),
+            'service_mode' => $grooming ? 'grooming' : ($this->input('service_mode') === 'day_care' ? 'day_care' : ($this->input('service_mode') === 'overnight' ? 'overnight' : ($this->route('service')?->service_mode === 'day_care' || preg_match('/daycare|day care|penitipan harian/i',$this->input('nama')) ? 'day_care' : 'overnight'))),
             'price' => (int) $this->input('tarif'),
             'capacity' => $grooming ? config('booking.groomers') : (int) $this->input('kapasitas'),
             'allowed_species' => $this->input('allowed_species') ?: null,
+            'allowed_cat_class' => $this->input('allowed_cat_class') ?: null,
+            'max_weight_kg' => $this->input('max_weight_kg') ?: null,
             'duration_minutes' => $grooming ? (int) $this->input('durasi') : null,
             'default_reminder_interval_days' => $grooming && $this->filled('interval_pengingat')
                 ? (int) $this->input('interval_pengingat')

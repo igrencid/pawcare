@@ -2,11 +2,20 @@
 namespace App\Services;
 use App\Models\Service;
 class PackageBenefits {
- public const LABELS=['monitoring_photo'=>'Foto perkembangan','premium_health'=>'Health Alert premium','routine_email'=>'Email pembaruan rutin'];
+ public const LABELS=['monitoring_photo'=>'Foto perkembangan','premium_health'=>'Health Alert premium','routine_email'=>'Email pembaruan rutin','grooming_reminder'=>'Pengingat grooming otomatis'];
  // Unconfigured packages retain V16 behavior. Premium is explicit, never inferred from a name.
- public static function defaults(): array {return ['monitoring_photo'=>true,'premium_health'=>false,'routine_email'=>true];}
- public static function capabilities(Service $service): array {return $service->type==='grooming' ? array_fill_keys(array_keys(self::LABELS),false) : array_replace(self::defaults(),$service->package_capabilities??[]);}
+ public static function defaults(): array {return ['monitoring_photo'=>true,'premium_health'=>false,'routine_email'=>true,'grooming_reminder'=>true];}
+ public static function allowed(string $key, ?string $type): bool {return $key==='grooming_reminder' ? $type==='grooming' : $type==='pet_hotel';}
+ public static function capabilities(Service $service): array {
+  $result=array_fill_keys(array_keys(self::LABELS),false);
+  if (!$service->exists || $service->service_mode === null) {
+   $legacy=array_replace(self::defaults(),$service->package_capabilities??[]);
+   return array_replace($result,array_filter($legacy,fn($k)=>array_key_exists($k,$result)&&self::allowed($k,$service->type),ARRAY_FILTER_USE_KEY));
+  }
+  foreach($service->facilities()->whereNotNull('facilities.feature_key')->where('facilities.is_active',true)->pluck('facilities.feature_key') as $key) if(isset($result[$key]) && self::allowed($key,$service->type)) $result[$key]=true;
+  return $result;
+ }
  public static function snapshot(Service $service): array {
-  return ['name'=>$service->name,'unit_price'=>(string)$service->price,'facilities'=>$service->facilities()->where('facilities.is_active',true)->get(['facilities.id','facilities.name','facilities.description','facilities.icon','facilities.kind'])->map(fn($f)=>['name'=>$f->name,'description'=>$f->description,'icon'=>$f->icon,'kind'=>$f->kind])->all(),'capabilities'=>self::capabilities($service)];
+  return ['name'=>$service->name,'unit_price'=>(string)$service->price,'eligibility'=>['species'=>$service->allowed_species,'cat_class'=>$service->allowed_cat_class,'max_weight_kg'=>$service->max_weight_kg],'facilities'=>$service->facilities()->where('facilities.is_active',true)->whereNull('facilities.feature_key')->get(['facilities.id','facilities.name','facilities.description','facilities.icon','facilities.kind'])->map(fn($f)=>['name'=>$f->name,'description'=>$f->description,'icon'=>$f->icon,'kind'=>$f->kind])->all(),'capabilities'=>self::capabilities($service)];
  }
 }

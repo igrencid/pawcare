@@ -1,0 +1,6 @@
+@php($refund = \Illuminate\Support\Facades\DB::table('refund_requests')->where('booking_id',$booking->id)->where('user_id',auth()->id())->first())
+@if($refund || ($booking->payment_status==='paid' && in_array($booking->status,['confirmed','cancelled','rejected'],true)))
+<section class="panel section-gap"><h2>Pengembalian dana</h2>
+@if($refund)<p>Status: <strong>{{ ['requested'=>'Pengajuan diterima','under_review'=>'Dalam peninjauan','rejected'=>'Ditolak'][$refund->status] ?? $refund->status }}</strong></p><p>{{ $refund->review_note }}</p><p>Dana belum dikonfirmasi dikembalikan melalui pengajuan ini.</p>
+@else<p>Ajukan peninjauan pembatalan dan pengembalian dana. Pengajuan tidak otomatis membatalkan reservasi atau mengembalikan pembayaran.</p><form method="post" action="{{ route('customer.refunds.submit',$booking) }}">@csrf<label for="refund-reason">Alasan pengajuan</label><textarea id="refund-reason" name="reason" required minlength="10" maxlength="1000">{{ old('reason') }}</textarea><label><input type="checkbox" name="consent" value="1" required> Saya memahami pengajuan perlu ditinjau pengelola.</label><button class="button" type="submit">Ajukan peninjauan refund</button></form>@endif</section>
+@endif

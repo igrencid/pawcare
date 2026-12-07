@@ -48,8 +48,8 @@ class PetController extends Controller
             $locked = Pet::whereKey($pet->id)->lockForUpdate()->firstOrFail();
             $this->authorizeOwner($request, $locked);
             $locked->fill($data);
-            if ($locked->isDirty(['species','cat_class','coat_type']) && $locked->bookings()->whereIn('status',['pending','confirmed','checked_in','in_progress'])->exists()) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['species'=>'Jenis, kategori dan bulu hewan tidak dapat diubah selama booking aktif. Hubungi pengelola jika perlu koreksi.']);
+            if ($locked->isDirty(['species','cat_class','coat_type','weight_kg']) && $locked->bookings()->whereIn('status',['pending','confirmed','checked_in','in_progress'])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['species'=>'Jenis, kategori, berat dan bulu hewan tidak dapat diubah selama booking aktif. Hubungi pengelola jika perlu koreksi.']);
             }
             $locked->save();
         }, 3);
@@ -88,6 +88,7 @@ class PetController extends Controller
             'cat_class' => ['required_if:species,Kucing','nullable','in:ras,nonras'],
             'coat_type' => ['required_if:species,Kucing','nullable','in:short,long'],
             'breed' => ['nullable', 'string', 'max:100'],
+            'weight_kg' => ['nullable','numeric','decimal:0,2','between:0.1,200'],
             'age_years' => ['nullable', 'integer', 'between:0,30'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'grooming_interval_days' => [

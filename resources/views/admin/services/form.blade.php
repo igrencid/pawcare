@@ -61,6 +61,22 @@
                     </select>
                     <small>Aturan berlaku untuk reservasi baru dan pemulihan arsip aktif.</small>
                 </div>
+                <div class="service-field">
+                    <label for="allowed_cat_class">Kategori kucing (jika menerima kucing)</label>
+                    <select id="allowed_cat_class" name="allowed_cat_class">
+                        <option value="">Semua kategori</option>
+                        @foreach(['ras'=>'Ras','nonras'=>'Nonras'] as $value=>$label)
+                            <option value="{{ $value }}" @selected(old('allowed_cat_class',$service->allowed_cat_class)===$value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('allowed_cat_class')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
+                <div class="service-field">
+                    <label for="max_weight_kg">Berat maksimal hewan (kg)</label>
+                    <input id="max_weight_kg" type="number" name="max_weight_kg" min="0.1" max="200" step="0.01" value="{{ old('max_weight_kg',$service->max_weight_kg) }}">
+                    <small>Kosongkan apabila tidak ada batas berat. Profil tanpa berat tidak memenuhi paket yang memiliki batas.</small>
+                    @error('max_weight_kg')<div class="service-error">{{ $message }}</div>@enderror
+                </div>
                 <div class="service-field" id="capacity-field">
                     <label for="kapasitas">Kapasitas paket hotel / Day Care</label>
                     <input id="kapasitas" name="kapasitas" type="number" min="1" max="1000" value="{{ old('kapasitas', $service->capacity ?? config('booking.hotel_capacity')) }}">
@@ -106,15 +122,13 @@
                 </div>
             </div>
 
+            <div class="field"><label for="service_mode">Subtipe Pet Hotel</label><select id="service_mode" name="service_mode"><option value="overnight" @selected(old('service_mode',$service->service_mode)==='overnight')>Menginap</option><option value="day_care" @selected(old('service_mode',$service->service_mode)==='day_care')>Day Care</option></select></div>
             <section class="v18-benefits" aria-labelledby="benefit-title">
                 <div class="v18-section-head"><h2 id="benefit-title">Manfaat paket</h2><p>Atur manfaat untuk reservasi baru. Reservasi dengan snapshot tetap memakai manfaat saat dipesan.</p></div>
                 <input type="hidden" name="benefits_present" value="1">
                 @php
                     $selectedFacilities = old('benefits_present') ? (array)old('facility_ids',[]) : $assignedFacilities->pluck('id')->all();
                     $selectedFacilities = array_map('strval', array_filter($selectedFacilities, 'is_scalar'));
-                    $selectedCapabilities = old('benefits_present') ? (array)old('capabilities',[]) : array_keys(array_filter(\App\Services\PackageBenefits::capabilities($service)));
-                    $capabilityNotes = ['monitoring_photo'=>'Foto perkembangan selama penitipan aktif.','premium_health'=>'Ringkasan kesehatan tambahan untuk pelanggan paket ini.','routine_email'=>'Pembaruan rutin melalui email.'];
-                    $capabilityIcons = ['monitoring_photo'=>'photo','premium_health'=>'eye','routine_email'=>'bell'];
                 @endphp
                 <fieldset class="v18-fieldset">
                     <legend>Fasilitas fisik dan pelayanan</legend>
@@ -132,11 +146,11 @@
                                 @php
                                     $checked = in_array((string)$facility->id, $selectedFacilities, true);
                                 @endphp
-                                <div class="v18-facility-row" data-facility-row>
+                                <div class="v18-facility-row" data-facility-row data-feature="{{ $facility->feature_key }}">
                                     <label class="v18-choice">
                                         <input type="checkbox" name="facility_ids[]" value="{{ $facility->id }}" @checked($checked)>
                                         <span class="v18-choice-icon"><x-v7-icon :name="$facility->icon"/></span>
-                                        <span><strong>{{ $facility->name }}</strong><small>{{ $facility->kind === 'physical' ? 'Fasilitas fisik' : 'Pelayanan' }} @unless($facility->is_active) · Nonaktif @endunless</small>
+                                        <span><strong>{{ $facility->name }}</strong><small>{{ $facility->feature_key ? 'Terintegrasi dengan sistem' : ($facility->kind === 'physical' ? 'Fasilitas fisik' : 'Pelayanan') }} @unless($facility->is_active) · Nonaktif @endunless</small>
                                         @if($facility->description)
                                             <small>{{ $facility->description }}</small>
                                         @endif</span>
@@ -151,14 +165,7 @@
                     @endif
                     @error('facility_ids')<p class="service-error">{{ $message }}</p>@enderror
                 </fieldset>
-                <fieldset class="v18-fieldset" id="v17-digital-benefits">
-                    <legend>Fitur digital penitipan</legend>
-                    <p class="muted">Khusus Pet Hotel dan Day Care.</p>
-                    @foreach(\App\Services\PackageBenefits::LABELS as $key=>$label)
-                        <label class="v18-choice v18-digital-option"><input type="checkbox" name="capabilities[]" value="{{ $key }}" @checked(in_array($key,$selectedCapabilities,true))><span class="v18-choice-icon"><x-v7-icon :name="$capabilityIcons[$key]"/></span><span><strong>{{ $label }}</strong><small>{{ $capabilityNotes[$key] }}</small></span></label>
-                    @endforeach
-                    <p class="v18-notice">Catatan keselamatan dan peringatan mendesak tetap tersedia untuk semua paket.</p>
-                </fieldset>
+                <fieldset class="v18-fieldset" id="v17-digital-benefits"><legend>Keselamatan dasar</legend><p class="muted">Pemberitahuan kondisi mendesak tetap tersedia untuk semua paket. Fitur sistem dipilih pada daftar fasilitas di atas.</p></fieldset>
             </section>
             <section class="v18-preview" aria-labelledby="preview-title">
                 <div class="v18-section-head"><h2 id="preview-title">Pratinjau paket</h2><p>Ringkasan perubahan sebelum disimpan.</p></div>

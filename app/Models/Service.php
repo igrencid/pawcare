@@ -26,19 +26,20 @@ class Service extends Model
         'description',
         'price',
         'capacity',
-        'allowed_species',
+        'allowed_species', 'allowed_cat_class', 'max_weight_kg',
         'duration_minutes',
         'default_reminder_interval_days',
         'is_active',
         'image_path',
         'package_capabilities',
+        'service_mode',
     ];
 
     protected function casts(): array
     {
         return [
             'package_capabilities' => 'array',
-            'price' => 'decimal:2',
+            'price' => 'decimal:2', 'max_weight_kg' => 'decimal:2',
             'capacity' => 'integer',
             'duration_minutes' => 'integer',
             'default_reminder_interval_days' => 'integer',
@@ -68,6 +69,7 @@ class Service extends Model
 
     public function isDayCare(): bool
     {
+        if ($this->service_mode !== null) return $this->type === 'pet_hotel' && $this->service_mode === 'day_care';
         return $this->type === 'pet_hotel' && Str::contains(Str::lower($this->name), ['daycare', 'day care', 'penitipan harian']);
     }
 

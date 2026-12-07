@@ -12,7 +12,10 @@ class BookingAvailability
     public function excluding(int $id): self { $copy = clone $this; $copy->excludedBooking = $id; return $copy; }
     public function eligible(Service $service, Pet $pet): bool
     {
-        return $service->allowed_species === null || $service->allowed_species === $pet->species;
+        if ($service->allowed_species !== null && $service->allowed_species !== $pet->species) return false;
+        if ($pet->species === 'Kucing' && $service->allowed_cat_class && $service->allowed_cat_class !== $pet->cat_class) return false;
+        if ($service->max_weight_kg !== null && ($pet->weight_kg === null || (float)$pet->weight_kg > (float)$service->max_weight_kg)) return false;
+        return true;
     }
 
     public function duration(Service $service, Pet $pet): int
@@ -43,7 +46,7 @@ class BookingAvailability
 
     public function dayCareAvailability(Service $service, Pet $pet, array $data): array
     {
-        if (!$this->eligible($service, $pet)) return ['available'=>false,'message'=>'Jenis hewan tidak sesuai dengan layanan.'];
+        if (!$this->eligible($service, $pet)) return ['available'=>false,'message'=>'Jenis, kategori atau berat hewan tidak sesuai dengan layanan.'];
         $date = $data['daycare_date'];
         $start = Carbon::parse($date.' '.$data['daycare_start']);
         $end = Carbon::parse($date.' '.$data['daycare_end']);
@@ -81,7 +84,7 @@ class BookingAvailability
                 return $b->scheduled_at->lt($end) && $finish->gt($t);
             });
             // Conservative capacity check across all grooming packages; one pet cannot overlap.
-            if ($overlaps->count() >= config('booking.groomers') || $this->conflicts($pet,$t,$end,$existing)) continue;
+            if ($overlaps->count() >= config('booking.groomers') || $overlaps->where('service_id',$service->id)->count() >= max(1,(int)$service->capacity) || $this->conflicts($pet,$t,$end,$existing)) continue;
             $slots[]=['start'=>$t->format('H:i'),'finish'=>$t->copy()->addMinutes($duration)->format('H:i')];
         }
         return $slots;
@@ -89,7 +92,7 @@ class BookingAvailability
     public function assertAvailable(Service $service, array $data, Pet $pet): array
     {
         if (!$service->is_active) throw ValidationException::withMessages(['service_id'=>'Paket tidak tersedia.']);
-        if (!$this->eligible($service, $pet)) throw ValidationException::withMessages(['pet_id'=>'Jenis hewan tidak sesuai dengan layanan.']);
+        if (!$this->eligible($service, $pet)) throw ValidationException::withMessages(['pet_id'=>'Jenis, kategori atau berat hewan tidak sesuai dengan layanan.']);
         if ($service->isDayCare()) {
             $result = $this->dayCareAvailability($service,$pet,$data);
             if (!$result['available']) throw ValidationException::withMessages(['daycare_date'=>$result['message']]);
@@ -121,7 +124,11 @@ class BookingAvailability
         $remaining = (int) config('booking.hotel_capacity');
         for ($d=$in->copy(); $d->lt($out); $d->addDay()) {
             $label = $d->format('d/m/Y');
-            $q = $this->active('pet_hotel')->overnightOn($d);
+            $q = $this->active('pet_hotel')->where(function ($query) use ($d) {
+                $query->where(fn($scheduled) => $scheduled->overnightOn($d));
+                // An animal still checked in beyond its planned checkout occupies a place.
+                if ($d->gte(today())) $query->orWhere(fn($late) => $late->where('status','checked_in')->whereNull('scheduled_at')->where('check_out','<=',today()->toDateString())->where('check_in','<=',$d->toDateString()));
+            });
             if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
             // One live aggregate per night; no cached capacity or change to booking locks.
             $counts = $q->selectRaw('COUNT(*) AS occupied, COUNT(CASE WHEN pet_id = ? THEN 1 END) AS pet_count', [$pet->id]);

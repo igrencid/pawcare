@@ -9,7 +9,7 @@ class BookingWorkflow {
         return match ($booking->status) {
             'pending' => ($canStart ? ['confirmed' => 'Konfirmasi booking'] : []) + ['cancelled' => 'Batalkan booking', 'rejected' => 'Tolak booking'],
             'confirmed' => ($canStart ? ($hotel ? ['checked_in' => 'Check-in penitipan'] : ['in_progress' => 'Mulai grooming']) : []) + ['cancelled' => 'Batalkan booking'],
-            'checked_in', 'in_progress' => $paid ? ['completed' => 'Selesaikan setelah serah terima'] : [],
+            'checked_in', 'in_progress' => ($paid && (!$booking->package_snapshot || !isset($booking->package_snapshot['eligibility']) || $booking->ready_for_pickup_at)) ? ['completed' => 'Selesaikan setelah serah terima'] : [],
             default => [],
         };
     }

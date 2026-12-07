@@ -35,6 +35,7 @@ class PaymentController extends Controller
             $claimed = DB::transaction(function () use ($booking) {
                 $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
                 if ($locked->payment_order_id || $locked->payment_snap_token || $locked->status !== 'pending' || $locked->payment_status !== 'pending') return false;
+                if ($locked->created_at->lte(now()->subMinutes(max(5,(int)config('booking.unclaimed_hold_minutes',30))))) return false;
                 $locked->update(['payment_order_id'=>'PC-'.$locked->id.'-'.Str::upper(Str::random(8))]);
                 return true;
             }, 3);
@@ -79,6 +80,7 @@ class PaymentController extends Controller
         $booking->refresh();
         abort_unless($booking->status === 'pending' && $booking->payment_status === 'pending',409);
         abort_if($deadline && $deadline->lte(now()), 409, 'Batas pembayaran telah lewat. Periksa status pembayaran.');
+        $booking->update(['payment_consented_at'=>now(),'payment_consent_version'=>'v19-1']);
         return response()->json(['token'=>$booking->payment_snap_token])->header('Cache-Control','no-store');
     }
 

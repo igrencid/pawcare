@@ -3,6 +3,7 @@
 @section('title', 'Detail booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
+@include('customer.bookings.refund-intake')
 
 @if($booking->estimated_finish_at && !in_array($booking->status,['cancelled','rejected','completed']))
 <div class="flash">Estimasi selesai: {{ $booking->estimated_finish_at->format('d/m/Y H:i') }} WIB. Waktu aktual dapat berubah.</div>

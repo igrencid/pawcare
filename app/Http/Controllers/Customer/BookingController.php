@@ -69,6 +69,10 @@ class BookingController extends Controller
         $service = Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
             ->findOrFail($base['service_id']);
 
+        if (!$availability->eligible($service, $pet)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['pet_id'=>'Jenis, kategori atau berat hewan tidak sesuai dengan paket layanan.']);
+        }
+
         if ($service->isDayCare()) {
             $data = $request->validate([
                 'daycare_date'=>'required|date_format:Y-m-d|after_or_equal:today',
@@ -138,19 +142,6 @@ class BookingController extends Controller
                 'customer_note' => $base['customer_note'] ?? null,
             ]);
 
-            if ($payAtStore && $lockedService->type === 'grooming') {
-                GroomingReminder::where('pet_id', $pet->id)
-                    ->whereNull('sent_at')
-                    ->whereNull('cancelled_at')
-                    ->where('due_at', '>=', now())
-                    ->get()
-                    ->each(function (GroomingReminder $reminder): void {
-                        $reminder->update([
-                            'cancelled_at' => now(),
-                        ]);
-                    });
-            }
-
             \App\Notifications\ServiceUpdate::deliver($booking,$payAtStore?'confirmed':'created');
             \App\Models\User::whereKey($pet->user_id)->update(['phone' => $base['contact_phone']]);
             return $booking;
@@ -166,6 +157,9 @@ class BookingController extends Controller
         $data = $request->validate(['service_id'=>'required|integer','pet_id'=>'required|integer']);
         $service = Service::whereIn('type',['grooming','pet_hotel'])->where('is_active',true)->findOrFail($data['service_id']);
         $pet = $request->user()->pets()->findOrFail($data['pet_id']);
+        if (!$availability->eligible($service, $pet) || ($pet->species === 'Kucing' && (!$pet->cat_class || !$pet->coat_type))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['pet_id'=>'Profil hewan belum lengkap atau tidak sesuai dengan paket layanan.']);
+        }
         if ($service->isDayCare()) {
             $dates = $request->validate(['daycare_date'=>'required|date_format:Y-m-d','daycare_start'=>'required|date_format:H:i','daycare_end'=>'required|date_format:H:i']);
             return response()->json($availability->dayCareAvailability($service,$pet,$dates));

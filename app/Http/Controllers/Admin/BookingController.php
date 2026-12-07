@@ -110,6 +110,7 @@ class BookingController extends Controller
             'grooming_notes' => ['nullable', 'string', 'max:2000'],
             'interval_days' => ['nullable', 'integer', 'between:1,365'],
             'cancel_reason'=>['nullable','string','max:500'],
+            'handover_confirmed'=>['nullable','accepted'],
         ]);
 
         DB::transaction(function () use ($booking, $data) {
@@ -134,6 +135,17 @@ class BookingController extends Controller
                 'Perubahan status booking tidak valid. Muat ulang detail booking dan coba lagi.'
             );
 
+            if ($data['status'] === 'completed' && isset($locked->package_snapshot['eligibility'])) {
+                if (empty($data['handover_confirmed'])) throw ValidationException::withMessages(['handover_confirmed'=>'Konfirmasi bahwa hewan telah diserahterimakan.']);
+                \App\Services\BookingAudit::record($locked,'Serah terima hewan dikonfirmasi');
+            }
+            if (in_array($data['status'], ['checked_in','in_progress'],true) && isset($locked->package_snapshot['eligibility'])) {
+                $start = $locked->scheduled_at ?? ($locked->check_in ? \Illuminate\Support\Carbon::parse($locked->check_in->toDateString().' '.config('booking.check_in_time')) : null);
+                if ($start && now()->lt($start)) {
+                    if (mb_strlen(trim($data['admin_note'] ?? '')) < 5) throw ValidationException::withMessages(['admin_note'=>'Isi alasan memulai layanan sebelum jadwal.']);
+                    \App\Services\BookingAudit::record($locked,'Mulai layanan sebelum jadwal',$data['admin_note']);
+                }
+            }
             $locked->update([
                 'status' => $data['status'],
                 'admin_note' => $data['admin_note'] ?? null,
@@ -184,7 +196,7 @@ class BookingController extends Controller
                     'reminder_at' => $dueAt,
                 ]);
 
-                GroomingReminder::create([
+                if ($locked->hasPackageCapability('grooming_reminder')) GroomingReminder::create([
                     'pet_id' => $locked->pet_id,
                     'grooming_history_id' => $history->id,
                     'due_at' => $dueAt,

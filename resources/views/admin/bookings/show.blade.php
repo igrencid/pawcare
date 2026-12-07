@@ -120,6 +120,10 @@
                                 <input id="interval-days" type="number" name="interval_days" min="1" max="365" value="{{ old('interval_days') }}" placeholder="Default layanan atau 14 hari">
                             </div>
                         @endif
+                        @if(isset($availableActions['completed']) && isset($booking->package_snapshot['eligibility']))
+                            <label><input type="checkbox" name="handover_confirmed" value="1"> Hewan sudah diserahterimakan kepada pemilik atau penerima yang berwenang.</label>
+                            @error('handover_confirmed')<p class="admin-booking-hint">{{ $message }}</p>@enderror
+                        @endif
                         <button class="button">Simpan perubahan status</button>
                     </form>
                 </section>

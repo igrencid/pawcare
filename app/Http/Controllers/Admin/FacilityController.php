@@ -28,7 +28,7 @@ class FacilityController extends Controller {
   DB::transaction(function () use ($facility) {
    Service::orderBy('id')->lockForUpdate()->get(['id']);
    $locked=Facility::lockForUpdate()->findOrFail($facility->id);
-   if ($locked->services()->exists() || $this->hasBookingHistory($locked)) {
+   if ($locked->feature_key || $locked->services()->exists() || $this->hasBookingHistory($locked)) {
     throw ValidationException::withMessages(['facility'=>'Fasilitas sudah digunakan pada paket atau riwayat reservasi. Gunakan status Nonaktif.']);
    }
    BusinessAudit::record('facility.deleted','facility:'.$locked->id,['name'=>$locked->name]);
@@ -69,6 +69,6 @@ class FacilityController extends Controller {
   if(is_string($request->input('name'))) $request->merge(['name'=>trim($request->input('name'))]);
   $request->merge(['editing_facility'=>$facility->id]);
   $data=$request->validate(['name'=>['required','string','max:100',Rule::unique('facilities')->ignore($facility->id)],'description'=>'nullable|string|max:500','icon'=>['sometimes',Rule::in(array_keys(Facility::ICONS))],'kind'=>'sometimes|in:physical,service','is_active'=>'required|boolean']);
-  DB::transaction(function()use($facility,$data){Service::orderBy('id')->lockForUpdate()->get(['id']);if($facility->exists) $facility=Facility::lockForUpdate()->findOrFail($facility->id);if(!$facility->exists && Facility::count()>=1000) throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'Batas 1000 master fasilitas tercapai.']);$previousName=$facility->exists?$facility->name:null;$facility->fill($data)->save();BusinessAudit::record('facility.saved','facility:'.$facility->id,$data+['previous_name'=>$previousName]);},3);
+  DB::transaction(function()use($facility,$data){Service::orderBy('id')->lockForUpdate()->get(['id']);if($facility->exists) $facility=Facility::lockForUpdate()->findOrFail($facility->id);if(!$facility->exists && Facility::count()>=1000) throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'Batas 1000 master fasilitas tercapai.']);if($facility->feature_key) $data['kind']='service';$previousName=$facility->exists?$facility->name:null;$facility->fill($data)->save();BusinessAudit::record('facility.saved','facility:'.$facility->id,$data+['previous_name'=>$previousName]);},3);
  }
 }

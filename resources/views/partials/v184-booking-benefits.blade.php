@@ -4,6 +4,7 @@
     $digital = [
         'monitoring_photo' => ['photo', 'Foto perkembangan rutin', 'Dokumentasi perkembangan hewan selama penitipan.'],
         'routine_email' => ['bell', 'Email pembaruan monitoring rutin', 'Pembaruan monitoring melalui email.'],
+        'grooming_reminder' => ['bell', 'Pengingat grooming otomatis', 'Pengingat perawatan setelah grooming selesai.'],
         'premium_health' => ['eye', 'Health Alert premium', 'Ringkasan observasi, bukan diagnosis medis.'],
     ];
     $enabledDigital = array_filter($digital, fn ($item, $key) => !empty($capabilities[$key]), ARRAY_FILTER_USE_BOTH);

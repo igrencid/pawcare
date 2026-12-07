@@ -130,6 +130,7 @@ Route::prefix('pelanggan')
         Route::post('/booking/{booking}/pembayaran/konfirmasi', [PaymentController::class,'authorizePayment'])->middleware('throttle:10,1')->name('bookings.payment.authorize');
         Route::post('/booking/{booking}/pembayaran/status', [PaymentController::class,'checkStatus'])->middleware('throttle:6,1')->name('bookings.payment.status');
 
+        Route::post('/booking/{booking}/refund', [\App\Http\Controllers\RefundIntakeController::class,'submit'])->middleware('throttle:5,1')->name('refunds.submit');
         Route::get('/booking/{booking}', [CustomerBookingController::class, 'show'])
             ->name('bookings.show');
 
@@ -195,6 +196,8 @@ Route::prefix('admin')
         Route::get('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'index'])->middleware('can:manage-staff')->name('business.index');
         Route::patch('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'update'])->middleware('can:manage-staff')->name('business.update');
         Route::get('/pengiriman-email', \App\Http\Controllers\Admin\EmailDeliveryController::class)->name('email-delivery.index');
+        Route::get('/refund', [\App\Http\Controllers\RefundIntakeController::class,'index'])->middleware('can:manage-staff')->name('refunds.index');
+        Route::post('/refund/{id}/review', [\App\Http\Controllers\RefundIntakeController::class,'review'])->whereNumber('id')->middleware('can:manage-staff')->name('refunds.review');
         Route::get('/pembayaran', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'index'])->name('payments.index');
         Route::post('/pembayaran/{id}/periksa', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'reconcile'])->whereNumber('id')->middleware('throttle:10,1')->name('payments.reconcile');
         Route::get('/health-alert', [\App\Http\Controllers\Admin\HealthAlertController::class, 'index'])->name('health.index');

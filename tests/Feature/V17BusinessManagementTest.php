@@ -37,7 +37,7 @@ class V17BusinessManagementTest extends TestCase
         $this->actingAs($staff)->post(route('admin.facilities.store'),['name'=>'Ruangan privat','is_active'=>1])->assertForbidden();
         $this->actingAs($owner)->get(route('admin.facilities.index'))->assertRedirect(route('customer.dashboard'));
         $this->actingAs($manager)->post(route('admin.facilities.store'),['name'=>'Ruangan privat','description'=>'Kamar tersendiri','icon'=>'home','kind'=>'physical','is_active'=>1])->assertRedirect()->assertSessionHasNoErrors();
-        $facility=Facility::sole();
+        $facility=Facility::where('name','Ruangan privat')->sole();
         $this->post(route('admin.facilities.store'),['name'=>'Ruangan privat','is_active'=>1])->assertSessionHasErrors('name');
         $vip=Service::create(['name'=>'VIP Suite QA','type'=>'pet_hotel','price'=>150000,'capacity'=>5,'is_active'=>true]);
         $this->patch(route('admin.services.update',$vip),$this->payload($vip,[$facility->id],['premium_health','monitoring_photo','routine_email']))->assertRedirect()->assertSessionHasNoErrors();

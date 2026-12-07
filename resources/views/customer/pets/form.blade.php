@@ -79,6 +79,10 @@
             >
         </label>
 
+        <label>Berat badan (kg) <span class="muted">(wajib untuk paket dengan batas berat)</span>
+            <input type="number" name="weight_kg" min="0.1" max="200" step="0.01" value="{{ old('weight_kg', $pet->weight_kg) }}">
+            @error('weight_kg')<small>{{ $message }}</small>@enderror
+        </label>
         <label>
             Usia dalam tahun <span class="muted">(opsional)</span>
             <input

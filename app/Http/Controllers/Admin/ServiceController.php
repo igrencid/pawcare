@@ -125,14 +125,19 @@ class ServiceController extends Controller
     private function syncBenefits(StoreLayananRequest $request,Service $service): void {
         if (!$request->boolean('benefits_present')) return;
         $ids=$request->validated('facility_ids',[]) ?? [];
+        if ($request->has('capabilities')) {
+            $legacy=$request->validated('capabilities',[])??[];
+            $ids=array_values(array_unique(array_merge($ids,\App\Models\Facility::whereIn('feature_key',$legacy)->where('is_active',true)->pluck('id')->all())));
+        }
         $existing=$service->facilities()->pluck('facilities.id')->all();
         $valid=\App\Models\Facility::whereIn('id',$ids)->where(fn($q)=>$q->where('is_active',true)->orWhereIn('id',$existing))->count();
         if($valid!==count($ids)) throw \Illuminate\Validation\ValidationException::withMessages(['facility_ids'=>'Fasilitas sudah tidak tersedia. Muat ulang halaman.']);
         $order=$request->validated('facility_order',[])??[];
         $pivot=[];foreach($ids as $i=>$id)$pivot[$id]=['sort_order'=>(int)($order[$id]??$i)];
+        $keys=\App\Models\Facility::whereIn('id',$ids)->whereNotNull('feature_key')->pluck('feature_key');
+        foreach($keys as $key) if(!\App\Services\PackageBenefits::allowed($key,$service->type)) throw \Illuminate\Validation\ValidationException::withMessages(['facility_ids'=>'Fitur tidak sesuai jenis layanan.']);
         $service->facilities()->sync($pivot);
-        $chosen=$service->type==='pet_hotel' ? ($request->validated('capabilities',[])??[]) : [];
-        $service->update(['package_capabilities'=>collect(array_keys(\App\Services\PackageBenefits::LABELS))->mapWithKeys(fn($key)=>[$key=>in_array($key,$chosen,true)])->all()]);
+        $service->update(['package_capabilities'=>\App\Services\PackageBenefits::capabilities($service)]);
     }
     public function destroy(Service $service)
     {

@@ -51,7 +51,6 @@ class PaymentStatusService {
     if($event) \App\Notifications\ServiceUpdate::deliver($b,$event);
    }
    if ($next==='paid'&&!$b->trashed()&&!in_array($b->status,['cancelled','rejected'],true)) {
-    if ($before!=='paid'&&$b->service?->type==='grooming') GroomingReminder::where('pet_id',$b->pet_id)->whereNull('sent_at')->whereNull('cancelled_at')->where('due_at','>=',now())->update(['cancelled_at'=>now()]);
     if (!in_array($b->invoice_email_status,['sent','sending'],true)) {
      app(NotificationOutbox::class)->enqueue($b,'invoice');
      if ($b->invoice_email_status==='not_sent') $b->update(['invoice_email_status'=>'queued']);

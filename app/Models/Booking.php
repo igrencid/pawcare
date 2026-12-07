@@ -10,6 +10,7 @@ class Booking extends Model
 
     protected $fillable = [
         'package_snapshot',
+        'payment_consented_at','payment_consent_version',
         'user_id',
         'pet_id',
         'service_id',

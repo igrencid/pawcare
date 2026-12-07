@@ -28,4 +28,13 @@ class CapacityManagementTest extends TestCase {
         $this->actingAs($u)->post(route('customer.bookings.store'),['pet_id'=>$pet->id,'service_id'=>$service->id,'check_in'=>'2030-01-02','check_out'=>'2030-01-04','payment_method'=>'pay_at_store'])->assertSessionHasErrors('pet_id');
         $this->assertDatabaseCount('bookings',0);
     }
+    public function test_cat_package_rejects_dog_in_availability_and_booking(): void {
+        $u=User::create(['name'=>'QA','email'=>'dog-cat-v19@example.test','password'=>'QA-password-123','role'=>'customer','phone'=>'081234567890']);
+        $pet=Pet::create(['user_id'=>$u->id,'name'=>'Max','species'=>'Anjing']);
+        $service=Service::create(['name'=>'Cat Hotel','type'=>'pet_hotel','price'=>100000,'capacity'=>2,'is_active'=>true,'allowed_species'=>'Kucing']);
+        $data=['pet_id'=>$pet->id,'service_id'=>$service->id,'check_in'=>today()->addDay()->toDateString(),'check_out'=>today()->addDays(2)->toDateString()];
+        $this->actingAs($u)->getJson(route('customer.bookings.slots',$data))->assertUnprocessable()->assertJsonValidationErrors('pet_id');
+        $this->post(route('customer.bookings.store'),$data+['payment_method'=>'midtrans'])->assertSessionHasErrors('pet_id');
+        $this->assertDatabaseCount('bookings',0);
+    }
 }
