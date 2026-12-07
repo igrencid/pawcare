@@ -1,7 +1,7 @@
-name: PawCare V16 CI
+name: PawCare V17 CI
 on:
   push:
-    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*', 'v15-*', 'v16-*']
+    branches: [main, 'v8-*', 'v9-*', 'v10-*', 'v11-*', 'v12-*', 'v13-*', 'v14-*', 'v15-*', 'v16-*', 'v17-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -43,14 +43,19 @@ jobs:
         run: |
           # Exercise an upgrade from the complete V8 schema with synthetic records.
           migration=database/migrations/2026_12_09_000001_create_v9_operations.php
+          v17migration=database/migrations/2026_12_10_000001_create_v17_facilities.php
+          mv "$v17migration" /tmp/pawcare-v17-migration.php
           mv "$migration" /tmp/pawcare-v9-migration.php
-          trap 'if [ -f /tmp/pawcare-v9-migration.php ]; then mv /tmp/pawcare-v9-migration.php "$migration"; fi' EXIT
+          trap 'if [ -f /tmp/pawcare-v9-migration.php ]; then mv /tmp/pawcare-v9-migration.php "$migration"; fi; if [ -f /tmp/pawcare-v17-migration.php ]; then mv /tmp/pawcare-v17-migration.php "$v17migration"; fi' EXIT
           php artisan migrate --force
           php scripts/ci-browser-fixture.php
           mv /tmp/pawcare-v9-migration.php "$migration"
           php artisan migrate --force
           php artisan migrate:status
           php scripts/ci-v9-upgrade-check.php
+          mv /tmp/pawcare-v17-migration.php "$v17migration"
+          php artisan migrate --force
+          php scripts/ci-v17-upgrade-check.php
           php artisan view:cache
           find storage/framework/views -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php artisan route:cache

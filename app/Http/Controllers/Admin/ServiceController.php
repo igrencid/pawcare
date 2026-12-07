@@ -44,7 +44,12 @@ class ServiceController extends Controller
     {
         $data = $request->payload();
 
-        Service::create($data);
+        \Illuminate\Support\Facades\DB::transaction(function() use ($request,$data){
+            Service::orderBy('id')->lockForUpdate()->get(['id']);
+            $service=Service::create($data);
+            $this->syncBenefits($request,$service);
+            \App\Services\BusinessAudit::record('service.created','service:'.$service->id,['name'=>$service->name]);
+        },3);
 
         return redirect()
             ->route('admin.services.index')
@@ -62,7 +67,7 @@ class ServiceController extends Controller
     public function update(StoreLayananRequest $request, Service $service)
     {
         $data = $request->payload();
-        \Illuminate\Support\Facades\DB::transaction(function () use ($service, $data) {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($service, $data, $request) {
             Service::orderBy('id')->lockForUpdate()->get(['id']);
             $service->refresh();
             $used = Booking::withTrashed()->where('service_id', $service->id)->exists()
@@ -77,7 +82,10 @@ class ServiceController extends Controller
                 }
             }
 
+            $before=$service->getOriginal();
             $service->update($data);
+            $this->syncBenefits($request,$service);
+            \App\Services\BusinessAudit::record('service.updated','service:'.$service->id,['previous_name'=>$before['name'],'previous_price'=>$before['price'],'name'=>$service->name,'price'=>$service->price,'capabilities'=>$service->package_capabilities]);
         }, 3);
 
 
@@ -86,6 +94,35 @@ class ServiceController extends Controller
             ->with('success', "Layanan {$service->name} berhasil diperbarui.");
     }
 
+    public function duplicate(Service $service)
+    {
+        $copy=\Illuminate\Support\Facades\DB::transaction(function()use($service){
+            Service::orderBy('id')->lockForUpdate()->get(['id']);
+            $source=Service::findOrFail($service->id);
+            $copy=$source->replicate();
+            $prefix=\Illuminate\Support\Str::limit($source->name,75,'');
+            // Keep the legacy Day Care classifier intact when copying long names.
+            if($source->isDayCare() && !\Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($prefix),['daycare','day care','penitipan harian'])) $prefix='Day Care '.\Illuminate\Support\Str::limit($prefix,60,'');
+            $i=1;do{$name=$prefix.' - Salinan '.$i++;}while(Service::where('type',$source->type)->where('name',$name)->exists());
+            $copy->name=$name;$copy->is_active=false;$copy->save();
+            $copy->facilities()->sync($source->facilities()->get()->mapWithKeys(fn($f)=>[$f->id=>['sort_order'=>$f->pivot->sort_order]])->all());
+            \App\Services\BusinessAudit::record('service.duplicated','service:'.$copy->id,['source_id'=>$source->id]);
+            return $copy;
+        },3);
+        return redirect()->route('admin.services.edit',$copy)->with('success','Salinan paket dibuat nonaktif. Periksa sebelum mengaktifkan.');
+    }
+    private function syncBenefits(StoreLayananRequest $request,Service $service): void {
+        if (!$request->boolean('benefits_present')) return;
+        $ids=$request->validated('facility_ids',[]) ?? [];
+        $existing=$service->facilities()->pluck('facilities.id')->all();
+        $valid=\App\Models\Facility::whereIn('id',$ids)->where(fn($q)=>$q->where('is_active',true)->orWhereIn('id',$existing))->count();
+        if($valid!==count($ids)) throw \Illuminate\Validation\ValidationException::withMessages(['facility_ids'=>'Fasilitas sudah tidak tersedia. Muat ulang halaman.']);
+        $order=$request->validated('facility_order',[])??[];
+        $pivot=[];foreach($ids as $i=>$id)$pivot[$id]=['sort_order'=>(int)($order[$id]??$i)];
+        $service->facilities()->sync($pivot);
+        $chosen=$service->type==='pet_hotel' ? ($request->validated('capabilities',[])??[]) : [];
+        $service->update(['package_capabilities'=>collect(array_keys(\App\Services\PackageBenefits::LABELS))->mapWithKeys(fn($key)=>[$key=>in_array($key,$chosen,true)])->all()]);
+    }
     public function destroy(Service $service)
     {
         try {
@@ -95,6 +132,7 @@ class ServiceController extends Controller
                 if (Booking::withTrashed()->where('service_id', $locked->id)->exists() || ServiceSchedule::where('service_id', $locked->id)->exists()) {
                     throw \Illuminate\Validation\ValidationException::withMessages(['service'=>'Layanan sudah punya booking atau jadwal. Nonaktifkan layanan jika tidak digunakan lagi.']);
                 }
+                \App\Services\BusinessAudit::record('service.deleted','service:'.$locked->id,['name'=>$locked->name]);
                 $locked->delete();
             }, 3);
         } catch (QueryException $exception) {
@@ -110,7 +148,7 @@ class ServiceController extends Controller
 
     public function deactivate(Service $service)
     {
-        $service->update(['is_active' => false]);
+        \Illuminate\Support\Facades\DB::transaction(function()use($service){Service::orderBy('id')->lockForUpdate()->get(['id']);$service->update(['is_active'=>false]);\App\Services\BusinessAudit::record('service.deactivated','service:'.$service->id);},3);
 
         return redirect()
             ->route('admin.services.index')

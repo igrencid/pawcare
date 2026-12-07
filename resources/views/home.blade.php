@@ -2,8 +2,9 @@
 @section('title', 'Pet Hotel, Day Care dan Grooming')
 @section('content')
 <div class="v13-home">
+@if(!empty($business['announcement']))<div class="panel" role="status">{{ $business['announcement'] }}</div>@endif
 <section class="v13-hero">
- <div><span class="eyebrow">Pet Hotel · Day Care · Grooming</span><h1>Perawatan hewan, <span>lebih tenang.</span></h1><p>Pilih tempat menginap, penitipan harian, atau perawatan kebersihan untuk hewan kesayangan. Pantau perkembangan dan jadwal melalui akun PawCare.</p><a class="button" href="{{ route('services.index') }}">Lihat layanan dan harga</a><p class="v13-help">Tidak perlu masuk untuk melihat paket dan tarif.</p></div>
+ <div><span class="eyebrow">Pet Hotel · Day Care · Grooming</span><h1>@if(!empty($business['hero_title'])){{ $business['hero_title'] }}@else Perawatan hewan, <span>lebih tenang.</span>@endif</h1><p>{{ $business['hero_description'] ?? 'Pilih tempat menginap, penitipan harian, atau perawatan kebersihan untuk hewan kesayangan. Pantau perkembangan dan jadwal melalui akun PawCare.' }}</p><a class="button" href="{{ route('services.index') }}">Lihat layanan dan harga</a><p class="v13-help">Tidak perlu masuk untuk melihat paket dan tarif.</p></div>
  <figure class="v14-monitor v14-hero-art">
   <picture>
    <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/pawcare-illustration-static.svg') }}">

@@ -40,7 +40,7 @@
 <div class="service-page">
     <section class="service-card">
         <h1>{{ $editing ? 'Ubah layanan' : 'Tambah layanan' }}</h1>
-        <p class="service-muted">Atur informasi layanan dan pilih ilustrasi animasi yang akan tampil di beranda.</p>
+        <p class="service-muted">Atur informasi, fasilitas, fitur dan ilustrasi paket yang tampil pada katalog.</p>
 
         @if ($errors->any())
             <div class="service-alert"><strong>Periksa kembali data yang kamu isi.</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
@@ -130,11 +130,33 @@
                 </div>
             </div>
 
+            <section class="panel" style="margin-top:20px"><h2>Fasilitas dan fitur paket</h2>
+            <p>Pilih fasilitas dari master. Perubahan hanya berlaku untuk reservasi baru.</p>
+            @can('manage-staff')<p><a href="{{ route('admin.facilities.index') }}">Kelola master fasilitas</a></p>@endcan
+            <input type="hidden" name="benefits_present" value="1">
+            @php
+                $assignedFacilities = $service->exists ? $service->facilities()->get() : collect();
+                $selectedFacilities = old('benefits_present') ? (array)old('facility_ids',[]) : $assignedFacilities->pluck('id')->all();
+            @endphp
+            <fieldset><legend>Fasilitas fisik dan pelayanan</legend>
+            @forelse(\App\Models\Facility::where('is_active',true)->orWhereIn('id',$selectedFacilities)->orderBy('name')->get() as $facility)
+            <div class="v17-facility-option"><label class="service-check"><input type="checkbox" name="facility_ids[]" value="{{ $facility->id }}" @checked(in_array($facility->id,$selectedFacilities))> {{ $facility->name }} @unless($facility->is_active)(nonaktif)@endunless</label><label class="v17-order">Urutan<input type="number" min="0" max="9999" name="facility_order[{{ $facility->id }}]" value="{{ old('facility_order.'.$facility->id,$assignedFacilities->firstWhere('id',$facility->id)?->pivot->sort_order??0) }}"></label></div>
+            @empty<p>Belum ada master fasilitas. Tambahkan melalui menu Fasilitas.</p>@endforelse
+            @error('facility_ids')<p class="flash flash-error">{{ $message }}</p>@enderror
+            </fieldset>
+            @php
+                $selectedCapabilities = old('benefits_present') ? (array)old('capabilities',[]) : array_keys(array_filter(\App\Services\PackageBenefits::capabilities($service)));
+            @endphp
+            <fieldset><legend>Fitur digital penitipan</legend><p>Hanya berlaku untuk Pet Hotel dan Day Care; tidak mengubah fitur grooming.</p>
+            @foreach(\App\Services\PackageBenefits::LABELS as $key=>$label)<label class="service-check"><input type="checkbox" name="capabilities[]" value="{{ $key }}" @checked(in_array($key,$selectedCapabilities,true))> {{ $label }}</label>@endforeach
+            <small>Catatan keselamatan dan peringatan mendesak tetap tersedia untuk semua paket. Fitur monitoring berlaku selama penitipan aktif.</small></fieldset>
+            </section>
             <div class="service-actions">
                 <button class="service-button" type="submit">{{ $editing ? 'Simpan perubahan' : 'Simpan layanan' }}</button>
                 <a class="service-button secondary" href="{{ route('admin.services.index') }}">Batal</a>
             </div>
         </form>
+        @if($editing)<form method="post" action="{{ route('admin.services.duplicate',$service) }}" class="v17-copy-form">@csrf<button type="submit" class="button button-quiet">Duplikat sebagai paket nonaktif</button></form>@endif
     </section>
 </div>
 

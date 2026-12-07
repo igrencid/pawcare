@@ -305,6 +305,7 @@ class BookingController extends Controller
             DB::transaction(function () use ($booking, $request, $data, $path, $disk, $bytes) {
                 $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->service->type === 'pet_hotel' && $locked->status === 'checked_in', 422, 'Monitoring hanya tersedia selama penitipan aktif.');
+                if (isset($data['photo']) && $data['severity']==='normal' && !$locked->hasPackageCapability('monitoring_photo')) throw ValidationException::withMessages(['photo'=>'Foto rutin tidak termasuk paket ini. Dokumentasi keselamatan tetap diperbolehkan.']);
                 $update = $locked->monitoringUpdates()->create(array_merge(collect($data)->except('photo')->all(), [
                     'user_id'=>$request->user()->id, 'photo_path'=>$path, 'photo_disk'=>$path ? $disk : null, 'recorded_at'=>now(),
                 ]));
@@ -317,8 +318,9 @@ class BookingController extends Controller
                         'message'=>$event === 'monitoring' ? 'Petugas telah mencatat observasi rutin. Buka detail booking untuk melihat perkembangan hewan.' : 'Petugas mencatat kondisi yang membutuhkan perhatian. Buka detail booking untuk melihat pengamatan dan tindakan petugas.',
                         'event'=>$event, 'severity'=>$update->severity,
                     ];
+                    if ($event==='health' && $locked->hasPackageCapability('premium_health')) $payload['title']='Health Alert premium: '.$update->severity_label;
                     $locked->customer->notify(new \App\Notifications\HealthObservation($payload));
-                    app(\App\Services\NotificationOutbox::class)->enqueue($locked,$event,$payload);
+                    if ($event!=='monitoring' || $locked->hasPackageCapability('routine_email')) app(\App\Services\NotificationOutbox::class)->enqueue($locked,$event,$payload);
                 }
             });
         } catch (\Throwable $e) {

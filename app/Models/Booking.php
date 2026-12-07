@@ -9,6 +9,7 @@ class Booking extends Model
     use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $fillable = [
+        'package_snapshot',
         'user_id',
         'pet_id',
         'service_id',
@@ -34,6 +35,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
+            'package_snapshot' => 'array',
             'check_in' => 'date',
             'check_out' => 'date',
             'scheduled_at' => 'datetime',
@@ -53,6 +55,11 @@ class Booking extends Model
             if($b->wasChanged('payment_status')) \App\Services\BookingAudit::record($b,'Pembayaran: '.$b->payment_status);
             if($b->wasChanged('ready_for_pickup_at') && $b->ready_for_pickup_at) \App\Services\BookingAudit::record($b,'Siap dijemput');
         });
+    }
+    public function hasPackageCapability(string $key): bool
+    {
+        // Never revoke benefits from legacy bookings without a historical snapshot.
+        return (bool) ($this->package_snapshot['capabilities'][$key] ?? \App\Services\PackageBenefits::defaults()[$key] ?? false);
     }
     public function canReschedule(): bool
     {

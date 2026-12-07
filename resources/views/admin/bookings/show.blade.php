@@ -3,6 +3,11 @@
 @section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
+@if($booking->package_snapshot)
+<section class="panel"><h2>Manfaat paket saat reservasi</h2><p>{{ $booking->package_snapshot['name'] }} · Tarif dasar Rp {{ number_format((float)$booking->package_snapshot['unit_price'],0,',','.') }}</p>
+@include('partials.v17-benefits',['facilities'=>$booking->package_snapshot['facilities'],'capabilities'=>$booking->package_snapshot['capabilities']])</section>
+@endif
+@include('partials.v17-health-summary')
 @include('admin.bookings.action-styles')
 @php
     $statusStyles = [
@@ -151,7 +156,7 @@
                             <textarea id="activity" name="activity" rows="3" maxlength="2000">{{ old('activity') }}</textarea>
                             <div class="admin-booking-monitor-row">
                                 <div><label for="meal-time">Waktu makan</label><input id="meal-time" type="time" name="meal_time" value="{{ old('meal_time') }}"></div>
-                                <div><label for="monitor-photo">Dokumentasi foto <span>(opsional)</span></label><div class="v8-photo-upload"><label for="monitor-photo" class="v10-upload-button"><x-v7-icon name="photo"/>Pilih foto</label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="monitor-photo-help monitor-photo-name"><span id="monitor-photo-name" class="v10-upload-name" aria-live="polite">Belum ada foto dipilih</span><small id="monitor-photo-help">JPG, PNG, WebP · Maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB</small><img id="monitor-preview" alt="Pratinjau foto monitoring" hidden></div></div>
+                                <div><label for="monitor-photo">Dokumentasi foto <span>(opsional)</span> @unless($booking->hasPackageCapability('monitoring_photo'))<small>Hanya untuk catatan keselamatan pada paket ini.</small>@endunless</label><div class="v8-photo-upload"><label for="monitor-photo" class="v10-upload-button"><x-v7-icon name="photo"/>Pilih foto</label><input id="monitor-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="monitor-photo-help monitor-photo-name"><span id="monitor-photo-name" class="v10-upload-name" aria-live="polite">Belum ada foto dipilih</span><small id="monitor-photo-help">JPG, PNG, WebP · Maks. {{ config('filesystems.monitoring_disk') === 'database' ? '2' : '5' }} MB</small><img id="monitor-preview" alt="Pratinjau foto monitoring" hidden></div></div>
                             </div>
                             </div>
                             <div class="v8-delivery-note v10-delivery-note"><x-v7-icon name="bell"/><div><strong>Notifikasi otomatis</strong><p>Pembaruan dikirim ke email terdaftar dan pusat notifikasi pelanggan.</p></div></div>

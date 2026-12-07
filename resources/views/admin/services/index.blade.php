@@ -39,6 +39,7 @@
         <a class="services-button" href="{{ route('admin.services.create') }}">＋ Tambah paket</a>
     </header>
 
+    @can('manage-staff')<p><a class="button button-quiet" href="{{ route('admin.facilities.index') }}">Master fasilitas</a></p>@endcan
     <form method="get" class="panel v7-filter" aria-label="Filter layanan">
         <label>Cari paket<input type="search" name="q" maxlength="120" value="{{ request('q') }}" placeholder="Nama paket"></label>
         <label>Jenis<select name="type"><option value="">Semua jenis</option><option value="pet_hotel" @selected(request('type')==='pet_hotel')>Pet Hotel / Day Care</option><option value="grooming" @selected(request('type')==='grooming')>Grooming</option></select></label>

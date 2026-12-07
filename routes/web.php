@@ -181,6 +181,11 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('admin.dashboard'))
             ->name('home');
 
+        Route::get('/fasilitas',[\App\Http\Controllers\Admin\FacilityController::class,'index'])->middleware('can:manage-staff')->name('facilities.index');
+        Route::post('/fasilitas',[\App\Http\Controllers\Admin\FacilityController::class,'store'])->middleware('can:manage-staff')->name('facilities.store');
+        Route::patch('/fasilitas/{facility}',[\App\Http\Controllers\Admin\FacilityController::class,'update'])->middleware('can:manage-staff')->name('facilities.update');
+        Route::get('/kalender',[\App\Http\Controllers\Admin\OperationsController::class,'calendar'])->name('operations.calendar');
+        Route::get('/audit-bisnis',[\App\Http\Controllers\Admin\OperationsController::class,'audit'])->middleware('can:manage-staff')->name('operations.audit');
         Route::get('/laporan', [\App\Http\Controllers\Admin\ReportController::class,'index'])->name('reports');
         Route::get('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'index'])->middleware('can:manage-staff')->name('business.index');
         Route::patch('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'update'])->middleware('can:manage-staff')->name('business.update');
@@ -232,6 +237,8 @@ Route::prefix('admin')
             ->except(['show'])
             ->parameters(['layanan' => 'service'])
             ->names('services');
+
+        Route::post('/layanan/{service}/duplikat',[ServiceController::class,'duplicate'])->middleware('throttle:10,1')->name('services.duplicate');
 
         Route::patch('/layanan/{service}/deactivate', [
             ServiceController::class,

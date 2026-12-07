@@ -16,7 +16,7 @@ class BusinessSettings {
  }
  public function apply(bool $fresh=false): void {
   $v=$this->values($fresh);
-  foreach(['opening','closing','working_days','closed_dates'] as $key) if(isset($v[$key])) config(['booking.'.$key=>$v[$key]]);
-  foreach(['contact_phone','address'] as $key) if(isset($v[$key])&&$v[$key]!=='') config(['pawcare_business.'.$key=>$v[$key]]);
+  foreach(['opening','closing','working_days','closed_dates','hotel_capacity','groomers'] as $key) if(isset($v[$key])) config(['booking.'.$key=>$v[$key]]);
+  foreach(['contact_phone','address','contact_email'] as $key) if(array_key_exists($key,$v)) config(['pawcare_business.'.$key=>$v[$key]??'']);
  }
 }

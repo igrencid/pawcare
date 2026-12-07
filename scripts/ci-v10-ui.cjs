@@ -7,7 +7,7 @@ const output='artifacts/browser';
 const booking=fs.readFileSync('/tmp/pawcare-ci-booking-id','utf8').trim();
 const ids=JSON.parse(fs.readFileSync('/tmp/pawcare-ci-ui-ids.json','utf8'));
 const publicPages=['/','/layanan','/masuk','/daftar','/lupa-kata-sandi','/atur-kata-sandi/qa-token','/admin/masuk','/informasi/faq','/informasi/kontak','/informasi/privasi','/informasi/ketentuan'];
-const adminPages=['/admin/dashboard','/admin/booking',`/admin/booking/${booking}`,'/admin/booking/arsip','/admin/pembayaran','/admin/health-alert','/admin/layanan','/admin/layanan/create',`/admin/layanan/${ids.service}/edit`,'/admin/pelanggan',`/admin/pelanggan/${ids.customer}`,'/admin/pengiriman-email','/admin/pengelola','/admin/laporan','/admin/pengaturan-bisnis'];
+const adminPages=['/admin/dashboard','/admin/booking',`/admin/booking/${booking}`,'/admin/booking/arsip','/admin/pembayaran','/admin/health-alert','/admin/layanan','/admin/layanan/create',`/admin/layanan/${ids.service}/edit`,'/admin/pelanggan',`/admin/pelanggan/${ids.customer}`,'/admin/pengiriman-email','/admin/pengelola','/admin/laporan','/admin/pengaturan-bisnis','/admin/fasilitas','/admin/kalender','/admin/audit-bisnis'];
 const customerPages=['/','/pelanggan/dashboard','/pelanggan/hewan','/pelanggan/hewan/create',`/pelanggan/hewan/${ids.pet}/edit`,'/pelanggan/booking','/pelanggan/booking/buat',`/pelanggan/booking/${booking}`,`/pelanggan/booking/${booking}/pembayaran`,'/pelanggan/notifikasi','/pelanggan/pengingat','/pelanggan/riwayat-layanan'];
 const findings=[];
 async function visit(page,url,engine,width,role,axe){

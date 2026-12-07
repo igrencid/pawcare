@@ -20,7 +20,7 @@ class HomeController extends Controller
     public function services(\Illuminate\Http\Request $request) {
         $type = $request->query('type');
         abort_if($type !== null && !in_array($type, ['pet_hotel', 'grooming', 'day_care', 'overnight'], true), 404);
-        $services=Service::where('is_active', true)->when(in_array($type,['pet_hotel','overnight','day_care'],true), fn($q) => $q->where('type','pet_hotel'))->when($type === 'grooming', fn($q) => $q->where('type','grooming'))->orderBy('type')->orderBy('price')->orderBy('id')->get();
+        $services=Service::with(['facilities'=>fn($q)=>$q->where('facilities.is_active',true)])->where('is_active', true)->when(in_array($type,['pet_hotel','overnight','day_care'],true), fn($q) => $q->where('type','pet_hotel'))->when($type === 'grooming', fn($q) => $q->where('type','grooming'))->orderBy('type')->orderBy('price')->orderBy('id')->get();
         if ($type === 'day_care') $services = $services->filter(fn(Service $s) => $s->isDayCare())->values();
         // Preserve the legacy pet_hotel filter (all boarding, including Day Care).
         if ($type === 'overnight') $services = $services->reject(fn(Service $s) => $s->isDayCare())->values();

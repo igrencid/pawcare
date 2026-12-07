@@ -31,17 +31,24 @@ class Service extends Model
         'default_reminder_interval_days',
         'is_active',
         'image_path',
+        'package_capabilities',
     ];
 
     protected function casts(): array
     {
         return [
+            'package_capabilities' => 'array',
             'price' => 'decimal:2',
             'capacity' => 'integer',
             'duration_minutes' => 'integer',
             'default_reminder_interval_days' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function facilities()
+    {
+        return $this->belongsToMany(Facility::class)->withPivot('sort_order')->orderByPivot('sort_order')->orderBy('facilities.id');
     }
 
     public function bookings()

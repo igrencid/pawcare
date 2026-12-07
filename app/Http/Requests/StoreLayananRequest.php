@@ -53,6 +53,13 @@ class StoreLayananRequest extends FormRequest
         if ($id) $uniqueName->ignore($id);
 
         $rules = [
+            'benefits_present' => ['sometimes','in:1'],
+            'facility_ids' => ['nullable','array','max:100'],
+            'facility_ids.*' => ['integer','distinct','exists:facilities,id'],
+            'facility_order' => ['nullable','array','max:1000'],
+            'facility_order.*' => ['nullable','integer','min:0','max:9999'],
+            'capabilities' => ['nullable','array','max:3'],
+            'capabilities.*' => [Rule::in(array_keys(\App\Services\PackageBenefits::LABELS)),'distinct'],
             'jenis' => ['required', Rule::in(['pet_hotel', 'grooming'])],
             'nama' => ['required', 'string', 'min:3', 'max:100', $uniqueName],
             'tarif' => ['required', 'integer', 'min:1000', 'max:100000000'],

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Dashboard operasional')
 @section('content')
-<section class="welcome-row"><div><span class="eyebrow">Operasional PawCare</span><h1>Ringkasan pekerjaan</h1><p>{{ now()->translatedFormat('l, d F Y') }} · Kelola kedatangan, perawatan, dan penjemputan.</p></div><a class="button" href="{{ route('admin.bookings.index') }}">Kelola reservasi</a></section>
+<section class="welcome-row"><div><span class="eyebrow">Operasional PawCare</span><h1>Ringkasan pekerjaan</h1><p>{{ now()->translatedFormat('l, d F Y') }} · Kelola kedatangan, perawatan, dan penjemputan.</p></div><div class="hero-actions"><a class="button" href="{{ route('admin.bookings.index') }}">Kelola reservasi</a><a class="button button-quiet" href="{{ route('admin.operations.calendar') }}">Agenda</a></div></section>
 <section class="panel v7-next v7-alert-summary {{ $openAlerts ? '' : 'v10-alert-clear' }}"><div><h2>Kondisi hewan</h2><p>{{ $openAlerts }} laporan membutuhkan tindak lanjut petugas.</p></div><a class="button" href="{{ route('admin.health.index') }}">Tinjau laporan</a></section>
 <h2 class="v10-section-title">Prioritas hari ini</h2><section class="v7-action-grid" aria-label="Prioritas operasional">
 <a class="panel v7-action" href="{{ route('admin.bookings.index') }}"><span class="eyebrow">Penjemputan</span><strong>{{ $pickupCount }} siap dijemput</strong><span>Periksa serah terima dan pelunasan.</span></a>

@@ -37,7 +37,7 @@ class BookingController extends Controller
         }
         $request->session()->put('booking_return', route('customer.bookings.create', ['service' => $request->query('service')]));
         return view('customer.bookings.create', [
-            'services' => Service::where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
+            'services' => Service::with(['facilities'=>fn($q)=>$q->where('facilities.is_active',true)])->where('is_active', true)->whereIn('type', ['pet_hotel', 'grooming'])
                 ->orderBy('type')
                 ->get(),
 
@@ -123,6 +123,7 @@ class BookingController extends Controller
             $payAtStore = $base['payment_method'] === 'pay_at_store';
 
             $booking = Booking::create([
+                'package_snapshot' => \App\Services\PackageBenefits::snapshot($lockedService),
                 'user_id' => $pet->user_id,
                 'pet_id' => $pet->id,
                 'service_id' => $lockedService->id,
