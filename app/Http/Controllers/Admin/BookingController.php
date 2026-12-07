@@ -110,7 +110,7 @@ class BookingController extends Controller
             'grooming_notes' => ['nullable', 'string', 'max:2000'],
             'interval_days' => ['nullable', 'integer', 'between:1,365'],
             'cancel_reason'=>['nullable','string','max:500'],
-            'handover_confirmed'=>['nullable','accepted'],
+            'handover_confirmed'=>['sometimes','accepted'],
         ]);
 
         DB::transaction(function () use ($booking, $data) {

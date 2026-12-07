@@ -33,6 +33,18 @@ class V19FoundationTest extends TestCase {
   $this->assertSame('paid',$b->fresh()->payment_status);
   $this->assertSame('confirmed',$b->fresh()->status);
  }
+ public function test_v19_completion_requires_pickup_and_handover_confirmation(): void {
+  [$owner,$pet,$service]=$this->fixture();
+  $admin=User::create(['name'=>'QA Admin','email'=>'v19-admin@example.test','password'=>'QA-password-123','role'=>'admin']);
+  $b=Booking::create(['user_id'=>$owner->id,'pet_id'=>$pet->id,'service_id'=>$service->id,'total_price'=>100000,'status'=>'checked_in','payment_status'=>'paid','payment_method'=>'pay_at_store','package_snapshot'=>['eligibility'=>['species'=>'Kucing']]]);
+  $route=route('admin.bookings.update',$b);
+  $this->actingAs($admin)->patch($route,['status'=>'completed','handover_confirmed'=>1])->assertStatus(422);
+  $b->update(['ready_for_pickup_at'=>now()]);
+  $this->patch($route,['status'=>'completed'])->assertSessionHasErrors('handover_confirmed');
+  $this->assertSame('checked_in',$b->fresh()->status);
+  $this->patch($route,['status'=>'completed','handover_confirmed'=>1])->assertRedirect()->assertSessionHasNoErrors();
+  $this->assertSame('completed',$b->fresh()->status);
+ }
  public function test_expired_unclaimed_order_releases_hold(): void {
   [$owner,$pet,$service]=$this->fixture();
   $b=Booking::create(['user_id'=>$owner->id,'pet_id'=>$pet->id,'service_id'=>$service->id,'total_price'=>100000,'status'=>'pending','payment_status'=>'pending','payment_method'=>'midtrans','check_in'=>today()->addDay(),'check_out'=>today()->addDays(2)]);
