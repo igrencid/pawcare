@@ -48,7 +48,7 @@ class StoreLayananRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return $this->user()?->can('manage-staff') ?? false;
     }
 
     public function rules(): array
@@ -66,7 +66,7 @@ class StoreLayananRequest extends FormRequest
             'facility_ids.*' => ['integer','distinct','exists:facilities,id'],
             'facility_order' => ['nullable','array','max:1000'],
             'facility_order.*' => ['nullable','integer','min:0','max:9999'],
-            'capabilities' => ['nullable','array','max:3'],
+            'capabilities' => ['nullable','array','max:20'],
             'capabilities.*' => [Rule::in(array_keys(\App\Services\PackageBenefits::LABELS)),'distinct'],
             'service_mode' => ['nullable', Rule::in(['overnight','day_care','grooming'])],
             'jenis' => ['required', Rule::in(['pet_hotel', 'grooming'])],

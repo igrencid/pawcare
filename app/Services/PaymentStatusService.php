@@ -25,7 +25,7 @@ class PaymentStatusService {
  public function reconcile(Booking $booking,string $source,?int $actor=null): Booking {
   $d=$this->verifiedStatus($booking);
   $order=$booking->payment_order_id; $status=$d['transaction_status']; $fraud=$d['fraud_status']??null;
-  return DB::transaction(function()use($booking,$order,$status,$fraud,$source,$actor){
+  return DB::transaction(function()use($booking,$order,$status,$fraud,$source,$actor,$d){
    $b=Booking::withTrashed()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
    if ($b->payment_order_id!==$order || $b->payment_method!=='midtrans' || $b->total_price!==$booking->total_price) throw new \RuntimeException('Booking changed');
    $before=$b->payment_status;$oldProvider=$b->provider_status;
@@ -38,6 +38,7 @@ class PaymentStatusService {
     elseif ($before!=='paid' && (in_array($status,['deny','cancel','expire','failure'],true)||($status==='capture'&&$fraud==='deny'))) $next=$status==='expire'?'expired':'failed';
     elseif (!in_array($before,['paid','failed','expired'],true)&&$status==='pending') $next='pending';
    }
+   if (in_array($status,['refund','partial_refund'],true) && DB::table('refund_requests')->where('booking_id',$b->id)->where('status','processing')->whereIn('execution_method',['midtrans','midtrans_dashboard'])->exists()) $next=$before;
    $changes=['payment_status'=>$next,'provider_status'=>$status,'payment_checked_at'=>now()];
    if ($next==='paid') {
     $changes['paid_at']=$b->paid_at??now();
@@ -57,6 +58,7 @@ class PaymentStatusService {
     }
    }
    if ($before!==$next||$oldProvider!==$status||$source==='admin') DB::table('payment_events')->insert(['booking_id'=>$b->id,'source'=>$source,'actor_id'=>$actor,'provider_status'=>$status,'previous_status'=>$before,'result_status'=>$next,'created_at'=>now(),'updated_at'=>now()]);
+   if (in_array($status,['refund','partial_refund','settlement'],true)) app(RefundManager::class)->observeProvider($b,$d);
    return $b;
   },3);
  }

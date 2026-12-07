@@ -24,7 +24,7 @@
     });
     const selected = rows.filter(row => {
       const checkbox = row.querySelector('input[type=checkbox]');
-      const incompatible = !!row.dataset.feature && (grooming !== (row.dataset.feature === 'grooming_reminder'));
+      const incompatible = !!row.dataset.feature && (grooming !== row.dataset.feature.startsWith('grooming_'));
       checkbox.disabled = incompatible;
       const checked = checkbox.checked && !incompatible;
       row.querySelector('input[type=number]').disabled = !checked;
@@ -47,7 +47,7 @@
     byId('v18-preview-price').textContent = Number.isFinite(price) ? `Rp ${new Intl.NumberFormat('id-ID').format(price)}` : 'Tarif belum valid';
     byId('v18-preview-unit').textContent = grooming ? ' per layanan' : dayCare ? ' per sesi' : type.value ? ' per malam' : '';
     const capabilities = selected.filter(row => row.dataset.feature).length;
-    byId('v18-preview-benefits').textContent = `${selected.length} fasilitas · ${capabilities} fitur digital`;
+    byId('v18-preview-benefits').textContent = `${selected.length} manfaat · ${capabilities} fitur terintegrasi`;
     const selectedArt = form.querySelector('input[name=gambar]:checked');
     if (selectedArt) image.src = selectedArt.closest('label').querySelector('img').src;
   };

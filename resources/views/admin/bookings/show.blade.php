@@ -90,6 +90,7 @@
                 </section>
             @endif
 
+            @include('admin.bookings.tasks')
             <section class="admin-booking-card">
                 <h2>Pembayaran</h2><p>Metode: {{ $booking->payment_method === 'pay_at_store' ? 'Bayar di toko' : ($booking->payment_method === 'midtrans' ? 'Midtrans' : 'Belum tercatat') }} · Status: {{ $booking->payment_status }}</p>
                 @if($booking->payment_method === 'midtrans')<p><a href="{{ route('admin.payments.index') }}">Periksa transaksi Midtrans</a></p>@if($booking->payment_review_required)<p role="alert">Pembayaran memerlukan pemeriksaan petugas.</p>@endif @endif
@@ -98,6 +99,17 @@
                 @endif
                 @if(in_array($booking->status,['checked_in','in_progress'],true) && $booking->payment_status !== 'paid')<p>Selesaikan pembayaran sebelum menutup layanan. Jika transaksi bermasalah, periksa dengan pengelola.</p>@endif
             </section>
+            @can('manage-refunds')
+                @php($refundRequest=\Illuminate\Support\Facades\DB::table('refund_requests')->where('booking_id',$booking->id)->first())
+                @if($refundRequest || ($booking->payment_status==='paid' && in_array($booking->status,['confirmed','cancelled','rejected'],true)))
+                <section class="admin-booking-card"><h2>Pengembalian dana</h2>
+                    @if($refundRequest)<a class="button button-quiet" href="{{ route('admin.refunds.show',$refundRequest->id) }}">Lihat pengajuan RF-{{ $refundRequest->id }}</a>
+                    @else<form method="post" action="{{ route('admin.refunds.submit',$booking) }}">@csrf<label for="admin-refund-reason">Alasan pengajuan atas nama pelanggan</label><textarea id="admin-refund-reason" name="reason" minlength="10" maxlength="1000" required></textarea><button class="button button-quiet">Catat pengajuan refund</button></form>@endif
+                </section>
+                @endif
+            @endcan
+            @php($plannedStart=$booking->scheduled_at??($booking->check_in?\Illuminate\Support\Carbon::parse($booking->check_in->toDateString().' '.config('booking.check_in_time')):null))
+            @if($booking->status==='confirmed' && $plannedStart && $plannedStart->lte(now()))<section class="admin-booking-card"><h2>Reservasi tidak hadir</h2><p>Catat setelah memastikan pelanggan tidak datang. Tidak ada biaya atau refund otomatis.</p><form method="post" action="{{ route('admin.bookings.update',$booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><input type="hidden" name="no_show" value="1"><label for="no-show-note">Alasan</label><input id="no-show-note" name="cancel_reason" required minlength="5" maxlength="500"><button class="button button-quiet" onclick="return confirm('Tandai tidak hadir dan batalkan reservasi?')">Tandai tidak hadir</button></form></section>@endif
             @if($availableActions)
                 <section class="admin-booking-card">
                     <h2>Kelola status</h2>

@@ -5,8 +5,10 @@
         'monitoring_photo' => ['photo', 'Foto perkembangan rutin', 'Dokumentasi perkembangan hewan selama penitipan.'],
         'routine_email' => ['bell', 'Email pembaruan monitoring rutin', 'Pembaruan monitoring melalui email.'],
         'grooming_reminder' => ['bell', 'Pengingat grooming otomatis', 'Pengingat perawatan setelah grooming selesai.'],
-        'premium_health' => ['eye', 'Health Alert premium', 'Ringkasan observasi, bukan diagnosis medis.'],
+        'premium_health' => ['eye', 'Health Alert premium', 'Ringkasan observasi dan tren kondisi, bukan diagnosis medis.'],
+        'grooming_estimate' => ['clock', 'Estimasi waktu grooming', 'Perkiraan waktu penyelesaian.'],
     ];
+    $operational = array_filter(\App\Services\PackageBenefits::LABELS, fn($label,$key)=>in_array($key,\App\Services\PackageBenefits::TASK_FEATURES,true)&&!empty($capabilities[$key]), ARRAY_FILTER_USE_BOTH);
     $enabledDigital = array_filter($digital, fn ($item, $key) => !empty($capabilities[$key]), ARRAY_FILTER_USE_BOTH);
 @endphp
 <header class="v184-benefits-header">
@@ -33,6 +35,9 @@
         @endforeach
     </ul>
 @endif
+@if(count($operational))
+    <h3 class="v184-benefits-label">Pelayanan terjadwal</h3><ul class="v184-benefits-grid">@foreach($operational as $label)<li class="v184-benefit-item"><span class="v184-benefit-icon"><x-v7-icon name="layers"/></span><div class="v184-benefit-copy"><strong>{{ $label }}</strong><p>Dicatat pada checklist petugas.</p></div></li>@endforeach</ul>
+@endif
 @if(count($enabledDigital))
     <h3 class="v184-benefits-label">Fitur digital</h3>
     <ul class="v184-digital-list" role="list">
@@ -45,7 +50,7 @@
         @endforeach
     </ul>
 @endif
-@if(!count($facilities) && !count($enabledDigital))
+@if(!count($facilities) && !count($enabledDigital) && !count($operational))
     <p class="v184-benefits-empty">Tidak ada manfaat tambahan yang tercatat pada reservasi ini.</p>
 @endif
 <p class="v184-benefits-note">Manfaat paket mengikuti data yang tercatat saat reservasi dibuat.</p>

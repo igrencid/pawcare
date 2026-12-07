@@ -46,15 +46,17 @@ jobs:
           v17migration=database/migrations/2026_12_10_000001_create_v17_facilities.php
           v19foundation=database/migrations/2026_12_11_000001_v19_foundation.php
           v19eligibility=database/migrations/2026_12_11_000002_v19_pet_eligibility.php
+          v19refund=database/migrations/2026_12_12_000001_v19_refund_execution.php
+          v19tasks=database/migrations/2026_12_12_000002_v19_operational_tasks.php
           held=$(mktemp -d)
           restore_migrations() {
-            for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility"; do
+            for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility" "$v19refund" "$v19tasks"; do
               if [ -f "$held/$(basename "$file")" ]; then mv "$held/$(basename "$file")" "$file"; fi
             done
             rmdir "$held"
           }
           trap restore_migrations EXIT
-          for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility"; do
+          for file in "$migration" "$v17migration" "$v19foundation" "$v19eligibility" "$v19refund" "$v19tasks"; do
             mv "$file" "$held/"
           done
           php artisan migrate --force
@@ -68,6 +70,8 @@ jobs:
           php scripts/ci-v17-upgrade-check.php
           mv "$held/$(basename "$v19foundation")" "$v19foundation"
           mv "$held/$(basename "$v19eligibility")" "$v19eligibility"
+          mv "$held/$(basename "$v19refund")" "$v19refund"
+          mv "$held/$(basename "$v19tasks")" "$v19tasks"
           php artisan migrate --force
           php artisan migrate:status
           php scripts/ci-v17-upgrade-check.php --after-v19

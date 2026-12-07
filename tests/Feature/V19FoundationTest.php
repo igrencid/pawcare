@@ -8,7 +8,7 @@ use Tests\TestCase;
 class V19FoundationTest extends TestCase {
  use RefreshDatabase;
  private function fixture(): array {
-  $owner=User::create(['name'=>'QA Owner','email'=>'v19-owner@example.test','password'=>'QA-password-123','role'=>'customer']);
+  $owner=User::create(['name'=>'QA Owner','email'=>'v19-owner@example.test','password'=>'QA-password-123','role'=>'customer','email_verified_at'=>now()]);
   $pet=Pet::create(['user_id'=>$owner->id,'name'=>'QA Cat','species'=>'Kucing','cat_class'=>'ras','coat_type'=>'short']);
   $service=Service::create(['name'=>'QA Hotel','type'=>'pet_hotel','service_mode'=>'overnight','price'=>100000,'capacity'=>3,'is_active'=>true]);
   return [$owner,$pet,$service];

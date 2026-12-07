@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['account','holder','bank']);
         $exceptions->respond(fn (\Symfony\Component\HttpFoundation\Response $response) =>
             \App\Http\Middleware\PrivateWebResponse::protect($response));
     })

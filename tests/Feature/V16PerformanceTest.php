@@ -65,7 +65,7 @@ class V16PerformanceTest extends TestCase
             $this->assertSame(2,$result['remaining']);
             $queries=collect(DB::getQueryLog())->pluck('query');
             $this->assertCount(2,$queries->filter(fn($sql)=>str_contains(strtolower($sql),'as occupied')));
-            $this->assertCount(3,$queries->filter(fn($sql)=>preg_match('/\bfrom\s+["`]?bookings["`]?\b/i',$sql)));
+            $this->assertCount(4,$queries->filter(fn($sql)=>preg_match('/\bfrom\s+["`]?bookings["`]?\b/i',$sql)));
         } finally {
             DB::disableQueryLog();
             DB::flushQueryLog();

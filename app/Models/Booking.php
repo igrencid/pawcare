@@ -9,7 +9,7 @@ class Booking extends Model
     use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $fillable = [
-        'package_snapshot',
+        'package_snapshot','service_started_at','no_show_at',
         'payment_consented_at','payment_consent_version',
         'user_id',
         'pet_id',
@@ -36,7 +36,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
-            'package_snapshot' => 'array',
+            'package_snapshot' => 'array','service_started_at'=>'datetime','no_show_at'=>'datetime',
             'check_in' => 'date',
             'check_out' => 'date',
             'scheduled_at' => 'datetime',

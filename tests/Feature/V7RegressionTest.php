@@ -8,7 +8,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 class V7RegressionTest extends TestCase {
     use RefreshDatabase;
     private function user(string $role='customer', ?string $phone=null): User {
-        return User::create(['name'=>'QA','email'=>$role.'@example.test','password'=>'QA-password-123','role'=>$role,'phone'=>$phone]);
+        return User::create(['name'=>'QA','email'=>$role.'@example.test','password'=>'QA-password-123','role'=>$role,'email_verified_at'=>now(),'phone'=>$phone]);
     }
     public function test_catalog_daycare_units_and_invalid_filter(): void {
         Service::create(['name'=>'Day Care','type'=>'pet_hotel','price'=>60000,'capacity'=>1,'is_active'=>true]);

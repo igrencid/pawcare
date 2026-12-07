@@ -5,7 +5,7 @@
 @section('content')
 @include('customer.bookings.refund-intake')
 
-@if($booking->estimated_finish_at && !in_array($booking->status,['cancelled','rejected','completed']))
+@if($booking->estimated_finish_at && ($booking->service->type!=='grooming' || $booking->hasPackageCapability('grooming_estimate')) && !in_array($booking->status,['cancelled','rejected','completed']))
 <div class="flash">Estimasi selesai: {{ $booking->estimated_finish_at->format('d/m/Y H:i') }} WIB. Waktu aktual dapat berubah.</div>
 @endif
 

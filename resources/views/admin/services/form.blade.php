@@ -131,7 +131,7 @@
                     $selectedFacilities = array_map('strval', array_filter($selectedFacilities, 'is_scalar'));
                 @endphp
                 <fieldset class="v18-fieldset">
-                    <legend>Fasilitas fisik dan pelayanan</legend>
+                    <legend>Fasilitas, pelayanan dan fitur paket</legend>
                     <div class="v18-tools">
                         <span class="muted" data-facility-count aria-live="polite">{{ count($selectedFacilities) }} dipilih</span>
                         @can('manage-staff')
@@ -150,7 +150,7 @@
                                     <label class="v18-choice">
                                         <input type="checkbox" name="facility_ids[]" value="{{ $facility->id }}" @checked($checked)>
                                         <span class="v18-choice-icon"><x-v7-icon :name="$facility->icon"/></span>
-                                        <span><strong>{{ $facility->name }}</strong><small>{{ $facility->feature_key ? 'Terintegrasi dengan sistem' : ($facility->kind === 'physical' ? 'Fasilitas fisik' : 'Pelayanan') }} @unless($facility->is_active) · Nonaktif @endunless</small>
+                                        <span><strong>{{ $facility->name }}</strong><small>{{ $facility->feature_key ? (in_array($facility->feature_key,\App\Services\PackageBenefits::TASK_FEATURES,true) ? 'Checklist operasional' : 'Fitur digital terintegrasi') : ($facility->kind === 'physical' ? 'Fasilitas fisik' : 'Pelayanan') }} @unless($facility->is_active) · Nonaktif @endunless</small>
                                         @if($facility->description)
                                             <small>{{ $facility->description }}</small>
                                         @endif</span>

@@ -40,8 +40,45 @@ class BookingAvailability
                     $from = Carbon::parse($booking->check_in->toDateString().' '.config('booking.check_in_time'));
                     $until = Carbon::parse($booking->check_out->toDateString().' '.config('booking.check_out_time'));
                 } else return true; // Invalid legacy active reservation: fail closed.
+                if($booking->service_started_at&&$booking->service_started_at->lt($from))$from=$booking->service_started_at;
+                if(in_array($booking->status,['checked_in','in_progress'],true)&&$until->lte(now()))$until=$end;
                 return $from->lt($end) && $until->gt($start);
             });
+    }
+
+    /** Peak simultaneous occupancy, not the count of every booking that touches a long window. */
+    private function peak(array $intervals): int
+    {
+        $events=[];
+        foreach($intervals as [$from,$until]) {
+            if ($until<=$from) continue;
+            $events[]=[$from,1];$events[]=[$until,-1];
+        }
+        usort($events,fn($a,$b)=>($a[0]<=>$b[0])?:($a[1]<=>$b[1]));
+        $current=0;$peak=0;
+        foreach($events as [, $change]) {$current+=$change;$peak=max($peak,$current);}
+        return $peak;
+    }
+
+    private function hotelPeak(Carbon $start,Carbon $end,?Service $service=null): array
+    {
+        $rows=$this->active('pet_hotel')->where(function($q)use($start,$end){
+            $q->where('status','checked_in')
+              ->orWhere(fn($s)=>$s->whereNotNull('scheduled_at')->where('scheduled_at','<',$end)->where(fn($w)=>$w->whereNull('reserved_until')->orWhere('reserved_until','>',$start)))
+              ->orWhere(fn($s)=>$s->whereNull('scheduled_at')->where('check_in','<',$end->copy()->addDay()->startOfDay())->where('check_out','>=',$start->copy()->startOfDay()));
+        })->get(['id','service_id','status','scheduled_at','reserved_until','check_in','check_out','service_started_at']);
+        $all=[];$package=[];
+        foreach($rows as $b){
+            if ($b->scheduled_at) {$from=$b->scheduled_at;$until=$b->reserved_until;}
+            elseif($b->check_in&&$b->check_out){$from=Carbon::parse($b->check_in->toDateString().' '.config('booking.check_in_time'));$until=Carbon::parse($b->check_out->toDateString().' '.config('booking.check_out_time'));}
+            else {$from=$start;$until=$end;}
+            if($b->service_started_at&&$b->service_started_at->lt($from))$from=$b->service_started_at;
+            if(!$until||($b->status==='checked_in'&&$until->lte(now())))$until=$end;
+            $interval=[max($from->timestamp,$start->timestamp),min($until->timestamp,$end->timestamp)];
+            $all[]=$interval;
+            if($service&&$b->service_id===$service->id)$package[]=$interval;
+        }
+        return ['global'=>$this->peak($all),'package'=>$this->peak($package)];
     }
 
     public function dayCareAvailability(Service $service, Pet $pet, array $data): array
@@ -57,11 +94,9 @@ class BookingAvailability
             && in_array($start->dayOfWeekIso, config('booking.working_days')) && !in_array($date, config('booking.closed_dates'));
         if (!$valid) return ['available'=>false,'message'=>'Pilih sesi pada jam operasional, maksimal 10 jam tanpa menginap.'];
         if ($this->conflicts($pet,$start,$end)) return ['available'=>false,'message'=>'Hewan sudah memiliki reservasi yang bertabrakan.'];
-        $busy = $this->active('pet_hotel')->where('service_id',$service->id)->where(function ($q) use ($start,$end,$date) {
-            $q->where(fn($q) => $q->whereNotNull('scheduled_at')->where('scheduled_at','<',$end)->where('reserved_until','>',$start))
-              ->orWhere(fn($q) => $q->whereNull('scheduled_at')->where('check_in','<',$start->copy()->addDay()->toDateString())->where('check_out','>=',$date));
-        })->count();
-        return ['available'=>$busy < $service->capacity,'message'=>$busy < $service->capacity ? 'Sesi tersedia.' : 'Kapasitas Day Care penuh.'];
+        $peak=$this->hotelPeak($start,$end,$service);
+        $available=$peak['global']<(int)config('booking.hotel_capacity') && $peak['package']<$service->capacity;
+        return ['available'=>$available,'message'=>$available?'Sesi tersedia.':'Kapasitas penitipan bersama atau paket Day Care penuh.'];
     }
 
     public function slots(Service $service, Pet $pet, string $date): array
@@ -139,6 +174,10 @@ class BookingAvailability
             if ($service) $remaining = min($remaining, $service->capacity - (int) $counts->package_count);
             if ($remaining <= 0) return ['available'=>false,'message'=>'Kandang penuh pada '.$label.'. Silakan pilih tanggal lain.'];
         }
+        $peak=$this->hotelPeak(Carbon::parse($checkIn.' '.config('booking.check_in_time')),Carbon::parse($checkOut.' '.config('booking.check_out_time')),$service);
+        $remaining=min($remaining,(int)config('booking.hotel_capacity')-$peak['global']);
+        if($service)$remaining=min($remaining,$service->capacity-$peak['package']);
+        if($remaining<=0)return ['available'=>false,'message'=>'Kapasitas penitipan bersama Day Care penuh pada waktu yang bertumpang tindih.'];
         return ['available'=>true,'remaining'=>$remaining,'message'=>'Kandang tersedia untuk seluruh periode menginap.'];
     }
 }

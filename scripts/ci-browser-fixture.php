@@ -3,7 +3,7 @@ require __DIR__.'/../vendor/autoload.php';
 $app=require __DIR__.'/../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if(!app()->environment('testing') || config('database.connections.mysql.database')!=='pawcare_ci') throw new RuntimeException('CI fixture requires isolated MySQL pawcare_ci');
-$u=App\Models\User::create(['name'=>'QA Owner','email'=>'owner@pawcare.test','password'=>'QA-password-123','role'=>'customer']);
+$u=App\Models\User::create(['name'=>'QA Owner','email'=>'owner@pawcare.test','password'=>'QA-password-123','role'=>'customer','email_verified_at'=>now()]);
 $a=App\Models\User::create(['name'=>'QA Staff','email'=>'staff@pawcare.test','password'=>'QA-password-123','role'=>'admin']);
 $p=App\Models\Pet::create(['user_id'=>$u->id,'name'=>'Milo','species'=>'Kucing','cat_class'=>'ras','coat_type'=>'short']);
 $s=App\Models\Service::create(['name'=>'QA Pet Hotel','type'=>'pet_hotel','price'=>100000,'capacity'=>5,'is_active'=>true]);

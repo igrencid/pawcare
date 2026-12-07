@@ -111,9 +111,12 @@ class BookingController extends Controller
             'interval_days' => ['nullable', 'integer', 'between:1,365'],
             'cancel_reason'=>['nullable','string','max:500'],
             'handover_confirmed'=>['sometimes','accepted'],
+            'no_show'=>['sometimes','accepted'],
         ]);
 
         DB::transaction(function () use ($booking, $data) {
+            \App\Models\Service::orderBy('id')->lockForUpdate()->get(['id']);
+            app(\App\Services\BusinessSettings::class)->apply(true);
             $locked = Booking::whereKey($booking->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -146,6 +149,20 @@ class BookingController extends Controller
                     \App\Services\BookingAudit::record($locked,'Mulai layanan sebelum jadwal',$data['admin_note']);
                 }
             }
+            if (!empty($data['no_show'])) {
+                $start=$locked->scheduled_at??($locked->check_in?\Illuminate\Support\Carbon::parse($locked->check_in->toDateString().' '.config('booking.check_in_time')):null);
+                abort_unless($data['status']==='cancelled'&&$locked->status==='confirmed'&&$start&&$start->lte(now()),422,'No-show hanya untuk reservasi terkonfirmasi setelah jadwal mulai.');
+                if (mb_strlen(trim($data['cancel_reason']??''))<5) throw ValidationException::withMessages(['cancel_reason'=>'Isi alasan no-show.']);
+                $locked->no_show_at=now();
+                \App\Services\BookingAudit::record($locked,'Pelanggan tidak hadir',$data['cancel_reason']);
+            }
+            if (in_array($data['status'],['checked_in','in_progress'],true)) {
+                $type=$locked->service->type;
+                $active=Booking::where('id','!=',$locked->id)->whereHas('service',fn($q)=>$q->where('type',$type))->where('status',$type==='pet_hotel'?'checked_in':'in_progress');
+                $global=(int)config($type==='pet_hotel'?'booking.hotel_capacity':'booking.groomers');
+                abort_if((clone $active)->count()>=$global || (clone $active)->where('service_id',$locked->service_id)->count()>=$locked->service->capacity,422,'Kapasitas aktual sedang penuh. Selesaikan serah terima terlebih dahulu.');
+                $locked->service_started_at=$locked->service_started_at??now();
+            }
             $locked->update([
                 'status' => $data['status'],
                 'admin_note' => $data['admin_note'] ?? null,
@@ -155,12 +172,12 @@ class BookingController extends Controller
             ]);
 
             if (in_array($data['status'], ['cancelled','rejected'], true)
-                && $locked->payment_method === 'midtrans'
-                && ($locked->payment_order_id || in_array($locked->payment_status, ['paid','partially_refunded'], true))) {
+                && (in_array($locked->payment_status,['paid','partially_refunded'],true) || ($locked->payment_method==='midtrans' && $locked->payment_order_id))) {
                 $locked->update(['payment_review_required'=>true]);
             }
 
             if(in_array($data['status'],['cancelled','rejected'],true)) \App\Services\BookingAudit::record($locked,'Alasan pembatalan / penolakan',$data['cancel_reason']??'Tidak disebutkan');
+            if (in_array($data['status'],['checked_in','in_progress'],true)) app(\App\Services\BookingTasks::class)->generate($locked);
             \App\Notifications\ServiceUpdate::deliver($locked, $data['status']);
 
             if (
@@ -270,6 +287,7 @@ class BookingController extends Controller
             if ($bookings->contains(fn ($booking) => in_array($booking->status, ['checked_in','in_progress'], true) || $booking->monitoringUpdates()->openAlerts()->exists())) {
                 throw ValidationException::withMessages(['booking_ids'=>'Selesaikan serah terima dan tindak lanjut Health Alert sebelum mengarsipkan booking.']);
             }
+            if ($bookings->contains(fn($b)=>$b->payment_review_required || DB::table('refund_requests')->where('booking_id',$b->id)->whereIn('status',['requested','under_review','approved','processing'])->exists())) throw ValidationException::withMessages(['booking_ids'=>'Selesaikan review finansial sebelum mengarsipkan booking.']);
             foreach ($bookings as $booking) {
                 $history = $booking->groomingHistory()->first();
                 if ($history) GroomingReminder::where('grooming_history_id',$history->id)->whereNull('cancelled_at')->get()->each(fn ($r)=>$r->update(['cancelled_at'=>now()]));

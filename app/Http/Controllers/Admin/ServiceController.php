@@ -137,6 +137,7 @@ class ServiceController extends Controller
         $keys=\App\Models\Facility::whereIn('id',$ids)->whereNotNull('feature_key')->pluck('feature_key');
         foreach($keys as $key) if(!\App\Services\PackageBenefits::allowed($key,$service->type)) throw \Illuminate\Validation\ValidationException::withMessages(['facility_ids'=>'Fitur tidak sesuai jenis layanan.']);
         $service->facilities()->sync($pivot);
+        $service->unsetRelation('facilities');
         $service->update(['package_capabilities'=>\App\Services\PackageBenefits::capabilities($service)]);
     }
     public function destroy(Service $service)

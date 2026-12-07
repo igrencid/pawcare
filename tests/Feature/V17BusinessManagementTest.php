@@ -12,7 +12,7 @@ class V17BusinessManagementTest extends TestCase
     use RefreshDatabase;
     private function account(string $email,string $role): User
     {
-        return User::create(['name'=>'QA V17','email'=>$email,'password'=>'QA-password-123','role'=>$role,'phone'=>'081234567890']);
+        return User::create(['name'=>'QA V17','email'=>$email,'password'=>'QA-password-123','role'=>$role,'email_verified_at'=>now(),'phone'=>'081234567890']);
     }
     private function payload(Service $s,array $facilities=[],array $capabilities=[]): array
     {
@@ -86,7 +86,7 @@ class V17BusinessManagementTest extends TestCase
     {
         $admin=$this->account('admin-copy@example.test','admin');
         $service=Service::create(['name'=>'Day Care QA','type'=>'pet_hotel','price'=>60000,'capacity'=>3,'is_active'=>true,'package_capabilities'=>['premium_health'=>true]]);
-        $facility=Facility::create(['name'=>'Area bermain']);$service->facilities()->attach($facility->id,['sort_order'=>5]);
+        $facility=Facility::create(['name'=>'Area bermain QA']);$service->facilities()->attach($facility->id,['sort_order'=>5]);
         $this->actingAs($admin)->post(route('admin.services.duplicate',$service))->assertRedirect()->assertSessionHasNoErrors();
         $copy=Service::where('id','!=',$service->id)->sole();
         $this->assertFalse($copy->is_active);

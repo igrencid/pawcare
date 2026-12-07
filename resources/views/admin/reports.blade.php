@@ -10,7 +10,7 @@
     <button class="button" type="submit">Tampilkan</button>
 </form>
 <div class="v12-report-grid" aria-label="Ringkasan periode">
-    @foreach(['booking'=>['Total booking','calendar'],'completed'=>['Booking selesai','grid'],'paid_value'=>['Nilai booking lunas','wallet'],'refund_review'=>['Booking dengan refund','refresh']] as $k=>$metric)
+    @foreach(['booking'=>['Total booking','calendar'],'completed'=>['Booking selesai','grid'],'paid_value'=>['Nilai booking pernah lunas','wallet'],'refund_review'=>['Booking dengan refund','refresh']] as $k=>$metric)
         <section class="v12-kpi {{ $k==='paid_value'?'v12-kpi--paid':'' }}">
             <span class="v12-kpi-label"><x-v7-icon :name="$metric[1]"/>{{ $metric[0] }}</span>
             <strong>{{ $k==='paid_value'?'Rp '.number_format($summary[$k],0,',','.'):$summary[$k] }}</strong>
@@ -18,7 +18,15 @@
         </section>
     @endforeach
 </div>
-<p class="v12-report-note">Nilai lunas bukan pendapatan neto atau laporan akuntansi. Refund dan biaya provider harus direkonsiliasi terpisah.</p>
+<p class="v12-report-note">Nilai booking pernah lunas adalah bruto berdasarkan tanggal pembuatan, termasuk booking yang kemudian mengalami refund.</p>
+@can('manage-refunds')
+<section class="panel section-gap"><div class="v18-section-head"><h2>Rekonsiliasi pembayaran dan refund</h2><p>Periode transaksi aktual, tidak mengikuti tanggal booking dibuat.</p></div>
+<div class="v12-report-grid">
+@foreach(['received'=>'Pembayaran tercatat diterima','returned'=>'Refund terkonfirmasi','net'=>'Selisih kas tercatat'] as $key=>$label)<div class="v12-kpi"><span class="v12-kpi-label">{{ $label }}</span><strong>Rp {{ number_format($financial[$key],0,',','.') }}</strong></div>@endforeach
+</div><p>Refund disetujui/diproses (seluruh periode): Rp {{ number_format($financial['processing'],0,',','.') }}</p>
+@if($financial['unmatched'] || $financial['undated'])<p role="alert">Data historis perlu rekonsiliasi: {{ $financial['unmatched'] }} booking refund tanpa ledger terkonfirmasi dan {{ $financial['undated'] }} pembayaran tanpa tanggal tercatat (seluruh periode). Selisih kas belum mencakup data tersebut.</p>@endif
+<p class="muted">Belum dikurangi biaya payment gateway, pajak atau biaya operasional; bukan laporan laba rugi.</p><a class="button button-quiet v9-no-print" href="{{ route('admin.reports',['from'=>$from,'to'=>$to,'format'=>'refund_csv']) }}">Unduh CSV refund terkonfirmasi</a></section>
+@endcan
 <div class="v13-report-insights">
 <section class="panel"><h2>Booking per hari</h2><p class="muted">Tanggal dibuat · seluruh status. Hari tanpa booking tidak ditampilkan.</p><div class="v13-chart-scroll" role="region" aria-label="Jumlah booking per hari" tabindex="0">
 @php

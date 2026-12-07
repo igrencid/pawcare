@@ -115,13 +115,14 @@ Route::prefix('pelanggan')
             ->name('bookings.index');
 
         Route::get('/booking/buat', [CustomerBookingController::class, 'create'])
+            ->middleware(\App\Http\Middleware\RequireVerifiedCustomer::class)
             ->name('bookings.create');
 
         Route::post('/booking', [CustomerBookingController::class, 'store'])
-            ->middleware('throttle:10,1')
+            ->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class, 'throttle:10,1'])
             ->name('bookings.store');
 
-        Route::get('/booking/slots', [CustomerBookingController::class, 'slots'])->middleware('throttle:60,1')->name('bookings.slots');
+        Route::get('/booking/slots', [CustomerBookingController::class, 'slots'])->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class, 'throttle:60,1'])->name('bookings.slots');
 
         Route::get('/booking/{booking}/pembayaran', [
             PaymentController::class,
@@ -130,7 +131,8 @@ Route::prefix('pelanggan')
         Route::post('/booking/{booking}/pembayaran/konfirmasi', [PaymentController::class,'authorizePayment'])->middleware('throttle:10,1')->name('bookings.payment.authorize');
         Route::post('/booking/{booking}/pembayaran/status', [PaymentController::class,'checkStatus'])->middleware('throttle:6,1')->name('bookings.payment.status');
 
-        Route::post('/booking/{booking}/refund', [\App\Http\Controllers\RefundIntakeController::class,'submit'])->middleware('throttle:5,1')->name('refunds.submit');
+        Route::post('/booking/{booking}/refund', [\App\Http\Controllers\RefundIntakeController::class,'submit'])->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class, 'throttle:5,1'])->name('refunds.submit');
+        Route::post('/booking/{booking}/refund/rekening', [\App\Http\Controllers\RefundIntakeController::class,'destination'])->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class,'throttle:5,1'])->name('refunds.destination');
         Route::get('/booking/{booking}', [CustomerBookingController::class, 'show'])
             ->name('bookings.show');
 
@@ -196,8 +198,14 @@ Route::prefix('admin')
         Route::get('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'index'])->middleware('can:manage-staff')->name('business.index');
         Route::patch('/pengaturan-bisnis',[\App\Http\Controllers\Admin\BusinessSettingsController::class,'update'])->middleware('can:manage-staff')->name('business.update');
         Route::get('/pengiriman-email', \App\Http\Controllers\Admin\EmailDeliveryController::class)->name('email-delivery.index');
-        Route::get('/refund', [\App\Http\Controllers\RefundIntakeController::class,'index'])->middleware('can:manage-staff')->name('refunds.index');
-        Route::post('/refund/{id}/review', [\App\Http\Controllers\RefundIntakeController::class,'review'])->whereNumber('id')->middleware('can:manage-staff')->name('refunds.review');
+        Route::get('/refund', [\App\Http\Controllers\RefundIntakeController::class,'index'])->middleware('can:manage-refunds')->name('refunds.index');
+        Route::post('/refund/{id}/review', [\App\Http\Controllers\RefundIntakeController::class,'review'])->whereNumber('id')->middleware(['can:manage-refunds','throttle:10,1,refund-admin-review:'])->name('refunds.review');
+        Route::get('/refund/{id}', [\App\Http\Controllers\RefundIntakeController::class,'show'])->whereNumber('id')->middleware('can:manage-refunds')->name('refunds.show');
+        Route::post('/booking/{booking}/refund', [\App\Http\Controllers\RefundIntakeController::class,'submitAdmin'])->middleware(['can:manage-refunds','throttle:10,1,refund-admin-submit:'])->name('refunds.submit');
+        Route::post('/refund/{id}/process', [\App\Http\Controllers\RefundIntakeController::class,'start'])->whereNumber('id')->middleware(['can:manage-refunds','throttle:5,1,refund-admin-start:'])->name('refunds.start');
+        Route::post('/refund/{id}/complete', [\App\Http\Controllers\RefundIntakeController::class,'complete'])->whereNumber('id')->middleware(['can:manage-refunds','throttle:5,1,refund-admin-complete:'])->name('refunds.complete');
+        Route::post('/refund/{id}/sync', [\App\Http\Controllers\RefundIntakeController::class,'sync'])->whereNumber('id')->middleware(['can:manage-refunds','throttle:5,1,refund-admin-sync:'])->name('refunds.sync');
+        Route::get('/refund/{id}/proof', [\App\Http\Controllers\RefundIntakeController::class,'proof'])->whereNumber('id')->middleware('can:manage-refunds')->name('refunds.proof');
         Route::get('/pembayaran', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'index'])->name('payments.index');
         Route::post('/pembayaran/{id}/periksa', [\App\Http\Controllers\Admin\PaymentOperationsController::class,'reconcile'])->whereNumber('id')->middleware('throttle:10,1')->name('payments.reconcile');
         Route::get('/health-alert', [\App\Http\Controllers\Admin\HealthAlertController::class, 'index'])->name('health.index');
@@ -235,6 +243,8 @@ Route::prefix('admin')
             'update',
         ])->name('bookings.update');
 
+        Route::post('/booking/{booking}/checklist', [\App\Http\Controllers\Admin\BookingTaskController::class,'generate'])->middleware('throttle:30,1')->name('bookings.tasks.generate');
+        Route::patch('/booking/{booking}/checklist/{id}', [\App\Http\Controllers\Admin\BookingTaskController::class,'resolve'])->whereNumber('id')->middleware('throttle:60,1')->name('bookings.tasks.resolve');
         Route::post('/booking/{booking}/siap-dijemput', [\App\Http\Controllers\Admin\PickupController::class, 'store'])->middleware('throttle:30,1')->name('bookings.pickup');
         Route::post('/booking/{booking}/monitoring', [
             AdminBookingController::class,
@@ -243,15 +253,16 @@ Route::prefix('admin')
 
         Route::resource('layanan', ServiceController::class)
             ->except(['show'])
+            ->middleware('can:manage-staff')
             ->parameters(['layanan' => 'service'])
             ->names('services');
 
-        Route::post('/layanan/{service}/duplikat',[ServiceController::class,'duplicate'])->middleware('throttle:10,1')->name('services.duplicate');
+        Route::post('/layanan/{service}/duplikat',[ServiceController::class,'duplicate'])->middleware(['can:manage-staff','throttle:10,1'])->name('services.duplicate');
 
         Route::patch('/layanan/{service}/deactivate', [
             ServiceController::class,
             'deactivate',
-        ])->name('services.deactivate');
+        ])->middleware('can:manage-staff')->name('services.deactivate');
 
         Route::get('/jadwal', fn () => redirect()->route('admin.bookings.index'))->name('schedules.index');
 

@@ -21,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
             $localFallback = $ids === [] && !($this->app->environment('production') && parse_url((string) config('app.url'), PHP_URL_SCHEME) === 'https');
             return $user->isAdmin() && ($localFallback || in_array((string)$user->id, $ids, true));
         });
+        \Illuminate\Support\Facades\Gate::define('manage-refunds', function (\App\Models\User $user): bool {
+            $ids = config('pawcare_access.finance_manager_ids', []);
+            if (!$user->isAdmin()) return false;
+            if ($ids !== []) return in_array((string)$user->id, $ids, true);
+            return !$this->app->environment('production') && $user->can('manage-staff');
+        });
         if ($this->app->environment('production') && parse_url((string) config('app.url'), PHP_URL_SCHEME) === 'https') {
             URL::forceScheme('https');
         }

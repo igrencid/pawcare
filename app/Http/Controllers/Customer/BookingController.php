@@ -169,7 +169,9 @@ class BookingController extends Controller
             return response()->json($availability->hotelAvailability($pet,$dates['check_in'],$dates['check_out'],$service));
         }
         $date = $request->validate(['date'=>'required|date_format:Y-m-d']);
-        return response()->json(['slots'=>$availability->slots($service,$pet,$date['date'])]);
+        $slots=$availability->slots($service,$pet,$date['date']);
+        if (!\App\Services\PackageBenefits::capabilities($service)['grooming_estimate']) $slots=array_map(fn($slot)=>['start'=>$slot['start']],$slots);
+        return response()->json(['slots'=>$slots]);
     }
 
     public function show(Request $request, Booking $booking)

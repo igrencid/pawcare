@@ -16,6 +16,9 @@ class ReminderCronController extends Controller {
     }
     public function deliver(Request $request, NotificationOutbox $outbox) {
         $this->authorizeCron($request);
-        return response()->json($outbox->run(5))->header('Cache-Control','no-store');
+        // Existing authenticated worker endpoint; never expose scheduler publicly.
+        $tasks=app(\App\Services\BookingTasks::class)->run(10);
+        $holds=app(\App\Services\ReservationHoldService::class)->run(1);
+        return response()->json($outbox->run(3)+['tasks_generated_for'=>$tasks,'holds'=>$holds])->header('Cache-Control','no-store');
     }
 }

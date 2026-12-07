@@ -15,3 +15,6 @@ Schedule::command('pawcare:worker-heartbeat')->everyMinute();
 
 \Illuminate\Support\Facades\Artisan::command('pawcare:reconcile-holds',function(){ $this->line(json_encode(app(\App\Services\ReservationHoldService::class)->run())); });
 Schedule::command('pawcare:reconcile-holds')->everyFiveMinutes()->withoutOverlapping();
+
+\Illuminate\Support\Facades\Artisan::command('pawcare:booking-tasks',function(){ $this->line((string)app(\App\Services\BookingTasks::class)->run()); });
+Schedule::command('pawcare:booking-tasks')->everyFiveMinutes()->withoutOverlapping();

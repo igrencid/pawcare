@@ -11,7 +11,7 @@ class CoreStabilityTest extends TestCase {
         $this->travelTo(\Illuminate\Support\Carbon::parse('2030-01-01 08:00:00'));
     }
     private function fixtures(): array {
-        $user=User::create(['name'=>'QA','email'=>'qa@example.test','password'=>'QA-password-123','role'=>'customer','phone'=>'081234567890']);
+        $user=User::create(['name'=>'QA','email'=>'qa@example.test','password'=>'QA-password-123','role'=>'customer','email_verified_at'=>now(),'phone'=>'081234567890']);
         $pet=Pet::create(['user_id'=>$user->id,'name'=>'Milo','species'=>'Kucing','cat_class'=>'ras','coat_type'=>'short']);
         $day=Service::create(['name'=>'Day Care','type'=>'pet_hotel','price'=>60000,'capacity'=>1,'is_active'=>true]);
         $hotel=Service::create(['name'=>'Hotel','type'=>'pet_hotel','price'=>100000,'capacity'=>1,'is_active'=>true]);

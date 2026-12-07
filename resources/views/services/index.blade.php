@@ -43,7 +43,7 @@
                 </p>
 
                 @include('partials.v17-benefits',['facilities'=>$service->facilities,'capabilities'=>\App\Services\PackageBenefits::capabilities($service)])
-                @if($service->isDayCare())<p>Penitipan tanpa menginap, maksimal 10 jam pada jam operasional.</p>@elseif($service->type === 'grooming')<p>Estimasi {{ $service->duration_minutes ?: 60 }} menit. Pilih waktu yang tersedia saat memesan.</p>@else<p>Masuk {{ config('booking.check_in_time') }} WIB · Jemput {{ config('booking.check_out_time') }} WIB</p>@endif
+                @if($service->isDayCare())<p>Penitipan tanpa menginap, maksimal 10 jam pada jam operasional.</p>@elseif($service->type === 'grooming')<p>@if(\App\Services\PackageBenefits::capabilities($service)['grooming_estimate'])Estimasi {{ $service->duration_minutes ?: 60 }} menit. @endif Pilih waktu yang tersedia saat memesan.</p>@else<p>Masuk {{ config('booking.check_in_time') }} WIB · Jemput {{ config('booking.check_out_time') }} WIB</p>@endif
                 <div class="service-price service-catalog-price">
                     Rp {{ number_format((float) $service->price, 0, ',', '.') }}
                     <small>{{ $service->unit_label }}</small>

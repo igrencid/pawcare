@@ -20,3 +20,6 @@
 *:Zone.Identifier
 *.bak
 PHP-LINT.txt
+
+/backups/
+*.sql

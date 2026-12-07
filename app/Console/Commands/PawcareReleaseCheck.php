@@ -15,6 +15,7 @@ class PawcareReleaseCheck extends Command {
             $checks['V17 business tables']=Schema::hasTable('facilities') && Schema::hasTable('facility_service') && Schema::hasTable('business_audit_events') && Schema::hasColumn('services','package_capabilities') && Schema::hasColumn('bookings','package_snapshot');
             $checks['Personal reminders table']=Schema::hasTable('personal_reminders');
             $checks['Email tracking tables']=Schema::hasTable('email_delivery_records') && Schema::hasTable('email_provider_events');
+            $checks['V19 refund and tasks tables']=Schema::hasTable('refund_requests') && Schema::hasTable('refund_transactions') && Schema::hasTable('booking_tasks') && Schema::hasColumn('facilities','feature_key') && Schema::hasColumn('refund_requests','approved_amount');
             $migrator = app('migrator');
             $files = $migrator->getMigrationFiles(database_path('migrations'));
             $checks['All application migrations applied']=Schema::hasTable('migrations') && count(array_diff(array_keys($files), DB::table('migrations')->pluck('migration')->all()))===0;
@@ -26,6 +27,8 @@ class PawcareReleaseCheck extends Command {
             try {
                 $checks['Staff manager IDs configured']=count($ids)>0 && count(array_unique($ids))===count($ids) && collect($ids)->every(fn($id)=>ctype_digit((string)$id) && (int)$id>0) && \App\Models\User::where('role','admin')->whereIn('id',$ids)->count()===count($ids);
             } catch (\Throwable) { $checks['Staff manager IDs configured']=false; }
+            $finance=config('pawcare_access.finance_manager_ids',[]);
+            try {$checks['Finance manager IDs configured']=count($finance)>0 && count(array_unique($finance))===count($finance) && collect($finance)->every(fn($id)=>ctype_digit((string)$id) && (int)$id>0) && \App\Models\User::where('role','admin')->whereIn('id',$finance)->count()===count($finance);} catch (\Throwable) {$checks['Finance manager IDs configured']=false;}
             $checks['Production environment']=app()->environment('production');
             $checks['MySQL connection']=DB::getDefaultConnection()==='mysql';
             $checks['HTTPS URL']=parse_url((string)config('app.url'),PHP_URL_SCHEME)==='https';
