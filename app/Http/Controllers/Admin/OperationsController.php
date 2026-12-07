@@ -22,7 +22,7 @@ class OperationsController extends Controller
             ->when(!empty($filters['status']),fn($q)=>$q->where('status',$filters['status']));
         $bookings = (clone $base)->with(['pet','service','customer'])
             ->where(fn($q)=>$q->where(fn($q)=>$q->where('scheduled_at','>=',$start)->where('scheduled_at','<',$end))
-                ->orWhere(fn($q)=>$q->whereNull('scheduled_at')->where('check_in','<=',$date)->where('check_out','>=',$date)))
+                ->orWhere(fn($q)=>$q->whereNull('scheduled_at')->where('check_in','<',$end->toDateString())->where('check_out','>=',$date)))
             ->orderBy('scheduled_at')->orderBy('id')->paginate(30)->withQueryString();
         // Count dated actions, not occupancy. Three grouped queries, never one query per day.
         $events = [];

@@ -27,8 +27,7 @@ class DashboardController extends Controller
         // Same overnight capacity definition as booking availability: checkout day is excluded.
         $overnightReserved = Booking::whereHas('service', fn($q) => $q->where('type','pet_hotel'))
             ->whereIn('status',['pending','confirmed','checked_in','in_progress'])
-            ->whereNull('scheduled_at')->where('check_in','<=',$dayStart->toDateString())
-            ->where('check_out','>',$dayStart->toDateString())->count();
+            ->overnightOn($dayStart)->count();
 
         return view('admin.dashboard', [
             'overnightReserved'=>$overnightReserved,

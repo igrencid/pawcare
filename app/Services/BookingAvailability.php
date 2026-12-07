@@ -56,7 +56,7 @@ class BookingAvailability
         if ($this->conflicts($pet,$start,$end)) return ['available'=>false,'message'=>'Hewan sudah memiliki reservasi yang bertabrakan.'];
         $busy = $this->active('pet_hotel')->where('service_id',$service->id)->where(function ($q) use ($start,$end,$date) {
             $q->where(fn($q) => $q->whereNotNull('scheduled_at')->where('scheduled_at','<',$end)->where('reserved_until','>',$start))
-              ->orWhere(fn($q) => $q->whereNull('scheduled_at')->where('check_in','<=',$date)->where('check_out','>=',$date));
+              ->orWhere(fn($q) => $q->whereNull('scheduled_at')->where('check_in','<',$start->copy()->addDay()->toDateString())->where('check_out','>=',$date));
         })->count();
         return ['available'=>$busy < $service->capacity,'message'=>$busy < $service->capacity ? 'Sesi tersedia.' : 'Kapasitas Day Care penuh.'];
     }
@@ -121,7 +121,7 @@ class BookingAvailability
         $remaining = (int) config('booking.hotel_capacity');
         for ($d=$in->copy(); $d->lt($out); $d->addDay()) {
             $label = $d->format('d/m/Y');
-            $q = $this->active('pet_hotel')->whereNull('scheduled_at')->where('check_in','<=',$d->toDateString())->where('check_out','>',$d->toDateString());
+            $q = $this->active('pet_hotel')->overnightOn($d);
             if (in_array($d->toDateString(),config('booking.closed_dates'))) return ['available'=>false,'message'=>'Pet Hotel tutup pada '.$label.'.'];
             // One live aggregate per night; no cached capacity or change to booking locks.
             $counts = $q->selectRaw('COUNT(*) AS occupied, COUNT(CASE WHEN pet_id = ? THEN 1 END) AS pet_count', [$pet->id]);

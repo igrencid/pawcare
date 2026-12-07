@@ -109,6 +109,15 @@ class Booking extends Model
         return $this->scheduled_at ? $this->scheduled_at->format('d M Y H:i').' WIB' : 'Jadwal belum tercatat';
     }
 
+    /** Overnight occupancy uses an exclusive checkout date, regardless of DATE storage format. */
+    public function scopeOvernightOn($query, \Illuminate\Support\Carbon $day)
+    {
+        $nextDay = $day->copy()->addDay()->toDateString();
+        return $query->whereNull('scheduled_at')
+            ->where('check_in', '<', $nextDay)
+            ->where('check_out', '>=', $nextDay);
+    }
+
     public function activeForCapacity(): bool
     {
         return ! in_array($this->status, ['cancelled', 'rejected'], true);

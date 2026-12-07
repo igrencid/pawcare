@@ -62,5 +62,19 @@ class V18WorkflowTest extends TestCase
         $this->assertSame(1,$filtered->viewData('events')['2030-01-03']);
         $this->assertSame(1,$filtered->viewData('bookings')->total());
         $this->get(route('admin.reports'))->assertOk()->assertSee('Distribusi status reservasi');
+
+        // A same-day arrival must count tonight; today's checkout must not.
+        $arrival=Booking::create($base+['service_id'=>$hotel->id,'check_in'=>'2030-01-03','check_out'=>'2030-01-04','status'=>'confirmed']);
+        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('overnightReserved',2);
+        $today=Carbon::parse('2030-01-03');
+        $this->assertTrue(Booking::overnightOn($today)->whereKey($arrival->id)->exists());
+        $this->assertSame(2,Booking::overnightOn($today)->count());
+        $this->assertSame(4,$this->get(route('admin.operations.calendar',['date'=>'2030-01-03']))->assertOk()->viewData('bookings')->total());
+        $newPet=Pet::create(['user_id'=>$owner->id,'name'=>'New V18','species'=>'Kucing','cat_class'=>'ras','coat_type'=>'short']);
+        config(['booking.hotel_capacity'=>3]);
+        $availability=app(\App\Services\BookingAvailability::class)->hotelAvailability($newPet,'2030-01-03','2030-01-04',$hotel);
+        $this->assertTrue($availability['available']);
+        $this->assertSame(1,$availability['remaining']);
+
     }
 }
