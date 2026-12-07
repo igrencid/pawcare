@@ -55,6 +55,9 @@ class V17BusinessManagementTest extends TestCase
         $this->assertTrue($booking->fresh()->hasPackageCapability('premium_health'));
         $this->assertSame('Ruangan privat',$booking->fresh()->package_snapshot['facilities'][0]['name']);
         $this->assertSame('300000.00',$booking->fresh()->total_price);
+        $this->delete(route('admin.facilities.destroy',$facility))->assertSessionHasErrors('facility');
+        $this->assertDatabaseHas('facilities',['id'=>$facility->id]);
+        $this->assertSame('Ruangan privat',$booking->fresh()->package_snapshot['facilities'][0]['name']);
         $this->assertDatabaseHas('business_audit_events',['action'=>'service.updated','subject'=>'service:'.$vip->id]);
         $this->get(route('admin.operations.audit'))->assertOk();
         $this->get(route('admin.operations.calendar',['date'=>'2030-01-03']))->assertOk()->assertSee('Milo');

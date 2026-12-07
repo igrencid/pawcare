@@ -184,6 +184,9 @@ Route::prefix('admin')
         Route::get('/fasilitas',[\App\Http\Controllers\Admin\FacilityController::class,'index'])->middleware('can:manage-staff')->name('facilities.index');
         Route::post('/fasilitas',[\App\Http\Controllers\Admin\FacilityController::class,'store'])->middleware('can:manage-staff')->name('facilities.store');
         Route::patch('/fasilitas/{facility}',[\App\Http\Controllers\Admin\FacilityController::class,'update'])->middleware('can:manage-staff')->name('facilities.update');
+        Route::get('/fasilitas/{facility}/edit',[\App\Http\Controllers\Admin\FacilityController::class,'edit'])->middleware('can:manage-staff')->name('facilities.edit');
+        Route::delete('/fasilitas/{facility}',[\App\Http\Controllers\Admin\FacilityController::class,'destroy'])->middleware('can:manage-staff')->name('facilities.destroy');
+        Route::patch('/fasilitas/{facility}/nonaktifkan',[\App\Http\Controllers\Admin\FacilityController::class,'deactivate'])->middleware('can:manage-staff')->name('facilities.deactivate');
         Route::get('/kalender',[\App\Http\Controllers\Admin\OperationsController::class,'calendar'])->name('operations.calendar');
         Route::get('/audit-bisnis',[\App\Http\Controllers\Admin\OperationsController::class,'audit'])->middleware('can:manage-staff')->name('operations.audit');
         Route::get('/laporan', [\App\Http\Controllers\Admin\ReportController::class,'index'])->name('reports');

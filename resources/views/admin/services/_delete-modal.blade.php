@@ -60,11 +60,14 @@
     }
 
     function openModal(button) {
-        const name = button.dataset.name || 'layanan ini';
+        const facility = button.hasAttribute('data-facility');
+        const noun = facility ? 'Fasilitas' : 'Layanan';
+        const name = button.dataset.name || noun.toLowerCase() + ' ini';
         const bookings = Number.parseInt(button.dataset.bookings, 10) || 0;
         const schedules = Number.parseInt(button.dataset.jadwal, 10) || 0;
         const active = button.dataset.active === '1';
-        const used = bookings + schedules > 0;
+        const packages = Number.parseInt(button.dataset.packages, 10) || 0;
+        const used = facility ? packages > 0 : bookings + schedules > 0;
 
         text.replaceChildren();
         deleteForm.hidden = true;
@@ -72,24 +75,24 @@
         icon.classList.toggle('is-info', used);
 
         if (!used) {
-            title.textContent = 'Hapus layanan?';
-            text.append('Layanan ');
+            title.textContent = `Hapus ${noun.toLowerCase()}?`;
+            text.append(noun + ' ');
             addBoldName(name);
             text.append(' akan dihapus permanen dan tidak bisa dikembalikan.');
             deleteForm.action = button.dataset.deleteUrl;
             deleteForm.hidden = false;
         } else {
-            title.textContent = 'Layanan tidak bisa dihapus';
-            text.append('Layanan ');
+            title.textContent = `${noun} tidak bisa dihapus`;
+            text.append(noun + ' ');
             addBoldName(name);
-            text.append(` sudah dipakai ${bookings} booking dan ${schedules} jadwal. `);
+            text.append(facility ? ` masih dipakai ${packages} paket. ` : ` sudah dipakai ${bookings} booking dan ${schedules} jadwal. `);
 
             if (active) {
-                text.append('Nonaktifkan layanan agar tidak muncul di katalog. Riwayatnya tetap tersimpan.');
+                text.append(facility ? 'Nonaktifkan fasilitas agar tidak ditawarkan pada reservasi baru. Riwayatnya tetap tersimpan.' : 'Nonaktifkan layanan agar tidak muncul di katalog. Riwayatnya tetap tersimpan.');
                 deactivateForm.action = button.dataset.deactivateUrl;
                 deactivateForm.hidden = false;
             } else {
-                text.append('Layanan ini sudah nonaktif. Riwayatnya tetap tersimpan.');
+                text.append(`${noun} ini sudah nonaktif. Riwayatnya tetap tersimpan.`);
             }
         }
 

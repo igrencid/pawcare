@@ -14,7 +14,7 @@
 </section>
 <section class="v18-card"><div class="v18-section-head"><h2>{{ $events->total() }} aktivitas</h2><p>Riwayat audit bersifat baca saja.</p></div><div class="services-table-wrap" role="region" aria-label="Riwayat perubahan" tabindex="0"><table class="services-table"><thead><tr><th>Waktu</th><th>Pengelola</th><th>Aksi</th><th>Objek</th><th>Rincian</th></tr></thead><tbody>
 @php
-$labels=['service.created'=>'Paket ditambahkan','service.updated'=>'Paket diperbarui','service.duplicated'=>'Paket disalin','service.deleted'=>'Paket dihapus','service.deactivated'=>'Paket dinonaktifkan','facility.saved'=>'Fasilitas disimpan','business.updated'=>'Pengaturan diperbarui'];
+$labels=['service.created'=>'Paket ditambahkan','service.updated'=>'Paket diperbarui','service.duplicated'=>'Paket disalin','service.deleted'=>'Paket dihapus','service.deactivated'=>'Paket dinonaktifkan','facility.saved'=>'Fasilitas disimpan','facility.deleted'=>'Fasilitas dihapus','facility.deactivated'=>'Fasilitas dinonaktifkan','business.updated'=>'Pengaturan diperbarui'];
 @endphp
 @forelse($events as $event)
 <tr><td>{{ $event->created_at }}</td><td>{{ $event->actor??'Sistem' }}</td><td>{{ $labels[$event->action]??$event->action }}</td><td>{{ $event->subject }}</td><td><details><summary>Lihat rincian</summary><pre class="v18-audit-detail">{{ json_encode(json_decode($event->details,true),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre></details></td></tr>
