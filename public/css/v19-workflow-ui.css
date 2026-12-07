@@ -1,0 +1,215 @@
+/* PawCare V19 — Consistent workflow interface */
+
+[data-pc19-form] {
+    --wf-primary: #265f4d;
+    --wf-text: #173b31;
+    --wf-muted: #64776e;
+    --wf-border: #dce5e0;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+    margin: 12px 0 20px;
+    min-width: 0;
+    max-width: 100%;
+    background: #fff;
+    border: 1px solid var(--wf-border);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+[data-pc19-form] *,
+[data-pc19-form] *::before,
+[data-pc19-form] *::after {
+    box-sizing: border-box;
+}
+
+[data-pc19-form] > :is(div, p, fieldset, label, section) {
+    flex: 1 0 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+[data-pc19-form] label {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--wf-text);
+    line-height: 1.5;
+}
+
+[data-pc19-form] label:has(input[type="checkbox"]),
+[data-pc19-form] label:has(input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+[data-pc19-form] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+[data-pc19-form] textarea,
+[data-pc19-form] select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 14px;
+    margin: 4px 0;
+    background: #fff;
+    border: 1px solid #ccd9d2;
+    border-radius: 8px;
+    color: var(--wf-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+[data-pc19-form] > :is(textarea, select),
+[data-pc19-form] > input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]) {
+    flex: 1 0 100%;
+}
+
+[data-pc19-form] textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+[data-pc19-form] :is(input, textarea, select):focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 2px;
+}
+
+[data-pc19-form] :is(input, textarea, select):disabled {
+    background: #f2f5f3;
+    cursor: not-allowed;
+}
+
+[data-pc19-form] :is(button, a.button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: center;
+}
+
+[data-pc19-form] button:focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 3px;
+}
+
+[data-pc19-form] button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+[data-pc19-form] button:is(
+    [value="complete"],
+    [value="completed"],
+    [value="approved"]
+) {
+    background: var(--wf-primary);
+    border-color: var(--wf-primary);
+    color: #fff;
+}
+
+[data-pc19-form] button:is(
+    [value="skip"],
+    [value="skipped"]
+) {
+    background: #fff;
+    border: 1px solid #ccd9d2;
+    color: var(--wf-primary);
+}
+
+[data-pc19-form] button:is(
+    [value="reject"],
+    [value="rejected"]
+) {
+    background: #fff;
+    border: 1px solid #deb8b8;
+    color: #a12727;
+}
+
+[data-pc19-form] :is(h2, h3, h4) {
+    margin: 0 0 8px;
+    line-height: 1.4;
+    color: var(--wf-text);
+    overflow-wrap: anywhere;
+}
+
+[data-pc19-form] :is(p, small, .muted) {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+[data-pc19-form] fieldset {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+[data-pc19-form] legend {
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+/* Operational checklist */
+
+[data-pc19-form="task"] {
+    background: #fcfdfc;
+    border-radius: 12px;
+}
+
+[data-pc19-form="task"] textarea {
+    min-height: 76px;
+}
+
+/* Refund management */
+
+[data-pc19-form="refund"] {
+    padding: 24px;
+}
+
+[data-pc19-form="refund"] input[type="file"] {
+    padding: 12px;
+    border-style: dashed;
+    background: #f7faf8;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    [data-pc19-form] {
+        padding: 16px;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    [data-pc19-form] {
+        padding: 14px;
+    }
+
+    [data-pc19-form] > :is(button, a.button) {
+        flex: 1 0 100%;
+        width: 100%;
+    }
+
+    [data-pc19-form] :is(input, textarea, select) {
+        font-size: 16px;
+    }
+}
