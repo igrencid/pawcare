@@ -97,6 +97,8 @@ const root='http://127.0.0.1:8080';
     }
     await visit('/admin/layanan/create');
     await page.locator('#jenis').selectOption('pet_hotel');
+    await page.locator('#service_mode').selectOption('day_care');
+    assert.equal(await page.locator('#service_mode').inputValue(),'day_care');
     await page.locator('#nama').fill('V18 QA Day Care');
     await page.locator('#tarif').fill('75000');
     await page.locator('input[name=gambar][value="daycare.svg"]').check();
