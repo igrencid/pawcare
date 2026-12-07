@@ -12,3 +12,11 @@ storage/framework/sessions/*
 storage/framework/testing/*
 storage/framework/views/*
 *.zip
+
+# Never include database dumps in container builds
+backups/
+**/backups/
+*.sql
+**/*.sql
+*.sql.gz
+**/*.sql.gz
