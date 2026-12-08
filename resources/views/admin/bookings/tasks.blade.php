@@ -46,8 +46,7 @@
 
 @if($checklistActive || $checklistTotal > 0)
 
-<link rel="stylesheet"
-      href="{{ asset('css/v19-checklist.css') }}?v=19.1.0">
+
 
 <section class="admin-booking-card pc-checklist">
 
@@ -144,37 +143,69 @@
 
                 <div class="pc-checklist-row">
 
-                    <span class="pc-checklist-status-icon"
-                          aria-hidden="true">
+                    @if($task->status === 'pending' && $checklistActive)
 
-                        @if($task->status === 'completed')
+    <form class="pc-checklist-direct"
+          method="POST"
+          action="{{ route('admin.bookings.tasks.resolve', [$booking, $task->id]) }}">
 
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2.2"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
+        @csrf
+        @method('PATCH')
 
-                                <path d="m6 12 4 4 8-8"/>
+        <input type="hidden" name="status" value="completed">
 
-                            </svg>
+        <button type="submit"
+                class="pc-checklist-toggle"
+                aria-label="Tandai selesai: {{ $task->title }}"
+                @if($task->task_key === 'monitoring_photo')
+                    title="Dokumentasi monitoring rutin harus tersedia"
+                @else
+                    title="Tandai tugas selesai"
+                @endif
+        >
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m6 12 4 4 8-8"/>
+            </svg>
+        </button>
 
-                        @elseif($task->status === 'skipped')
+    </form>
 
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2"
-                                 stroke-linecap="round">
+@else
 
-                                <path d="M7 12h10"/>
+    <span class="pc-checklist-status-icon"
+          aria-hidden="true">
 
-                            </svg>
+        @if($task->status === 'completed')
 
-                        @endif
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="m6 12 4 4 8-8"/>
+            </svg>
 
-                    </span>
+        @elseif($task->status === 'skipped')
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+                <path d="M7 12h10"/>
+            </svg>
+
+        @endif
+
+    </span>
+
+@endif
 
                     <div class="pc-checklist-copy">
 
@@ -197,102 +228,39 @@
 
                     @if($task->status === 'pending' && $checklistActive)
 
-                        <details class="pc-checklist-action">
+                        <details class="pc-checklist-skip-inline">
 
-                            <summary aria-label="Tindakan tugas: {{ $task->title }}">
+    <summary>Lewati</summary>
 
-                                <svg viewBox="0 0 24 24"
-                                     fill="currentColor"
-                                     aria-hidden="true">
+    <form method="POST"
+          action="{{ route('admin.bookings.tasks.resolve', [$booking, $task->id]) }}">
 
-                                    <circle cx="5" cy="12" r="1.7"/>
-                                    <circle cx="12" cy="12" r="1.7"/>
-                                    <circle cx="19" cy="12" r="1.7"/>
+        @csrf
+        @method('PATCH')
 
-                                </svg>
+        <input type="hidden"
+               name="status"
+               value="skipped">
 
-                            </summary>
+        <label for="task-note-{{ $task->id }}">
+            Alasan tugas dilewati
+        </label>
 
-                            <div class="pc-checklist-action-panel">
+        <textarea id="task-note-{{ $task->id }}"
+                  name="note"
+                  maxlength="1000"
+                  rows="3"
+                  placeholder="Tuliskan alasan..."
+                  required></textarea>
 
-                                @if($task->task_key === 'monitoring_photo')
+        <button type="submit"
+                class="pc-checklist-button pc-checklist-outline">
+            Simpan alasan
+        </button>
 
-                                    <p class="pc-checklist-info">
-                                        Unggah foto monitoring rutin
-                                        terlebih dahulu sebelum menandai
-                                        tugas ini selesai.
-                                    </p>
+    </form>
 
-                                @endif
-
-                                <form method="POST"
-                                      action="{{ route(
-                                          'admin.bookings.tasks.resolve',
-                                          [$booking, $task->id]
-                                      ) }}">
-
-                                    @csrf
-                                    @method('PATCH')
-
-                                    <input type="hidden"
-                                           name="status"
-                                           value="completed">
-
-                                    <button type="submit"
-                                            class="pc-checklist-button pc-checklist-primary">
-
-                                        Tandai selesai
-
-                                    </button>
-
-                                </form>
-
-                                <details class="pc-checklist-skip">
-
-                                    <summary>
-                                        Lewati dengan alasan
-                                    </summary>
-
-                                    <form method="POST"
-                                          action="{{ route(
-                                              'admin.bookings.tasks.resolve',
-                                              [$booking, $task->id]
-                                          ) }}">
-
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <input type="hidden"
-                                               name="status"
-                                               value="skipped">
-
-                                        <label for="task-note-{{ $task->id }}">
-                                            Alasan tugas dilewati
-                                        </label>
-
-                                        <textarea
-                                            id="task-note-{{ $task->id }}"
-                                            name="note"
-                                            rows="3"
-                                            maxlength="1000"
-                                            placeholder="Tuliskan alasan..."
-                                            required
-                                        ></textarea>
-
-                                        <button type="submit"
-                                                class="pc-checklist-button pc-checklist-outline">
-
-                                            Simpan alasan
-
-                                        </button>
-
-                                    </form>
-
-                                </details>
-
-                            </div>
-
-                        </details>
+</details>
 
                     @endif
 

@@ -505,3 +505,238 @@
     }
 
 }
+
+
+/* V19.1.2 - Direct checklist and handover */
+
+/* Compact task rows */
+
+.pc-checklist .pc-checklist-row {
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.pc-checklist .pc-checklist-direct {
+    display: block;
+    flex: 0 0 26px;
+    width: 26px !important;
+    min-width: 26px;
+    max-width: 26px;
+    margin: 2px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Clickable task checkbox */
+
+.pc-checklist .pc-checklist-toggle {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    margin: 0;
+    border: 1.5px solid #9eaea3;
+    border-radius: 50%;
+    background: #fff;
+    color: #265f4d;
+    cursor: pointer;
+    transition: background .15s ease,
+                border-color .15s ease;
+}
+
+.pc-checklist-toggle svg {
+    width: 15px;
+    height: 15px;
+    opacity: 0;
+}
+
+.pc-checklist-toggle:hover {
+    background: #edf5ef;
+    border-color: #265f4d;
+}
+
+.pc-checklist-toggle:hover svg,
+.pc-checklist-toggle:focus-visible svg {
+    opacity: 1;
+}
+
+.pc-checklist-toggle:focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 3px;
+}
+
+.pc-checklist .pc-checklist-copy {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+.pc-checklist .pc-checklist-copy > strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+}
+
+.pc-checklist .pc-checklist-status {
+    font-size: 13px;
+}
+
+/* Skip action without decorative boxes */
+
+.pc-checklist .pc-checklist-skip-inline {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pc-checklist-skip-inline > summary {
+    display: block;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    color: #64776e;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+}
+
+.pc-checklist-skip-inline > summary:hover {
+    color: #265f4d;
+    text-decoration: underline;
+}
+
+.pc-checklist-skip-inline > summary::-webkit-details-marker {
+    display: none;
+}
+
+.pc-checklist .pc-checklist-skip-inline[open] {
+    flex: 1 0 100%;
+    padding: 4px 0 0 38px;
+}
+
+.pc-checklist-skip-inline[open] > summary {
+    color: #265f4d;
+    margin-bottom: 10px;
+}
+
+.pc-checklist .pc-checklist-skip-inline > form {
+    display: grid;
+    gap: 10px;
+}
+
+.pc-checklist-skip-inline label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #173b31;
+}
+
+.pc-checklist-skip-inline textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid #ccd9d2;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+/* Handover checkbox: no card or extra container */
+
+label.pc-handover-confirmation {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 6px 0 !important;
+    margin: 4px 0 12px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    text-align: left !important;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+label.pc-handover-confirmation
+input[type="checkbox"] {
+    appearance: auto !important;
+    display: inline-block !important;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    max-width: 20px !important;
+    flex: 0 0 20px !important;
+    padding: 0 !important;
+    margin: 2px 0 0 !important;
+    position: static !important;
+    transform: none !important;
+    accent-color: #265f4d;
+    cursor: pointer;
+}
+
+.pc-handover-confirmation > span {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    color: #173b31;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.pc-handover-confirmation input:focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+
+    .pc-checklist .pc-checklist-row {
+        gap: 10px;
+    }
+
+    .pc-checklist .pc-checklist-direct {
+        flex-basis: 30px;
+        width: 30px !important;
+        min-width: 30px;
+        max-width: 30px;
+    }
+
+    .pc-checklist .pc-checklist-toggle {
+        width: 28px;
+        height: 28px;
+    }
+
+    .pc-checklist .pc-checklist-skip-inline[open] {
+        padding-left: 0;
+    }
+
+    .pc-handover-confirmation > span {
+        font-size: 13px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pc-checklist-toggle {
+        transition: none;
+    }
+
+}

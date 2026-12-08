@@ -3,6 +3,8 @@
 @section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/v19-checklist.css') }}?v=19.1.2">
+
 
 @include('admin.bookings.action-styles')
 @php
@@ -133,7 +135,10 @@
                             </div>
                         @endif
                         @if(isset($availableActions['completed']) && isset($booking->package_snapshot['eligibility']))
-                            <label><input type="checkbox" name="handover_confirmed" value="1"> Hewan sudah diserahterimakan kepada pemilik atau penerima yang berwenang.</label>
+                            <label class="pc-handover-confirmation">
+    <input type="checkbox" name="handover_confirmed" value="1">
+    <span>Hewan sudah diserahterimakan kepada pemilik atau penerima yang berwenang.</span>
+</label>
                             @error('handover_confirmed')<p class="admin-booking-hint">{{ $message }}</p>@enderror
                         @endif
                         <button class="button">Simpan perubahan status</button>
