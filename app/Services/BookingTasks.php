@@ -42,7 +42,18 @@ class BookingTasks
                 abort_unless($hasPhoto,422,'Unggah dokumentasi monitoring rutin terlebih dahulu.');
             }
             DB::table('booking_tasks')->where('id',$id)->update(['status'=>$status,'note'=>$note,'completed_by'=>$actor,'resolved_at'=>now(),'updated_at'=>now()]);
-            BookingAudit::record($b,'Checklist: '.$task->title.' · '.$status,$note);
+            // Keep audit event names short to respect the database column limit.
+            $event = $status === 'completed'
+                ? 'Checklist: selesai'
+                : 'Checklist: dilewati';
+
+            $details = $task->title;
+
+            if ($note !== null && trim($note) !== '') {
+                $details .= "\nCatatan: ".$note;
+            }
+
+            BookingAudit::record($b, $event, $details);
         },3);
     }
 }
