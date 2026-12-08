@@ -104,10 +104,7 @@
                 @if($refundRequest || ($booking->payment_status==='paid' && in_array($booking->status,['confirmed','cancelled','rejected'],true)))
                 <section class="admin-booking-card"><h2>Pengembalian dana</h2>
                     @if($refundRequest)<a class="button button-quiet" href="{{ route('admin.refunds.show',$refundRequest->id) }}">Lihat pengajuan RF-{{ $refundRequest->id }}</a>
-                    @else@once
-<link rel="stylesheet" href="{{ asset('css/v19-workflow-ui.css') }}">
-@endonce
-<form data-pc19-form="refund" method="post" action="{{ route('admin.refunds.submit',$booking) }}">@csrf<label for="admin-refund-reason">Alasan pengajuan atas nama pelanggan</label><textarea id="admin-refund-reason" name="reason" minlength="10" maxlength="1000" required></textarea><button class="button button-quiet">Catat pengajuan refund</button></form>@endif
+                    @else<form data-pc19-form="refund" method="post" action="{{ route('admin.refunds.submit',$booking) }}">@csrf<label for="admin-refund-reason">Alasan pengajuan atas nama pelanggan</label><textarea id="admin-refund-reason" name="reason" minlength="10" maxlength="1000" required></textarea><button class="button button-quiet">Catat pengajuan refund</button></form>@endif
                 </section>
                 @endif
             @endcan

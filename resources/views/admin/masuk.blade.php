@@ -141,7 +141,8 @@
         :focus-visible { outline: 3px solid #23694d; outline-offset: 3px; }
         @media(max-width:480px){body{padding:16px}.brand{margin-bottom:16px}.tag{letter-spacing:0;text-transform:none}}
     </style>
-<link rel="stylesheet" href="{{ asset('css/v14.css') }}"></head>
+<link rel="stylesheet" href="{{ asset('css/v14.css') }}">    <link rel="stylesheet" href="{{ asset('css/v19-workflow-ui.css') }}">
+</head>
 <body class="v14-admin-login">
     <main class="box">
         <a class="brand" href="{{ route('home') }}">

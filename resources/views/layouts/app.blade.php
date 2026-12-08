@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="/css/v18.css?v={{ filemtime(public_path('css/v18.css')) }}">
     <script defer src="/js/v18.js?v={{ filemtime(public_path('js/v18.js')) }}"></script>
     <noscript><style>.v10-shell .v10-navigation{display:flex!important;position:static!important;flex-direction:column!important;width:100%!important;max-height:none!important}.v10-shell.v7-portal .nav-wrap{flex-wrap:wrap!important}.v10-shell.v7-portal .page-content{margin:0 auto!important;width:calc(100% - 32px)!important}.v10-shell.v7-portal .footer{margin:0!important}.v10-menu-toggle,.v11-desktop-toggle{display:none!important}</style></noscript>
+    <link rel="stylesheet" href="{{ asset('css/v19-workflow-ui.css') }}">
 </head>
 @php
     $v11SignedIn = auth()->check();

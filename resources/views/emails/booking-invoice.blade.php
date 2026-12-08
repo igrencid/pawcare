@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice PawCare</title>
+    <link rel="stylesheet" href="{{ asset('css/v19-workflow-ui.css') }}">
 </head>
 <body style="margin:0;padding:10px;background:#f4f7f5;font-family:Arial,sans-serif;color:#243b32">
     @php
