@@ -88,7 +88,14 @@
 
     </header>
 
-    <div class="pc-checklist-progress">
+
+    @error('checklist')
+        <div class="pc-checklist-warning" role="alert">
+            {{ $message }}
+        </div>
+    @enderror
+
+<div class="pc-checklist-progress">
 
         <div class="pc-checklist-progress-heading">
 

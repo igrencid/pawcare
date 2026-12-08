@@ -740,3 +740,18 @@ input[type="checkbox"] {
     }
 
 }
+
+
+/* Checklist validation feedback */
+
+.pc-checklist .pc-checklist-warning {
+    padding: 12px 14px;
+    margin: 0 0 18px;
+    background: #fff8eb;
+    border: 1px solid #ead9b7;
+    border-radius: 8px;
+    color: #80551c;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}

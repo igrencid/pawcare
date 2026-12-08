@@ -12,7 +12,19 @@ class BookingTaskController extends Controller {
  }
  public function resolve(Request $request,Booking $booking,int $id,BookingTasks $tasks){
   $data=$request->validate(['status'=>'required|in:completed,skipped','note'=>'required_if:status,skipped|nullable|string|max:1000']);
-  $tasks->resolve($booking,$id,$request->user()->id,$data['status'],$data['note']??null);
+  try {
+      $tasks->resolve($booking,$id,$request->user()->id,$data['status'],$data['note']??null);
+  } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+      if (!in_array($e->getStatusCode(), [409, 422], true)) {
+          throw $e;
+      }
+
+      $message = $e->getStatusCode() === 409
+          ? 'Tugas ini sudah diproses. Periksa status terbaru.'
+          : ($e->getMessage() ?: 'Checklist tidak dapat diperbarui pada status reservasi saat ini.');
+
+      return back()->withErrors(['checklist' => $message]);
+  }
   return back()->with('success','Checklist diperbarui.');
  }
 }
