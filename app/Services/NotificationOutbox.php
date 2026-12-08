@@ -9,7 +9,7 @@ class NotificationOutbox {
   $key='booking:'.$b->id.':'.$kind.(in_array($kind,['health','health_resolved','monitoring'],true)?':'.($payload['monitoring_id']??throw new \InvalidArgumentException('Missing observation')):'');
   $inserted=DB::table('notification_outbox')->insertOrIgnore(['booking_id'=>$b->id,'event_key'=>$key,'kind'=>$kind,'payload'=>$payload?json_encode($payload,JSON_THROW_ON_ERROR):null,'state'=>'pending','available_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
   // Attempt only this newly committed event, never send uncommitted changes or drain unrelated mail during a web request.
-  if ($inserted && $kind!=='invoice' && config('services.resend.immediate', !app()->environment('testing')) && in_array(config('mail.default'),['resend','smtp'],true)) {
+  if ($inserted && config('services.resend.immediate', !app()->environment('testing')) && in_array(config('mail.default'),['resend','smtp'],true)) {
    DB::afterCommit(fn()=>app(self::class)->attemptEvent($key));
   }
  }
