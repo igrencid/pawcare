@@ -40,4 +40,15 @@ class BookingInvoiceMail extends Mailable
             view: 'emails.booking-invoice',
         );
     }
+
+    public function attachments(): array
+    {
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(
+                fn () => app(\App\Services\InvoiceService::class)
+                    ->pdf($this->booking),
+                $this->invoiceNumber.'.pdf'
+            )->withMime('application/pdf'),
+        ];
+    }
 }

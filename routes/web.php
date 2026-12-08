@@ -133,6 +133,8 @@ Route::prefix('pelanggan')
 
         Route::post('/booking/{booking}/refund', [\App\Http\Controllers\RefundIntakeController::class,'submit'])->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class, 'throttle:5,1'])->name('refunds.submit');
         Route::post('/booking/{booking}/refund/rekening', [\App\Http\Controllers\RefundIntakeController::class,'destination'])->middleware([\App\Http\Middleware\RequireVerifiedCustomer::class,'throttle:5,1'])->name('refunds.destination');
+        Route::get('/booking/{booking}/invoice', [\App\Http\Controllers\BookingInvoiceController::class, 'customer'])->name('bookings.invoice');
+
         Route::get('/booking/{booking}', [CustomerBookingController::class, 'show'])
             ->name('bookings.show');
 
@@ -229,6 +231,8 @@ Route::prefix('admin')
 
         Route::get('/booking/arsip', [\App\Http\Controllers\Admin\BookingArchiveController::class, 'index'])->name('bookings.archive');
         Route::patch('/booking/arsip/{id}/restore', [\App\Http\Controllers\Admin\BookingArchiveController::class, 'restore'])->whereNumber('id')->name('bookings.restore');
+
+        Route::get('/booking/{booking}/invoice', [\App\Http\Controllers\BookingInvoiceController::class, 'admin'])->name('bookings.invoice');
 
         Route::get('/booking/{booking}', [AdminBookingController::class, 'show'])
             ->name('bookings.show');

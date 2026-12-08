@@ -60,6 +60,8 @@
         <a class="button button-quiet" href="{{ route('admin.bookings.index') }}">Kembali ke daftar booking</a>
     </header>
 
+    @include('invoices.actions', ['invoiceRoute' => 'admin.bookings.invoice'])
+
     @if(in_array($booking->status, ['cancelled', 'rejected'], true))
         <div class="admin-booking-alert">Booking ini {{ $booking->status === 'cancelled' ? 'sudah dibatalkan' : 'ditolak' }} dan tidak lagi memakai slot.</div>
     @endif

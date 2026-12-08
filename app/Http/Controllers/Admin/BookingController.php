@@ -256,6 +256,15 @@ class BookingController extends Controller
                 'paid_at' => now(),
             ]);
             \App\Notifications\ServiceUpdate::deliver($locked,'cash_paid');
+            app(\App\Services\NotificationOutbox::class)
+                ->enqueue($locked, 'invoice');
+
+            if ($locked->invoice_email_status === 'not_sent') {
+                $locked->update([
+                    'invoice_email_status' => 'queued',
+                ]);
+            }
+
         }, 3);
 
         return back()->with('success', 'Pembayaran tunai ditandai lunas.');

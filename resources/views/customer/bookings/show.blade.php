@@ -56,6 +56,8 @@
         <a class="button button-quiet" href="{{ route('customer.bookings.index') }}">Kembali ke reservasi saya</a>
     </header>
 
+    @include('invoices.actions', ['invoiceRoute' => 'customer.bookings.invoice'])
+
 
 @if(in_array($booking->status, ['cancelled', 'rejected'], true))
         <div class="booking-detail-alert">Booking ini {{ $booking->status === 'cancelled' ? 'sudah dibatalkan' : 'tidak dapat diproses' }}. Jadwalnya tidak lagi berlaku.</div>

@@ -81,7 +81,7 @@
             </table>
 
             <p style="margin:24px 0 0;color:#66756d;font-size:13px;line-height:1.6">
-                Simpan email ini sebagai bukti pembayaran. Jika ada pertanyaan tentang booking,
+                Invoice PDF terlampir pada email ini. Anda juga dapat mengunduh invoice melalui detail reservasi PawCare. Jika ada pertanyaan tentang booking,
                 hubungi pengelola PawCare.
             </p>
         </div>
