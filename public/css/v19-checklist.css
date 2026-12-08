@@ -755,3 +755,58 @@ input[type="checkbox"] {
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
+
+
+/* Checklist monitoring upload action */
+
+.pc-checklist .pc-checklist-upload-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 6px 0;
+    color: #265f4d;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.pc-checklist-upload-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.pc-checklist-upload-link:hover {
+    text-decoration: underline;
+    color: #194b3c;
+}
+
+.pc-checklist .pc-checklist-toggle:disabled {
+    background: #f4f6f4;
+    border-color: #cbd6ce;
+    color: #8a9b90;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.pc-checklist-toggle:disabled svg {
+    opacity: 0;
+}
+
+#pc-monitoring-upload {
+    scroll-margin-top: 110px;
+}
+
+#pc-monitoring-upload:target {
+    outline: 2px solid #82ac92;
+    outline-offset: 6px;
+}
+
+.pc-checklist-upload-link:focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 3px;
+}

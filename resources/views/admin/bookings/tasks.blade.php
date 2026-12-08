@@ -145,6 +145,22 @@
 
         @forelse($checklistItems as $task)
 
+            @php
+                $photoRequired = $task->task_key === 'monitoring_photo';
+
+                $photoReady = !$photoRequired ||
+                    $booking->monitoringUpdates()
+                        ->whereDate('recorded_at', $task->task_date)
+                        ->where('severity', 'normal')
+                        ->whereNotNull('photo_path')
+                        ->exists();
+
+                $photoBlocked = $photoRequired &&
+                    !$photoReady &&
+                    $task->status === 'pending';
+            @endphp
+
+
             <article class="pc-checklist-item"
                      data-status="{{ $task->status }}">
 
@@ -163,6 +179,7 @@
 
         <button type="submit"
                 class="pc-checklist-toggle"
+                @disabled($photoBlocked)
                 aria-label="Tandai selesai: {{ $task->title }}"
                 @if($task->task_key === 'monitoring_photo')
                     title="Dokumentasi monitoring rutin harus tersedia"
@@ -219,9 +236,31 @@
                         <strong>{{ $task->title }}</strong>
 
                         <span class="pc-checklist-status">
-                            {{ $checklistLabels[$task->status]
-                                ?? $task->status }}
-                        </span>
+    @if($photoBlocked)
+        Menunggu dokumentasi foto
+    @else
+        {{ $checklistLabels[$task->status] ?? $task->status }}
+    @endif
+</span>
+
+@if($photoBlocked && $checklistActive)
+    <a href="#pc-monitoring-upload"
+       class="pc-checklist-upload-link">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+            <circle cx="12" cy="13" r="3"/>
+        </svg>
+
+        Unggah foto monitoring
+    </a>
+@endif
 
                         @if($task->note)
 

@@ -3,7 +3,7 @@
 @section('title', 'Kelola booking PC-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT))
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/v19-checklist.css') }}?v=19.1.2">
+<link rel="stylesheet" href="{{ asset('css/v19-checklist.css') }}?v=19.1.3">
 
 
 @include('admin.bookings.action-styles')
@@ -157,7 +157,7 @@
                 <section class="admin-booking-card v8-monitor-card">
                     <div class="v8-monitor-heading"><span class="eyebrow">Catatan perawatan</span><h2>Pembaruan monitoring</h2><p>Catat kondisi dan aktivitas hewan selama perawatan.</p></div>
                     @if($booking->status === 'checked_in')
-                        <form method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
+                        <form id="pc-monitoring-upload" method="post" action="{{ route('admin.bookings.monitoring.store', $booking) }}" enctype="multipart/form-data" class="admin-booking-monitor-form">
                             @csrf
                             <div class="v8-monitor-group"><h3>Observasi kondisi</h3><p class="v8-field-help">Pilih hasil pengamatan, bukan asumsi kondisi hewan.</p>
                                 @foreach(['appetite'=>'Nafsu makan','hydration'=>'Asupan minum','energy'=>'Aktivitas fisik'] as $field=>$label)
