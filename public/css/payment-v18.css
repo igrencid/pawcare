@@ -1,1 +1,592 @@
-.pp-page{max-width:1320px}.pp-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}.pp-main,.pp-aside{display:grid;gap:16px;min-width:0}.pp-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 26px;background:#f0f6f1;border:1px solid #dce8df;border-radius:18px;overflow:hidden}.pp-hero h1{font-size:clamp(26px,3vw,40px);line-height:1.12;margin:8px 0;color:#163e32}.pp-hero p,.pp-booking p{margin:0;color:#52665b;line-height:1.5}.pp-hero img{width:clamp(100px,15vw,180px);height:auto;flex:none}.pp-panel,.pp-summary,.pp-after{padding:clamp(18px,2.4vw,26px);box-shadow:none}.pp-booking{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.pp-booking h2,.pp-summary h2,.pp-after h2{font-size:clamp(18px,1.6vw,24px);margin:0 0 5px;line-height:1.3;color:#173e32}.pp-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:#deeee4;color:#205c43}.pp-icon svg{width:26px;height:26px}.pp-status{margin-left:auto;font-size:12px;font-weight:700;background:#f1f3f2;color:#45554e;padding:7px 11px;border-radius:30px}.pp-status[data-status=pending]{background:#fff0cc;color:#805000}.pp-status[data-status=paid]{background:#e4f3e8;color:#205c43}.pp-status[data-status=expired],.pp-status[data-status=failed]{background:#fce9e5;color:#9b342b}.pp-deadline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#edf6ef;border:1px solid #d6e7da;border-radius:12px;padding:16px;margin-bottom:18px}.pp-deadline>div:nth-child(2){flex:1;min-width:130px}.pp-deadline p{font-size:13px;margin:5px 0 0;color:#52665b}.pp-time{display:grid;text-align:center;gap:3px;min-width:120px}.pp-time strong{font-size:clamp(24px,2.6vw,32px);font-variant-numeric:tabular-nums;color:#205c43;white-space:nowrap}.pp-time small,.pp-date small{font-size:11px;color:#52665b}.pp-date{display:grid;gap:4px;border-left:1px solid #cbded1;padding-left:12px;font-size:13px}.pp-deadline[data-urgent=true]{background:#fff2df;border-color:#efd8b0}.pp-deadline[data-urgent=true] .pp-time strong{color:#914d13}.pp-consent{display:flex!important;align-items:flex-start;gap:12px;background:#f4f6f5;border:1px solid #dce5df;border-radius:12px;padding:15px;margin:0 0 18px!important;line-height:1.55;cursor:pointer;font-size:14px;font-weight:500}.pp-consent:has(input:checked){border-color:#60977a;background:#edf6ef}.pp-consent input[type=checkbox]{width:20px!important;height:20px!important;flex:none;margin:2px 0 0!important;accent-color:#205c43}.pp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pp-actions .button,.pp-secondary{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:46px;padding:10px 14px;border-radius:9px;font:inherit;font-weight:600;line-height:1.4}.pp-actions .button:disabled{opacity:1;background:#d9e0db;color:#4b6054;border-color:#d9e0db;cursor:not-allowed}.pp-secondary{background:#fff;color:#205c43;border:1px solid #729d84;text-decoration:none;cursor:pointer}.pp-actions svg,.pp-secondary svg,.pp-summary h2 svg,.pp-after h2 svg{width:20px;height:20px;flex:none}.pp-help,.pp-feedback{font-size:13px;color:#52665b;margin:14px 0 0}.pp-feedback{color:#963b2b}.pp-summary h2,.pp-after h2{display:flex;align-items:center;gap:9px}.pp-summary dl{margin:14px 0}.pp-summary dl div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;padding:12px 0;border-bottom:1px solid #e2e9e3;font-size:14px}.pp-summary dt{color:#52665b}.pp-summary dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:600}.pp-total{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 0;font-weight:700}.pp-total strong{font-size:clamp(22px,2vw,28px);color:#173e32}.pp-after{background:#f6f9f6}.pp-after ul{padding-left:20px;line-height:1.55;font-size:14px;color:#365346}.pp-after li+li{margin-top:9px}.pp-after .pp-secondary{width:100%}.pp-page [hidden]{display:none!important}@media(max-width:1000px){.pp-grid{grid-template-columns:1fr}.pp-hero img{width:130px}}@media(max-width:520px){.pp-hero{padding:18px}.pp-hero img{display:none}.pp-actions{grid-template-columns:1fr}.pp-booking .pp-status{margin-left:0}.pp-date{border:0;padding:0}.pp-summary dl div{grid-template-columns:1fr;gap:4px}.pp-summary dd{text-align:left}}
+/* PawCare V19 — Split Premium Checkout */
+
+.pp-page {
+    --pp-primary: #265f4d;
+    --pp-dark: #173c31;
+    --pp-muted: #65776d;
+    --pp-border: #dce5df;
+    --pp-soft: #f3f7f4;
+    max-width: 1160px;
+    margin-inline: auto;
+}
+
+.pp-page *,
+.pp-page *::before,
+.pp-page *::after {
+    box-sizing: border-box;
+}
+
+.pp-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.pp-main,
+.pp-aside {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* Checkout heading */
+
+.pp-hero {
+    display: grid;
+    gap: 24px;
+    margin-bottom: 4px;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+}
+
+.pp-back {
+    display: inline-flex;
+    align-items: center;
+    color: var(--pp-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pp-back::before {
+    content: "\2190";
+    margin-right: 8px;
+}
+
+.pp-hero h1 {
+    margin: 14px 0 6px;
+    font-size: clamp(26px,3vw,36px);
+    font-weight: 750;
+    letter-spacing: -.035em;
+    color: var(--pp-dark);
+    line-height: 1.25;
+}
+
+.pp-hero p {
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+    color: var(--pp-muted);
+}
+
+/* Progress indicator */
+
+.pp-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 8px;
+}
+
+.pp-step {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--pp-muted);
+    white-space: nowrap;
+}
+
+.pp-step b {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--pp-border);
+    background: #fff;
+    font-size: 12px;
+}
+
+.pp-step.is-done b,
+.pp-step.is-current b {
+    color: #fff;
+    background: var(--pp-primary);
+    border-color: var(--pp-primary);
+}
+
+.pp-step.is-current {
+    font-weight: 700;
+    color: var(--pp-primary);
+}
+
+.pp-step-line {
+    flex: 1;
+    height: 1px;
+    background: #cedbd2;
+}
+
+/* Main panels */
+
+.pp-panel,
+.pp-summary,
+.pp-after {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid var(--pp-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(22,54,40,.035);
+    min-width: 0;
+}
+
+.pp-booking {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.pp-booking > div {
+    flex: 1;
+    min-width: 120px;
+}
+
+.pp-booking h2,
+.pp-summary h2,
+.pp-after h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    color: var(--pp-dark);
+    line-height: 1.35;
+}
+
+.pp-booking p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--pp-muted);
+}
+
+.pp-icon,
+.pp-method-icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--pp-primary);
+    background: #e8f1eb;
+}
+
+.pp-icon svg,
+.pp-method-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.pp-status {
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: 650;
+    color: #52655a;
+    background: #eff3f0;
+    border-radius: 6px;
+}
+
+.pp-status[data-status="pending"] {
+    background: #fff1d6;
+    color: #805000;
+}
+
+.pp-status[data-status="paid"] {
+    background: #e6f3ea;
+    color: #236044;
+}
+
+.pp-status[data-status="failed"],
+.pp-status[data-status="expired"] {
+    background: #fcebea;
+    color: #9b342b;
+}
+
+/* Premium transaction card */
+
+.pp-deadline {
+    display: grid;
+    gap: 22px;
+    background: #193e32;
+    color: #fff;
+    border: 1px solid #193e32;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.pp-amount {
+    display: grid;
+    gap: 8px;
+}
+
+.pp-amount > span,
+.pp-amount > small {
+    color: #c1d9cc;
+    font-size: 13px;
+}
+
+.pp-amount > strong {
+    font-size: clamp(30px,3.2vw,42px);
+    line-height: 1.15;
+    font-weight: 750;
+    letter-spacing: -.025em;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.pp-timer {
+    display: grid;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #486a59;
+    min-width: 0;
+}
+
+.pp-timer-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #d9e9df;
+    font-size: 13px;
+}
+
+.pp-timer-title svg {
+    width: 18px;
+    height: 18px;
+}
+
+.pp-time {
+    display: grid;
+    gap: 5px;
+    text-align: left;
+}
+
+.pp-time strong {
+    color: #fff;
+    font-size: clamp(28px,3vw,36px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.pp-deadline:not([data-deadline]) .pp-time strong {
+    font-size: 21px;
+}
+
+.pp-time small,
+.pp-timer p,
+.pp-date {
+    color: #c1d9cc;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.pp-timer p {
+    margin: 0;
+}
+
+.pp-date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pp-date strong {
+    color: #fff;
+}
+
+.pp-deadline[data-urgent="true"] .pp-time strong {
+    color: #ffd28c;
+}
+
+/* Payment method */
+
+.pp-method {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #cbdcd0;
+    background: #f8faf8;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.pp-method strong {
+    color: var(--pp-dark);
+    font-size: 15px;
+}
+
+.pp-method p {
+    color: var(--pp-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 4px 0 0;
+}
+
+.pp-method > div {
+    min-width: 0;
+}
+
+/* Consent and payment actions */
+
+.pp-consent {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    margin: 0 0 16px !important;
+    border-radius: 10px;
+    background: #f7f9f7;
+    border: 1px solid var(--pp-border);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.65;
+    cursor: pointer;
+}
+
+.pp-consent:has(input:checked) {
+    background: #edf6ef;
+    border-color: #82ac92;
+}
+
+.pp-consent input[type="checkbox"] {
+    width: 20px !important;
+    height: 20px !important;
+    flex: none;
+    margin: 2px 0 0 !important;
+    accent-color: var(--pp-primary);
+}
+
+.pp-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.pp-actions .button,
+.pp-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 12px 16px;
+    min-height: 48px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    text-align: center;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.pp-actions .button {
+    background: var(--pp-primary);
+    color: #fff;
+    border: 1px solid var(--pp-primary);
+    min-height: 52px;
+}
+
+.pp-actions .button:not(:disabled) {
+    cursor: pointer;
+}
+
+.pp-actions .button:not(:disabled):hover {
+    background: #194b3c;
+}
+
+.pp-actions .button:disabled {
+    background: #e2e8e3;
+    border-color: #e2e8e3;
+    color: #6a7a70;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.pp-secondary {
+    background: #fff;
+    border: 1px solid #ccd9d0;
+    color: var(--pp-primary);
+    cursor: pointer;
+}
+
+.pp-secondary:hover {
+    background: var(--pp-soft);
+}
+
+.pp-actions svg,
+.pp-secondary svg,
+.pp-summary h2 svg,
+.pp-after h2 svg {
+    width: 19px;
+    height: 19px;
+    flex: none;
+}
+
+.pp-help,
+.pp-feedback {
+    margin: 13px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--pp-muted);
+    line-height: 1.65;
+}
+
+.pp-feedback {
+    color: #a12727;
+}
+
+/* Reservation summary */
+
+.pp-aside {
+    position: sticky;
+    top: 96px;
+}
+
+.pp-summary h2,
+.pp-after h2 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.pp-summary dl {
+    margin: 18px 0;
+}
+
+.pp-summary dl div {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e5ece7;
+    line-height: 1.5;
+    font-size: 13px;
+}
+
+.pp-summary dt {
+    color: var(--pp-muted);
+}
+
+.pp-summary dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    color: var(--pp-dark);
+    overflow-wrap: anywhere;
+}
+
+.pp-total {
+    display: grid;
+    gap: 8px;
+    background: #edf5ef;
+    border: 1px solid #dce8df;
+    border-radius: 10px;
+    margin: 18px 0;
+    padding: 18px;
+}
+
+.pp-total span {
+    color: var(--pp-muted);
+    font-size: 13px;
+}
+
+.pp-total strong {
+    font-size: clamp(25px,2.6vw,32px);
+    color: var(--pp-dark);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.pp-summary .text-link {
+    color: var(--pp-primary);
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-flex;
+    padding: 6px 0;
+}
+
+/* Payment guidance */
+
+.pp-after ul {
+    padding-left: 18px;
+    margin: 14px 0 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--pp-muted);
+}
+
+.pp-after li + li {
+    margin-top: 9px;
+}
+
+.pp-page :is(a,button,input):focus-visible {
+    outline: 2px solid #39856a;
+    outline-offset: 3px;
+}
+
+.pp-page [hidden] {
+    display: none !important;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1024px) {
+    .pp-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .pp-aside {
+        position: static;
+    }
+}
+
+@media (max-width: 520px) {
+    .pp-panel,
+    .pp-summary,
+    .pp-after {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .pp-deadline {
+        padding: 18px;
+    }
+
+    .pp-progress {
+        gap: 6px;
+    }
+
+    .pp-step {
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .pp-step b {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pp-summary dl div {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .pp-summary dd {
+        text-align: left;
+    }
+
+    .pp-booking {
+        align-items: flex-start;
+    }
+
+    .pp-booking .pp-status {
+        margin: 0;
+    }
+}

@@ -14,7 +14,35 @@
 <div class="pc-reservation pp-page">
 <div class="pp-grid">
 <div class="pp-main">
-<header class="pp-hero"><div><span class="eyebrow">Pembayaran PawCare</span><h1>Pembayaran booking</h1><p>Periksa rincian reservasi dan selesaikan pembayaran Anda.</p></div><img src="{{ asset('images/pawcare-illustration-static.svg') }}" alt="" width="160" height="119"></header>
+<header class="pp-hero">
+    <div class="pp-heading">
+        <a class="pp-back"
+           href="{{ route('customer.bookings.index') }}">
+            Kembali ke reservasi
+        </a>
+
+        <h1>Selesaikan pembayaran</h1>
+        <p>Periksa rincian reservasi sebelum melanjutkan.</p>
+    </div>
+
+    <nav class="pp-progress" aria-label="Tahapan reservasi">
+        <span class="pp-step is-done">
+            <b>1</b> Reservasi
+        </span>
+
+        <span class="pp-step-line"></span>
+
+        <span class="pp-step {{ $booking->payment_status === 'paid' ? 'is-done' : 'is-current' }}">
+            <b>2</b> Pembayaran
+        </span>
+
+        <span class="pp-step-line"></span>
+
+        <span class="pp-step {{ $booking->payment_status === 'paid' ? 'is-done' : '' }}">
+            <b>3</b> Selesai
+        </span>
+    </nav>
+</header>
 <section class="pc-panel pp-panel">
 <div class="pp-booking"><span class="pp-icon"><x-v7-icon name="calendar"/></span><div><h2>Booking PC-{{ str_pad($booking->id,5,'0',STR_PAD_LEFT) }}</h2><p>{{ $booking->service->name }} untuk {{ $booking->pet->name }}</p></div><span class="pp-status" data-status="{{ $booking->payment_status }}">{{ $statusLabel }}</span></div>
 @if($paymentError)
@@ -30,18 +58,67 @@
 @elseif(in_array($booking->payment_status,['failed','expired'],true))
     <p>Pembayaran gagal atau kedaluwarsa. Hubungi petugas jika dana sudah terpotong.</p>
 @elseif($canPay)
-    <div class="pp-deadline" id="pp-deadline" @if($deadline) data-deadline="{{ $deadline->timestamp }}" data-now="{{ now()->timestamp }}" @endif>
-      <span class="pp-icon"><x-v7-icon name="clock"/></span>
-      <div><strong>Batas pembayaran</strong><p id="pp-deadline-note">{{ $deadline ? 'Selesaikan pembayaran sebelum batas waktu.' : 'Batas waktu mengikuti metode pembayaran yang Anda pilih di Midtrans.' }}</p></div>
-      <div class="pp-time"><strong id="pp-countdown">{{ $deadline ? '--:--:--' : '—' }}</strong><small>{{ $deadline ? 'Jam : menit : detik' : 'Belum tersedia' }}</small></div>
-      @if($deadline)<div class="pp-date"><small>Bayar sebelum</small><strong>{{ $deadline->format('d M Y, H:i') }} WIB</strong></div>@endif
+    <div class="pp-deadline" id="pp-deadline"
+    @if($deadline)
+        data-deadline="{{ $deadline->timestamp }}"
+        data-now="{{ now()->timestamp }}"
+    @endif
+>
+    <div class="pp-amount">
+        <span>Total pembayaran</span>
+        <strong>
+            Rp{{ number_format((float)$booking->total_price,0,',','.') }}
+        </strong>
+        <small>
+            Reservasi PC-{{ str_pad($booking->id,5,'0',STR_PAD_LEFT) }}
+        </small>
     </div>
-    <form id="pp-consent-form" action="{{ route('customer.bookings.payment.authorize',$booking) }}" method="post">
+
+    <div class="pp-timer">
+        <div class="pp-timer-title">
+            <x-v7-icon name="clock"/>
+            <strong>Batas pembayaran</strong>
+        </div>
+
+        <div class="pp-time">
+            <strong id="pp-countdown">{{ $deadline ? '--:--:--' : 'Belum dimulai' }}</strong>
+
+            <small>
+                {{ $deadline ? 'Jam : menit : detik' : 'Menunggu metode pembayaran' }}
+            </small>
+        </div>
+
+        <p id="pp-deadline-note">
+            {{ $deadline
+                ? 'Selesaikan transaksi sebelum batas waktu.'
+                : 'Pilih metode pembayaran melalui Midtrans untuk mengetahui batas waktu transaksi.' }}
+        </p>
+
+        @if($deadline)
+            <div class="pp-date">
+                Bayar sebelum
+                <strong>{{ $deadline->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</strong>
+            </div>
+        @endif
+    </div>
+</div>
+
+<div class="pp-method">
+    <span class="pp-method-icon">
+        <x-v7-icon name="wallet"/>
+    </span>
+
+    <div>
+        <strong>Midtrans</strong>
+        <p>Pilih metode pembayaran pada halaman berikutnya.</p>
+    </div>
+</div>
+<form id="pp-consent-form" action="{{ route('customer.bookings.payment.authorize',$booking) }}" method="post">
       @csrf
-      <label class="pp-consent"><input type="checkbox" name="consent" id="pp-consent" value="1" required autocomplete="off"><span>Saya sudah memeriksa detail reservasi dan memahami bahwa saya akan melanjutkan pembayaran.</span></label>
+      <label class="pp-consent"><input type="checkbox" name="consent" id="pp-consent" value="1" required autocomplete="off"><span>Saya telah memeriksa dan menyetujui rincian pembayaran reservasi ini.</span></label>
       <div class="pp-actions"><button type="submit" class="button" id="pay-button" disabled><x-v7-icon name="wallet"/> <span>Bayar sekarang</span></button><a class="pp-secondary" href="{{ route('customer.bookings.index') }}">Kembali ke booking saya</a></div>
       <p id="pp-feedback" class="pp-feedback" role="status" hidden></p>
-      <p class="pp-help">Pembayaran diproses melalui Midtrans. Jangan melakukan pembayaran ganda.</p>
+      <p class="pp-help">Pembayaran diproses melalui Midtrans. Periksa status transaksi sebelum membayar kembali.</p>
     </form>
     <noscript><p>Aktifkan JavaScript untuk melanjutkan pembayaran.</p></noscript>
     <script src="{{ filter_var(config('midtrans.is_production'),FILTER_VALIDATE_BOOLEAN) ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}" data-client-key="{{ config('midtrans.client_key') }}" defer></script>
@@ -59,6 +136,6 @@
 @if($booking->estimated_finish_at && ($booking->service->type!=='grooming' || $booking->hasPackageCapability('grooming_estimate')))<div><dt>Estimasi selesai</dt><dd>{{ $booking->estimated_finish_at->format('H:i') }} WIB</dd></div>@endif
 <div><dt>Metode pembayaran</dt><dd>{{ $online ? 'Midtrans' : 'Bayar di toko' }}</dd></div><div><dt>Status pembayaran</dt><dd>{{ $statusLabel }}</dd></div></dl>
 <div class="pp-total"><span>Total pembayaran</span><strong>Rp{{ number_format((float)$booking->total_price,0,',','.') }}</strong></div><a class="text-link" href="{{ route('customer.bookings.show',$booking) }}">Lihat detail booking</a></section>
-@if($canCheck)<section class="pc-panel pp-after"><h2><x-v7-icon name="refresh"/> Setelah pembayaran dilakukan</h2><ul><li>Status diperbarui setelah pembayaran diverifikasi oleh Midtrans.</li><li>Reservasi dikonfirmasi setelah pembayaran berhasil dan booking masih aktif.</li><li>Jika status belum berubah, periksa status tanpa membayar ulang.</li></ul><form action="{{ route('customer.bookings.payment.status',$booking) }}" method="post">@csrf<button class="pp-secondary" type="submit"><x-v7-icon name="refresh"/> Cek status</button></form></section>@endif
+@if($canCheck)<section class="pc-panel pp-after"><h2><x-v7-icon name="refresh"/> Informasi pembayaran</h2><ul><li>Status diperbarui setelah pembayaran diverifikasi oleh Midtrans.</li><li>Reservasi dikonfirmasi setelah pembayaran berhasil dan booking masih aktif.</li><li>Jika status belum berubah, periksa status tanpa membayar ulang.</li></ul><form action="{{ route('customer.bookings.payment.status',$booking) }}" method="post">@csrf<button class="pp-secondary" type="submit"><x-v7-icon name="refresh"/> Cek status</button></form></section>@endif
 </aside></div></div>
 @endsection
